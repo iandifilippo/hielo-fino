@@ -1,10 +1,11 @@
 class_name CamaraJuego
 extends Camera3D
 
-# CÁMARA DEL JUEGO: GIRA CON LAS FLECHAS Y SE SACUDE EN LOS GOLPES
+# CÁMARA DEL JUEGO: GIRA CON ← → Y SE SACUDE EN LOS GOLPES
 
 @export var velocidad_giro := 1.8      # RADIANES POR SEGUNDO
-@export var velocidad_zoom := 0.8
+@export var zoom_inicial := 0.5        # 0.5 = LA VISTA CERCANA
+@export var distancia_minima := 8.0    # NUNCA MÁS CERCA QUE ESTO (EN METROS)
 
 var centro := Vector3.ZERO
 var lejos := 8.0
@@ -17,11 +18,14 @@ func enfocar(c: Vector3, tam: float) -> void:
 	centro = c
 	lejos = tam
 	angulo = 0.0
-	zoom = 1.0
+	zoom = zoom_inicial
 	_ubicar()
 
 func _ubicar() -> void:
 	var d := Vector3(0, lejos * 0.75 + 3.0, lejos * 0.55 + 3.0) * zoom
+	# EN TABLEROS PEQUEÑOS NO SE PEGA AL BLOQUE
+	if d.length() < distancia_minima:
+		d = d.normalized() * distancia_minima
 	position = centro + d.rotated(Vector3.UP, angulo)
 	look_at(centro)
 
@@ -33,17 +37,14 @@ func sacudir(fuerza: float) -> void:
 	_fuerza = maxf(_fuerza, fuerza)
 
 func _process(delta: float) -> void:
-	# FLECHAS: GIRAR ALREDEDOR DEL TABLERO Y ACERCAR O ALEJAR
-	var antes := Vector2(angulo, zoom)
+	# ← → GIRAN ALREDEDOR DEL TABLERO
+	var giro := 0.0
 	if Input.is_key_pressed(KEY_LEFT):
-		angulo -= velocidad_giro * delta
+		giro -= 1.0
 	if Input.is_key_pressed(KEY_RIGHT):
-		angulo += velocidad_giro * delta
-	if Input.is_key_pressed(KEY_UP):
-		zoom = maxf(zoom - velocidad_zoom * delta, 0.5)
-	if Input.is_key_pressed(KEY_DOWN):
-		zoom = minf(zoom + velocidad_zoom * delta, 1.8)
-	if Vector2(angulo, zoom) != antes:
+		giro += 1.0
+	if giro != 0.0:
+		angulo += giro * velocidad_giro * delta
 		_ubicar()
 
 	# SACUDIDA

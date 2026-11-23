@@ -1,22 +1,12 @@
 [gd_scene format=3 uid="uid://dyxxcbevcekcc"]
 
 [ext_resource type="Script" uid="uid://csbg1kaat4koo" path="res://scripts/casilla.gd" id="1_eldc2"]
-[ext_resource type="Shader" path="res://materiales/hielo_cristal.gdshader" id="2_cristal"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_nieve"]
 albedo_color = Color(0.95, 0.96, 0.98, 1)
 
-[sub_resource type="ShaderMaterial" id="Mat_hielo"]
-render_priority = 0
-shader = ExtResource("2_cristal")
-shader_parameter/color_claro = Color(0.72, 0.88, 1, 1)
-shader_parameter/color_oscuro = Color(0.3, 0.5, 0.95, 1)
-shader_parameter/facetas_por_metro = 3.0
-shader_parameter/inclinacion = 0.6
-shader_parameter/grosor_borde = 0.035
-shader_parameter/brillo_borde = 0.35
-shader_parameter/brillo_fresnel = 0.5
-shader_parameter/destellos = 0.6
+[sub_resource type="StandardMaterial3D" id="Mat_hielo"]
+albedo_color = Color(0.62, 0.82, 0.95, 1)
 
 [sub_resource type="StandardMaterial3D" id="Mat_meta"]
 albedo_color = Color(0.96, 0.62, 0.15, 1)
@@ -38,26 +28,26 @@ albedo_color = Color(0, 0, 0, 1)
 material = SubResource("Mat_grieta")
 size = Vector3(0.7, 0.02, 0.05)
 
-[node name="Casilla" type="Node3D"]
+[node name="Casilla" type="Node3D" unique_id=1160930613]
 script = ExtResource("1_eldc2")
 mat_nieve = SubResource("Mat_nieve")
 mat_hielo = SubResource("Mat_hielo")
 mat_meta = SubResource("Mat_meta")
 mat_pared = SubResource("Mat_pared")
 
-[node name="Malla" type="MeshInstance3D" parent="."]
+[node name="Malla" type="MeshInstance3D" parent="." unique_id=1937573728]
 mesh = SubResource("Caja")
 
-[node name="Grieta" type="Node3D" parent="."]
+[node name="Grieta" type="Node3D" parent="." unique_id=1801152820]
 
-[node name="Linea1" type="MeshInstance3D" parent="Grieta"]
+[node name="Linea1" type="MeshInstance3D" parent="Grieta" unique_id=538003069]
 transform = Transform3D(0.81915206, 0, 0.57357645, 0, 1, 0, -0.57357645, 0, 0.81915206, 0, 0.16, 0)
 mesh = SubResource("Linea")
 
-[node name="Linea2" type="MeshInstance3D" parent="Grieta"]
+[node name="Linea2" type="MeshInstance3D" parent="Grieta" unique_id=1255158967]
 transform = Transform3D(0.64278764, 0, -0.76604444, 0, 1, 0, 0.76604444, 0, 0.64278764, 0, 0.16, 0)
 mesh = SubResource("Linea")
 
-[node name="Linea3" type="MeshInstance3D" parent="Grieta"]
+[node name="Linea3" type="MeshInstance3D" parent="Grieta" unique_id=1133901209]
 transform = Transform3D(0.17364822, 0, 0.9848077, 0, 1, 0, -0.9848077, 0, 0.17364822, 0, 0.16, 0)
 mesh = SubResource("Linea")

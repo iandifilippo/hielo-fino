@@ -2,12 +2,12 @@
 
 [ext_resource type="Script" uid="uid://cmkxjaj6o1ujq" path="res://scripts/juego.gd" id="1_dayui"]
 [ext_resource type="PackedScene" uid="uid://bunomow7ir633" path="res://escenas/bloque.tscn" id="2_v0a8y"]
-[ext_resource type="Script" path="res://scripts/reloj.gd" id="3_reloj"]
-[ext_resource type="Script" path="res://scripts/sonidos.gd" id="4_sonidos"]
-[ext_resource type="Shader" path="res://materiales/agua.gdshader" id="5_agua"]
-[ext_resource type="Shader" path="res://materiales/cielo.gdshader" id="6_cielo"]
-[ext_resource type="Script" path="res://scripts/camara.gd" id="7_camara"]
-[ext_resource type="Script" path="res://scripts/victoria.gd" id="8_victoria"]
+[ext_resource type="Script" uid="uid://h1ifv6w3auq6" path="res://scripts/reloj.gd" id="3_reloj"]
+[ext_resource type="Script" uid="uid://btmqhqrmkxd0f" path="res://scripts/sonidos.gd" id="4_sonidos"]
+[ext_resource type="Shader" uid="uid://cbcu3gdqyipy5" path="res://materiales/agua.gdshader" id="5_agua"]
+[ext_resource type="Shader" uid="uid://b4vqktx7i7jpq" path="res://materiales/cielo.gdshader" id="6_cielo"]
+[ext_resource type="Script" uid="uid://bxot451ge2g5c" path="res://scripts/camara.gd" id="7_camara"]
+[ext_resource type="Script" uid="uid://b6kcuqcqox4vr" path="res://scripts/victoria.gd" id="8_victoria"]
 
 [sub_resource type="ShaderMaterial" id="Mat_cielo"]
 shader = ExtResource("6_cielo")
@@ -46,55 +46,54 @@ size = Vector2(80, 80)
 subdivide_width = 80
 subdivide_depth = 80
 
-[node name="Juego" type="Node3D"]
+[node name="Juego" type="Node3D" unique_id=1520717606]
 script = ExtResource("1_dayui")
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1388315435]
 environment = SubResource("Entorno")
 
-[node name="Luz" type="DirectionalLight3D" parent="."]
+[node name="Luz" type="DirectionalLight3D" parent="." unique_id=590601798]
 transform = Transform3D(0.8660254, 0.40957603, -0.28678823, 0, 0.57357645, 0.81915206, 0.5, -0.7094065, 0.49673176, 0, 0, 0)
 shadow_enabled = true
 
-[node name="Agua" type="MeshInstance3D" parent="."]
+[node name="Agua" type="MeshInstance3D" parent="." unique_id=1098616902]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.8, 0)
 mesh = SubResource("Plano_agua")
 
-[node name="Camara" type="Camera3D" parent="."]
+[node name="Camara" type="Camera3D" parent="." unique_id=1731155902]
 script = ExtResource("7_camara")
 
-[node name="Tablero" type="Node3D" parent="."]
+[node name="Tablero" type="Node3D" parent="." unique_id=1090799095]
 
-[node name="Bloque" parent="." instance=ExtResource("2_v0a8y")]
+[node name="Bloque" parent="." unique_id=1961453799 instance=ExtResource("2_v0a8y")]
 
-[node name="Sonidos" type="Node" parent="."]
+[node name="Sonidos" type="Node" parent="." unique_id=660362610]
 script = ExtResource("4_sonidos")
 
-[node name="HUD" type="CanvasLayer" parent="."]
+[node name="HUD" type="CanvasLayer" parent="." unique_id=10790430]
 
-[node name="Titulo" type="Label" parent="HUD"]
+[node name="Titulo" type="Label" parent="HUD" unique_id=1278565530]
 offset_left = 20.0
 offset_top = 15.0
 theme_override_font_sizes/font_size = 28
 
-[node name="Info" type="Label" parent="HUD"]
+[node name="Info" type="Label" parent="HUD" unique_id=1562709651]
 offset_left = 20.0
 offset_top = 55.0
 theme_override_font_sizes/font_size = 20
 
-[node name="Mensaje" type="Label" parent="HUD"]
+[node name="Mensaje" type="Label" parent="HUD" unique_id=412345313]
 offset_left = 20.0
 offset_top = 95.0
 theme_override_colors/font_color = Color(1, 0.8, 0.4, 1)
 theme_override_font_sizes/font_size = 24
 
-[node name="Ayuda" type="Label" parent="HUD"]
+[node name="Ayuda" type="Label" parent="HUD" unique_id=1739499276]
 offset_left = 20.0
 offset_top = 135.0
 theme_override_font_sizes/font_size = 22
 
-[node name="Tiempo" type="Label" parent="HUD"]
-script = ExtResource("3_reloj")
+[node name="Tiempo" type="Label" parent="HUD" unique_id=1200733537]
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
@@ -106,8 +105,9 @@ grow_horizontal = 0
 theme_override_font_sizes/font_size = 40
 text = "0:00"
 horizontal_alignment = 2
+script = ExtResource("3_reloj")
 
-[node name="Progreso" type="Label" parent="HUD"]
+[node name="Progreso" type="Label" parent="HUD" unique_id=165450373]
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
@@ -120,7 +120,7 @@ theme_override_font_sizes/font_size = 24
 text = "Nivel 1 / 5"
 horizontal_alignment = 2
 
-[node name="Aviso" type="Label" parent="HUD"]
+[node name="Aviso" type="Label" parent="HUD" unique_id=996969726]
 anchors_preset = -1
 anchor_top = 0.3
 anchor_right = 1.0
@@ -132,10 +132,12 @@ theme_override_constants/outline_size = 10
 theme_override_font_sizes/font_size = 44
 horizontal_alignment = 1
 
-[node name="Victoria" type="Control" parent="HUD"]
+[node name="Victoria" type="Control" parent="HUD" unique_id=905158644]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("8_victoria")

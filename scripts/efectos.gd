@@ -25,8 +25,9 @@ static func salpicadura(padre: Node3D, pos: Vector3) -> void:
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	gota.material = mat
 	p.mesh = gota
+	# LA POSICIÓN VA ANTES DE add_child: SI NO, LA PRIMERA RÁFAGA SALE EN (0, 0, 0)
+	p.position = pos
 	padre.add_child(p)
-	p.global_position = pos
 	p.emitting = true
 	p.finished.connect(p.queue_free)
 
@@ -52,8 +53,9 @@ static func pedazos(padre: Node3D, pos: Vector3) -> void:
 	mat.roughness = 0.1
 	trozo.material = mat
 	p.mesh = trozo
+	# LA POSICIÓN VA ANTES DE add_child: SI NO, LA PRIMERA RÁFAGA SALE EN (0, 0, 0)
+	p.position = pos
 	padre.add_child(p)
-	p.global_position = pos
 	p.emitting = true
 	p.finished.connect(p.queue_free)
 
