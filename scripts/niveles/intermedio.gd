@@ -28,4 +28,16 @@ const LISTA := [
 			"..........NN",
 		],
 	},
+	{
+		"nombre": "La primera grieta",
+		"par": 17,
+		"filas": [
+			"NNNN........",
+			"NINNHHGHH...",
+			"NNNN....HHN.",
+			".......GHNNN",
+			".......HHNMN",
+			".........NNN",
+		],
+	},
 ]
