@@ -15,4 +15,17 @@ const LISTA := [
 			"....NNNNNNN",
 		],
 	},
+	{
+		"nombre": "Camino que se gasta",
+		"par": 15,
+		"filas": [
+			"NNNN........",
+			"NINNHHHH....",
+			"NNNN...HH...",
+			".......HHH..",
+			"........HNNN",
+			"........NNMN",
+			"..........NN",
+		],
+	},
 ]
