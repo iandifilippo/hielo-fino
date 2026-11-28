@@ -40,4 +40,18 @@ const LISTA := [
 			".........NNN",
 		],
 	},
+	{
+		"nombre": "Elegir ruta",
+		"par": 18,
+		"filas": [
+			"NNNN........",
+			"NINNHHGHH...",
+			"NNNN....HH..",
+			"NN......GH..",
+			"NHH.....HHN.",
+			"NHHHH....NNN",
+			"NNNNHHHH.NMN",
+			"....NNNHHNNN",
+		],
+	},
 ]
