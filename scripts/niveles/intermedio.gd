@@ -54,4 +54,19 @@ const LISTA := [
 			"....NNNHHNNN",
 		],
 	},
+	{
+		"nombre": "Sin red",
+		"par": 21,
+		"filas": [
+			"NNNN.......",
+			"NINNHHGHH..",
+			"NNNN....HHN",
+			".......GHNN",
+			".......HHN.",
+			".....HHHN..",
+			".....HHGNNN",
+			".....NNNNMN",
+			".......NNNN",
+		],
+	},
 ]
