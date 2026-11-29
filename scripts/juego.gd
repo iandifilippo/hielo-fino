@@ -11,6 +11,7 @@ extends Node3D
 @onready var lbl_ayuda: Label = $HUD/Ayuda
 @onready var reloj: Reloj = $HUD/Tiempo
 @onready var sonidos: Sonidos = $Sonidos
+@onready var victoria: Victoria = $HUD/Victoria
 @onready var lbl_progreso: Label = $HUD/Progreso
 @onready var lbl_aviso: Label = $HUD/Aviso
 
@@ -27,12 +28,17 @@ var entrando := 0.0           # SEGUNDOS QUE DURA LA ENTRADA DEL NIVEL
 
 func _ready() -> void:
 	bloque.aparecio.connect(_al_aparecer_bloque)
+	victoria.estrella_mostrada.connect(_al_mostrar_estrella)
 	cargar_nivel()
 
 # EL BLOQUE CAE AL EMPEZAR: GOLPE Y TEMBLOR
 func _al_aparecer_bloque() -> void:
 	camara.sacudir(0.05)
 	sonidos.tocar("golpe", 0.85)
+
+# CADA ESTRELLA SUENA MÁS AGUDA QUE LA ANTERIOR
+func _al_mostrar_estrella(numero: int) -> void:
+	sonidos.tocar("estrella", 1.5 + numero * 0.25)
 
 # ---------- CARGAR NIVEL ----------
 
@@ -70,21 +76,21 @@ func cargar_nivel() -> void:
 	var alto: float = filas.size()
 	var centro := Vector3(ancho / 2.0, 0, alto / 2.0)
 	var lejos := maxf(ancho, alto)
-	camara.position = centro + Vector3(0, lejos * 0.75 + 3.0, lejos * 0.55 + 3.0)
-	camara.look_at(centro)
+	camara.enfocar(centro, lejos)
 
 	historial.clear()
 	volteos = 0
 	tiempo = 0.0
 	quieto = 0.0
 	estado = "jugando"
-	var nombres := {"facil": "Fácil", "dificil": "Difícil", "reto": "Reto"}
+	var nombres := {"facil": "Fácil", "dificil": "Difícil", "reto": "Reto", "extension": "Extensión"}
 	lbl_titulo.text = "%s %d: %s" % [nombres[Niveles.pack], Niveles.actual + 1, datos["nombre"]]
 	# CONTADOR DE NIVEL ACTUAL / TOTAL
 	lbl_progreso.text = "Nivel %d / %d" % [Niveles.actual + 1, Niveles.cantidad()]
 	lbl_mensaje.text = ""
 	lbl_ayuda.text = ""
 	lbl_aviso.text = ""
+	victoria.ocultar()
 	if datos.get("sin_caida", false):
 		lbl_mensaje.text = "Lleva el bloque PARADO hasta la casilla naranja"
 	# MODO RETO: TIEMPO LÍMITE DEL NIVEL
@@ -101,7 +107,7 @@ func _process(delta: float) -> void:
 		tiempo += delta
 	quieto += delta
 	if datos.get("sin_caida", false) and volteos == 0 and quieto > 4.0:
-		lbl_ayuda.text = "Usa las flechas  ←  ↑  ↓  →  (o W A S D)"
+		lbl_ayuda.text = "Usa  W A S D  para voltear  ·  flechas para girar la cámara"
 	lbl_info.text = "Volteos: %d   (par: %d)" % [volteos, datos["par"]]
 	reloj.mostrar(tiempo)
 	if reloj.se_acabo(tiempo) and (estado == "jugando" or estado == "caido"):
@@ -118,14 +124,14 @@ func _unhandled_input(event: InputEvent) -> void:
 	if bloque.moviendo:
 		return
 	match tecla.keycode:
-		KEY_RIGHT, KEY_D:
-			mover(Vector2i(1, 0))
-		KEY_LEFT, KEY_A:
-			mover(Vector2i(-1, 0))
-		KEY_UP, KEY_W:
-			mover(Vector2i(0, -1))
-		KEY_DOWN, KEY_S:
-			mover(Vector2i(0, 1))
+		KEY_D:
+			mover(_segun_camara(Vector2i(1, 0)))
+		KEY_A:
+			mover(_segun_camara(Vector2i(-1, 0)))
+		KEY_W:
+			mover(_segun_camara(Vector2i(0, -1)))
+		KEY_S:
+			mover(_segun_camara(Vector2i(0, 1)))
 		KEY_Z:
 			deshacer()
 		KEY_R:
@@ -136,6 +142,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		KEY_ESCAPE:
 			get_tree().change_scene_to_file("res://escenas/menu.tscn")
 
+# W SIEMPRE ES "HACIA ADELANTE EN LA PANTALLA", AUNQUE LA CÁMARA ESTÉ GIRADA
+func _segun_camara(dir: Vector2i) -> Vector2i:
+	for i in camara.cuartos():
+		dir = Vector2i(dir.y, -dir.x)
+	return dir
+
 # ---------- REGLAS ----------
 
 func mover(dir: Vector2i) -> void:
@@ -143,6 +155,12 @@ func mover(dir: Vector2i) -> void:
 		return
 	var sig := Bloque.siguiente(bloque.bx, bloque.bz, bloque.o, dir)
 	var nuevas := Bloque.celdas_de(sig[0], sig[1], sig[2])
+	# LAS PAREDES NO DEJAN PASAR: SOLO UN TOPE
+	for c in nuevas:
+		if casillas.has(c) and casillas[c].tipo == "P":
+			camara.sacudir(0.02)
+			sonidos.tocar("golpe", 0.6)
+			return
 	var cae := false
 	for c in nuevas:
 		if not casillas.has(c) or casillas[c].roto:
@@ -230,7 +248,8 @@ func _ganar() -> void:
 		estrellas = 3
 	elif volteos <= par * 1.5:
 		estrellas = 2
-	lbl_aviso.text = "¡Lo lograste!  %s\nPulsa Espacio para seguir" % "★".repeat(estrellas)
+	# PANTALLA DE VICTORIA CON LAS ESTRELLAS
+	victoria.mostrar(estrellas)
 
 func _guardar() -> void:
 	var foto := {}

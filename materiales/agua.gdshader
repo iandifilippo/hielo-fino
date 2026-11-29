@@ -1,20 +1,39 @@
 shader_type spatial;
 render_mode specular_schlick_ggx;
 
-// AGUA CON OLAS SUAVES. TODO SE AJUSTA DESDE EL INSPECTOR
-uniform vec4 color_profundo : source_color = vec4(0.02, 0.09, 0.22, 1.0);
-uniform vec4 color_claro : source_color = vec4(0.08, 0.32, 0.55, 1.0);
-uniform float velocidad = 0.6;
-uniform float altura_ola = 0.06;
+// AGUA DE LAGO DE NOCHE: OSCURA, CALMADA, CON UN ENTRAMADO SUAVE DE LUZ Y DESTELLOS PEQUEÑOS
+// SIRVE EN EL RENDERIZADOR COMPATIBILITY (WEB). TODO SE AJUSTA DESDE EL INSPECTOR
+uniform vec4 color_profundo : source_color = vec4(0.02, 0.07, 0.15, 1.0);
+uniform vec4 color_claro : source_color = vec4(0.06, 0.21, 0.33, 1.0);
+uniform vec4 color_luz : source_color = vec4(0.45, 0.72, 0.85, 1.0);
+uniform vec3 color_cielo : source_color = vec3(0.07, 0.13, 0.26);   // LO PONE ambiente.gd SEGÚN LA HORA
+uniform float mezcla_cielo = 0.7;        // CUÁNTO SE TIÑE DEL COLOR DEL CIELO (MÁS AL FONDO)
+uniform float velocidad = 0.3;
+uniform float altura_ola = 0.03;
 uniform float tamano_ola = 0.8;
-uniform float fuerza_reflejos = 0.35;
+uniform float fuerza_entramado = 0.16;   // LÍNEAS DE LUZ QUE SE MUEVEN BAJO EL AGUA
+uniform float fuerza_destellos = 0.5;    // CHISPITAS QUE APARECEN Y DESAPARECEN
+uniform float distancia_detalle = 30.0;  // MÁS LEJOS DE ESTO EL DETALLE SE DESVANECE
 
 varying vec3 pos_mundo;
 
+float azar(vec2 p) {
+	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+}
+
 float ola(vec2 p, float t) {
-	return sin(p.x * 1.3 + t) * 0.5
-		+ sin(p.y * 1.7 - t * 1.2) * 0.5
-		+ sin((p.x + p.y) * 0.9 + t * 0.7) * 0.4;
+	return sin(p.x * 1.1 + t) * 0.5
+		+ sin(p.y * 1.4 - t * 1.1) * 0.5
+		+ sin((p.x + p.y) * 0.7 + t * 0.6) * 0.4;
+}
+
+// DOS ONDAS CRUZADAS: DONDE SE ANULAN QUEDA UNA LÍNEA DE LUZ FINA
+float entramado(vec2 p, float t) {
+	vec2 a = p + vec2(sin(p.y * 1.3 + t), cos(p.x * 1.1 - t * 0.8)) * 0.6;
+	float v = sin(a.x * 2.0 + t * 0.5) * sin(a.y * 2.3 - t * 0.4);
+	vec2 b = p * 1.7 + vec2(cos(p.y * 0.9 - t * 0.6), sin(p.x * 1.2 + t * 0.7)) * 0.5;
+	float w = sin(b.x * 2.1 - t * 0.3) * sin(b.y * 1.9 + t * 0.5);
+	return pow(clamp(1.0 - abs(v + w) * 0.5, 0.0, 1.0), 6.0);
 }
 
 void vertex() {
@@ -28,16 +47,27 @@ void fragment() {
 	float e = 0.05;
 	float dx = ola(p + vec2(e, 0.0), t) - ola(p - vec2(e, 0.0), t);
 	float dz = ola(p + vec2(0.0, e), t) - ola(p - vec2(0.0, e), t);
-	NORMAL_MAP = vec3(0.5 - dx * 2.0, 0.5 - dz * 2.0, 1.0);
+	NORMAL_MAP = vec3(0.5 - dx * 1.2, 0.5 - dz * 1.2, 1.0);
 
-	float h = ola(p, t) * 0.5 + 0.5;
-	ALBEDO = mix(color_profundo.rgb, color_claro.rgb, h * 0.6);
+	// MÁS CLARO HACIA LOS BORDES DE LA VISTA, MÁS OSCURO MIRANDO DE ARRIBA
+	float fresnel = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
+	float h = ola(p, t) * 0.25 + 0.5;
+	vec3 base = mix(color_profundo.rgb, color_claro.rgb, clamp(h * 0.5 + fresnel * 0.7, 0.0, 1.0));
+	// AL FONDO EL AGUA TOMA EL COLOR DEL CIELO Y SE FUNDE CON EL HORIZONTE
+	ALBEDO = mix(base, color_cielo * 0.6, clamp(mezcla_cielo * (0.15 + fresnel), 0.0, 1.0));
 
-	// REFLEJOS DE LUZ QUE SE MUEVEN
-	float c = abs(sin(p.x * 3.0 + t * 1.5) + sin(p.y * 3.3 - t * 1.3)) * 0.5;
-	EMISSION = color_claro.rgb * pow(c, 6.0) * fuerza_reflejos;
+	// EL DETALLE SE DESVANECE CON LA DISTANCIA PARA NO PARPADEAR A LO LEJOS
+	float cerca = 1.0 - smoothstep(distancia_detalle * 0.5, distancia_detalle, length(VERTEX));
 
-	ROUGHNESS = 0.05;
-	METALLIC = 0.1;
-	SPECULAR = 0.9;
+	// DESTELLOS REDONDOS Y BLANDOS QUE TITILAN DESPACIO
+	vec2 q = pos_mundo.xz * 5.0;
+	float r = azar(floor(q));
+	float punto = 1.0 - smoothstep(0.0, 0.35, length(fract(q) - 0.5));
+	float destello = step(0.93, r) * pow(max(sin(TIME * 1.3 + r * 40.0), 0.0), 10.0) * punto;
+
+	EMISSION = color_luz.rgb * (entramado(p, t) * fuerza_entramado + destello * fuerza_destellos) * cerca;
+
+	ROUGHNESS = 0.08;
+	METALLIC = 0.0;
+	SPECULAR = 0.5;
 }

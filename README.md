@@ -2,6 +2,60 @@
 
 Juego de puzzle en Godot 4: lleva el bloque de hielo **parado** hasta el hoyo naranja sin que el hielo se rompa bajo tus pies.
 
+## Cómo se juega
+
+- El bloque mide 1 × 1 × 2 y avanza **volteándose**: parado ocupa una casilla, acostado ocupa dos.
+- Ganas cuando el bloque entra **parado** al hoyo naranja.
+- Si alguna parte del bloque queda sobre el agua, te caes.
+- **Nieve:** nunca se rompe. **Hielo:** aguanta dos aterrizajes. **Grieta:** aguanta uno. Las casillas se rompen cuando el bloque se va de ellas.
+- **Paredes:** no se pueden atravesar (solo en Extensión).
+- Terminar en el par o menos da ★★★.
+
+## Controles
+
+| Tecla | Acción |
+|---|---|
+| W A S D | Voltear el bloque (según hacia dónde mira la cámara) |
+| Flechas | Girar la cámara y acercar o alejar |
+| Z | Deshacer |
+| R | Reiniciar el nivel |
+| Espacio / Enter | Siguiente nivel |
+| Esc | Volver al menú |
+
+## Modos
+
+- **Fácil:** 5 niveles de pura nieve.
+- **Difícil:** 5 niveles con hielo y grietas.
+- **Reto:** 5 niveles contra el reloj.
+- **Extensión:** niveles con paredes que tapan la vista; gira la cámara para ver el camino.
+
+## Renderizador y web
+
+El proyecto usa el renderizador **Compatibility** (OpenGL), que es el que funciona al exportar a web. Todo lo nuevo se probó pensando en eso: shaders sin texturas, partículas de CPU y nada de SSAO, SSR ni niebla volumétrica. Si alguien mete un shader pesado, hay que probarlo con Compatibility antes de subirlo.
+
+## Visual y ambiente
+
+Estilo minimalista y tranquilo: azul noche, blanco hielo y un solo acento cálido (la meta).
+
+- `materiales/hielo.gdshader`: hielo suave para las casillas de hielo y el bloque (reemplaza al viejo `hielo_cristal.gdshader`, que ya no se usaba y estaba muy recargado).
+- `materiales/agua.gdshader`: agua de lago oscura y calmada, con líneas de luz suaves y destellos; al fondo toma el color del cielo.
+- `materiales/cielo.gdshader`: degradado, nubes estiradas como pinceladas, resplandor del sol, luna y pocas estrellas.
+- `scripts/ciclo_dia.gd`: el ciclo de día (360 s). Pasa por noche, amanecer rosado, mañana azul, tarde, atardecer rosa y crepúsculo violeta. Los colores de cada momento están en la lista `CLAVES`. La hora sigue corriendo al cambiar de nivel y del menú al juego.
+- `scripts/ambiente.gd`: aplica el ciclo al cielo, la luz, el agua y la niebla, y pone nieve que cae despacio sobre el tablero (nodo `Ambiente` en `juego.tscn`). Truco para probar: mantener pulsada la tecla **T** acelera el día.
+
+## Música y volumen
+
+La música de fondo es `musica/calma.ogg` (piano suave y pad, casi 5 minutos, en bucle). Se generó con código, igual que los efectos, así que no tiene derechos de autor de terceros (`python3 herramientas/generar_musica.py`, necesita numpy y ffmpeg).
+
+- `scripts/musica.gd` es un autoload llamado `Musica`: sigue sonando al pasar del menú al juego y se repite sola.
+- Hay dos buses de audio (`default_bus_layout.tres`): **Musica** y **Efectos**. Los sonidos de `sonidos.gd` van al bus Efectos.
+- Para el control de volumen de opciones: `Musica.poner_volumen_musica(valor)` y `Musica.poner_volumen_efectos(valor)`, con valores de 0.0 a 1.0. Se guardan solos en `user://ajustes.cfg`. Para leerlos: `Musica.volumen_musica()` y `Musica.volumen_efectos()`.
+- Para agregar otra canción: ponerla en `musica/` (`.ogg` o `.mp3`) y añadir su ruta a `PISTAS` en `musica.gd`. Anotar autor, licencia y enlace en `CREDITOS.md`.
+
+## Equipo
+
+El proyecto se trabaja con tres cuentas, cada una en su rama: `rama-ian`, `rama-matheus` y `rama-coba`. Todo se fusiona en `main`.
+
 ## Sonidos
 
 Los efectos de sonido (`golpe`, `volteo`, `rotura`, `salpicadura` y `estrella`) los generó **Claude** (Anthropic) con código, sin grabaciones ni bancos de sonido. El script queda en el repo para volver a crearlos:

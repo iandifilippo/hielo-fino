@@ -8,6 +8,7 @@ extends Node3D
 @export var mat_nieve: Material
 @export var mat_hielo: Material
 @export var mat_meta: Material
+@export var mat_pared: Material
  
 var tipo := "N"
 var golpes := 0          # cuántas veces ha aterrizado el bloque encima
@@ -24,6 +25,13 @@ func configurar(t: String) -> void:
 		_latir()
 	elif tipo == "H" or tipo == "G":
 		malla.material_override = mat_hielo
+	elif tipo == "P":
+		# PARED ALTA QUE NO SE PUEDE PASAR
+		var alta := BoxMesh.new()
+		alta.size = Vector3(0.96, 1.6, 0.96)
+		malla.mesh = alta
+		malla.position.y = 0.65
+		malla.material_override = mat_pared
 	else:
 		malla.material_override = mat_nieve
 	actualizar()
@@ -81,12 +89,12 @@ func entrar(retraso: float) -> void:
 func _latir() -> void:
 	_luz = OmniLight3D.new()
 	_luz.light_color = Color(1.0, 0.6, 0.2)
-	_luz.omni_range = 2.5
+	_luz.omni_range = 2.2
 	_luz.position = Vector3(0, 0.6, 0)
 	add_child(_luz)
 	var tw := create_tween().set_loops()
-	tw.tween_property(_luz, "light_energy", 1.6, 0.7).set_trans(Tween.TRANS_SINE)
-	tw.tween_property(_luz, "light_energy", 0.5, 0.7).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(_luz, "light_energy", 0.9, 0.7).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(_luz, "light_energy", 0.3, 0.7).set_trans(Tween.TRANS_SINE)
 
 # LA META SE PONE VERDE AL GANAR
 func celebrar() -> void:

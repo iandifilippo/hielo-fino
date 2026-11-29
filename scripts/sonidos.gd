@@ -20,6 +20,7 @@ func _ready() -> void:
 		var p := AudioStreamPlayer.new()
 		p.stream = load(ARCHIVOS[nombre])
 		p.volume_db = VOLUMEN.get(nombre, 0.0)
+		p.bus = "Efectos"   # SEPARADO DEL BUS «Musica»
 		add_child(p)
 		_jugadores[nombre] = p
 
