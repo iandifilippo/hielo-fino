@@ -22,11 +22,11 @@ func titulo(pack: String, numero: int, nombre: String) -> void:
 
 # ARRIBA A LA DERECHA: NIVEL ACTUAL SOBRE EL TOTAL
 func progreso(actual: int, total: int) -> void:
-	_progreso.text = "Nivel %d / %d" % [actual, total]
+	_progreso.text = Idioma.t("nivel_de") % [actual, total]
 
 # VOLTEOS QUE LLEVA Y LOS QUE DAN TRES ESTRELLAS
 func info(volteos: int, par: int) -> void:
-	_info.text = "Volteos: %d   (par: %d)" % [volteos, par]
+	_info.text = Idioma.t("volteos") % [volteos, par]
 
 # AVISO NARANJA AL EMPEZAR EL NIVEL
 func mensaje(texto: String) -> void:

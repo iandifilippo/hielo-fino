@@ -66,7 +66,7 @@ func _al_tocar_agua(donde: Vector3) -> void:
 # EL AVISO SALE DESPUÉS DE LA CAÍDA, ASÍ NO TAPA LA ANIMACIÓN
 func _al_hundirse() -> void:
 	if estado == "caido":
-		hud.aviso("¡Te caíste!\nPulsa R para reiniciar")
+		hud.aviso(Idioma.t("te_caiste"))
 
 # CADA ESTRELLA SUENA MÁS AGUDA QUE LA ANTERIOR
 func _al_mostrar_estrella(numero: int) -> void:
@@ -121,19 +121,17 @@ func cargar_nivel() -> void:
 	tiempo = 0.0
 	quieto = 0.0
 	estado = "jugando"
-	# SOLO LOS QUE LLEVAN TILDE: EL RESTO SE SACA DEL NOMBRE DEL PAQUETE
-	var nombres := {"facil": "Fácil", "dificil": "Difícil", "extension": "Extensión"}
-	hud.titulo(nombres.get(Niveles.pack, Niveles.pack.capitalize()), Niveles.actual + 1, datos["nombre"])
+	hud.titulo(Idioma.t(Niveles.pack), Niveles.actual + 1, Idioma.nivel(datos["nombre"]))
 	# CONTADOR DE NIVEL ACTUAL / TOTAL
 	hud.progreso(Niveles.actual + 1, Niveles.cantidad())
 	hud.limpiar()
 	ayuda_puesta = false
 	if datos.get("sin_caida", false):
-		hud.mensaje("Lleva el bloque PARADO hasta la casilla naranja")
+		hud.mensaje(Idioma.t("llevar_parado"))
 	# MODO RETO: TIEMPO LÍMITE DEL NIVEL
 	hud.reloj.limite = float(datos.get("tiempo", 0))
 	if hud.reloj.limite > 0.0:
-		hud.mensaje("¡Contra el reloj!  Tienes %d:%02d" % [int(hud.reloj.limite) / 60, int(hud.reloj.limite) % 60])
+		hud.mensaje(Idioma.t("contra_reloj") % [int(hud.reloj.limite) / 60, int(hud.reloj.limite) % 60])
 	await get_tree().process_frame
 	await get_tree().process_frame
 	tablero.process_mode = Node.PROCESS_MODE_INHERIT
@@ -155,11 +153,11 @@ func _process(delta: float) -> void:
 	quieto += delta
 	if datos.get("sin_caida", false) and volteos == 0 and quieto > 4.0 and not ayuda_puesta:
 		ayuda_puesta = true
-		hud.ayuda("Usa  W A S D  o las flechas para voltear el bloque")
+		hud.ayuda(Idioma.t("ayuda_mover"))
 	hud.reloj.mostrar(tiempo)
 	if hud.reloj.se_acabo(tiempo) and estado == "jugando":
 		estado = "tiempo"
-		hud.aviso("¡Se acabó el tiempo!\nPulsa R para reintentar")
+		hud.aviso(Idioma.t("sin_tiempo"))
 
 # ---------- TECLAS ----------
 
@@ -297,7 +295,7 @@ func _partir(t: Vector2i) -> void:
 	activo = 0
 	_marcar_activo()
 	sonidos.tocar("volteo", 1.6)
-	hud.ayuda("Espacio cambia de cubo")
+	hud.ayuda(Idioma.t("espacio_cubo"))
 
 func _cambiar_cubo() -> void:
 	activo = 1 - activo

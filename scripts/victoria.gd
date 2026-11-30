@@ -22,7 +22,7 @@ func _ready() -> void:
 	caja.add_theme_constant_override("separation", 10)
 	centro.add_child(caja)
 
-	var titulo := _texto("¡Lo lograste!", 48)
+	var titulo := _texto(Idioma.t("lo_lograste"), 48)
 	caja.add_child(titulo)
 
 	var fila := HBoxContainer.new()
@@ -36,7 +36,7 @@ func _ready() -> void:
 		fila.add_child(e)
 		_estrellas.append(e)
 
-	_pista = _texto("Pulsa Espacio para seguir", 24)
+	_pista = _texto(Idioma.t("pulsa_espacio"), 24)
 	caja.add_child(_pista)
 
 func _texto(t: String, tam: int) -> Label:

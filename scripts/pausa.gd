@@ -27,7 +27,7 @@ func _ready() -> void:
 	centro.add_child(caja)
 
 	var titulo := Label.new()
-	titulo.text = "Pausa"
+	titulo.text = Idioma.t("pausa")
 	titulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	titulo.add_theme_font_size_override("font_size", 56)
 	titulo.add_theme_color_override("font_color", Color(0.8, 0.93, 1.0))
@@ -35,10 +35,10 @@ func _ready() -> void:
 	titulo.add_theme_color_override("font_outline_color", Color(0.1, 0.25, 0.5))
 	caja.add_child(titulo)
 
-	_continuar = _boton("Continuar", cerrar)
+	_continuar = _boton(Idioma.t("continuar"), cerrar)
 	caja.add_child(_continuar)
-	caja.add_child(_boton("Reiniciar nivel", _on_reiniciar))
-	caja.add_child(_boton("Menú principal", _on_salir))
+	caja.add_child(_boton(Idioma.t("reiniciar"), _on_reiniciar))
+	caja.add_child(_boton(Idioma.t("menu_principal"), _on_salir))
 
 func _boton(texto: String, accion: Callable) -> Button:
 	var b := Button.new()
