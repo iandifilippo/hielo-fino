@@ -1,27 +1,289 @@
 extends Control
 
-# MENÚ PRINCIPAL Y MENÚ DE DIFICULTAD
+# MENÚ DE THIN ICE: PANTALLA PRINCIPAL, MODOS, SELECCIÓN DE NIVEL Y AJUSTES.
+# TODO SE ARMA AQUÍ CON CÓDIGO, CON LOS MISMOS BOTONES DE HIELO DEL JUEGO (estilo.gd)
 
 # EL JUEGO SE CARGA AL ABRIR EL MENÚ Y NO AL HACER CLIC
 const JUEGO := preload("res://escenas/juego.tscn")
+const MODOS := ["facil", "intermedio", "dificil", "reto", "extension", "troll"]
+const TITULO := "THIN ICE"
 
-var caja_principal: VBoxContainer
-var caja_dificultad: VBoxContainer
-var btn_jugar: Button
-var btn_facil: Button
-var _degradado: Gradient
+static var _abrir_ajustes := false   # AL CAMBIAR DE IDIOMA EL MENÚ SE RECARGA Y VUELVE A AJUSTES
+
 var fundido: Fundido
+var _degradado: Gradient
+var _pantallas := {}          # NOMBRE -> PANTALLA
+var _foco := {}               # NOMBRE -> EL BOTÓN QUE TOMA EL FOCO AL ABRIRLA
+var _actual := ""
+var _rejilla_niveles: GridContainer
+var _titulo_niveles: Label
+var _nombre_nivel: Label
+var _vol_musica: Label
+var _vol_efectos: Label
+var _caja: VBoxContainer
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
-	# FONDO EN DEGRADADO: NOCHE ARRIBA, AZUL HIELO ABAJO
-	var degradado := Gradient.new()
-	degradado.set_color(0, Color(0.02, 0.04, 0.1))
-	degradado.set_color(1, Color(0.1, 0.2, 0.38))
-	_degradado = degradado
+	_crear_fondo()
+	_crear_nieve()
+
+	var centro := CenterContainer.new()
+	centro.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(centro)
+	var caja := VBoxContainer.new()
+	caja.alignment = BoxContainer.ALIGNMENT_CENTER
+	caja.add_theme_constant_override("separation", 12)
+	centro.add_child(caja)
+	_caja = caja
+	get_viewport().size_changed.connect(_ajustar)
+
+	caja.add_child(_crear_titulo())
+	var lema := _texto(Idioma.t("lema"), 20)
+	lema.add_theme_color_override("font_color", Color(0.65, 0.8, 0.95))
+	caja.add_child(lema)
+	caja.add_child(_espacio(12))
+
+	_pantallas["principal"] = _pantalla_principal()
+	_pantallas["modos"] = _pantalla_modos()
+	_pantallas["niveles"] = _pantalla_niveles()
+	_pantallas["ajustes"] = _pantalla_ajustes()
+	for p in _pantallas.values():
+		p.visible = false
+		caja.add_child(p)
+
+	# AL SALIR DE UN NIVEL SE VUELVE A SU LISTA. AL CAMBIAR EL IDIOMA, A AJUSTES
+	if Niveles.volver_a_niveles:
+		Niveles.volver_a_niveles = false
+		_elegir_modo(Niveles.pack)
+	elif _abrir_ajustes:
+		_abrir_ajustes = false
+		_mostrar("ajustes")
+	else:
+		_mostrar("principal")
+
+	# VA DE ÚLTIMO PARA QUEDAR ENCIMA DE TODO
+	fundido = Fundido.new()
+	add_child(fundido)
+	await _precalentar_juego()
+	fundido.aclarar()
+
+# ---------- PANTALLAS ----------
+
+func _pantalla_principal() -> Control:
+	var v := _columna(18)
+	var jugar := _boton(Idioma.t("jugar"), _mostrar.bind("modos"), Vector2(300, 64), 30)
+	v.add_child(jugar)
+	v.add_child(_boton(Idioma.t("ajustes"), _mostrar.bind("ajustes"), Vector2(300, 60)))
+	v.add_child(_boton(Idioma.t("salir"), get_tree().quit, Vector2(300, 60)))
+	_foco["principal"] = jugar
+	return v
+
+# SEIS TARJETAS: NOMBRE, DE QUÉ SE TRATA Y CUÁNTAS ESTRELLAS LLEVAS
+func _pantalla_modos() -> Control:
+	var v := _columna(18)
+	v.add_child(_texto(Idioma.t("elige_modo"), 32))
+	var rejilla := GridContainer.new()
+	rejilla.columns = 3
+	rejilla.add_theme_constant_override("h_separation", 18)
+	rejilla.add_theme_constant_override("v_separation", 18)
+	v.add_child(rejilla)
+	for m in MODOS:
+		var lista: Array = _lista_de(m)
+		var tarjeta := _boton("", _elegir_modo.bind(m), Vector2(260, 120))
+		var dentro := _columna(4)
+		dentro.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		dentro.alignment = BoxContainer.ALIGNMENT_CENTER
+		dentro.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		dentro.add_child(_texto(Idioma.t(m), 28))
+		var desc := _texto(Idioma.t("desc_" + m), 16)
+		desc.add_theme_color_override("font_color", Color(0.7, 0.85, 1.0))
+		dentro.add_child(desc)
+		var est := _texto("★ %d / %d" % [Progreso.total(m, lista.size()), lista.size() * 3], 18)
+		est.add_theme_color_override("font_color", Color(1.0, 0.85, 0.3))
+		dentro.add_child(est)
+		tarjeta.add_child(dentro)
+		if m == "troll":
+			tarjeta.add_theme_stylebox_override("normal", Estilo.caja(Color(0.22, 0.12, 0.36), Color(0.75, 0.5, 1.0)))
+			tarjeta.add_theme_stylebox_override("hover", Estilo.caja(Color(0.32, 0.18, 0.5), Color(0.9, 0.75, 1.0)))
+		rejilla.add_child(tarjeta)
+		if not _foco.has("modos"):
+			_foco["modos"] = tarjeta
+	v.add_child(_boton(Idioma.t("volver"), _mostrar.bind("principal"), Vector2(220, 56)))
+	return v
+
+func _pantalla_niveles() -> Control:
+	var v := _columna(16)
+	_titulo_niveles = _texto("", 34)
+	v.add_child(_titulo_niveles)
+	_rejilla_niveles = GridContainer.new()
+	_rejilla_niveles.columns = 6
+	_rejilla_niveles.add_theme_constant_override("h_separation", 14)
+	_rejilla_niveles.add_theme_constant_override("v_separation", 14)
+	v.add_child(_rejilla_niveles)
+	_nombre_nivel = _texto(" ", 22)
+	_nombre_nivel.add_theme_color_override("font_color", Color(0.75, 0.88, 1.0))
+	v.add_child(_nombre_nivel)
+	v.add_child(_boton(Idioma.t("volver"), _mostrar.bind("modos"), Vector2(220, 56)))
+	return v
+
+# UN BLOQUE DE HIELO POR NIVEL, CON SU NÚMERO Y SUS ESTRELLAS. AL PASAR POR ENCIMA SALE EL NOMBRE
+func _llenar_niveles() -> void:
+	for hijo in _rejilla_niveles.get_children():
+		hijo.queue_free()
+	_titulo_niveles.text = Idioma.t(Niveles.pack)
+	_nombre_nivel.text = " "
+	var lista := _lista_de(Niveles.pack)
+	for i in lista.size():
+		var datos: Dictionary = lista[i]
+		var b := _boton("", _jugar_nivel.bind(i), Vector2(110, 110))
+		var dentro := _columna(0)
+		dentro.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		dentro.alignment = BoxContainer.ALIGNMENT_CENTER
+		dentro.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		dentro.add_child(_texto(str(i + 1), 40))
+		var fila := HBoxContainer.new()
+		fila.alignment = BoxContainer.ALIGNMENT_CENTER
+		fila.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var ganadas := Progreso.estrellas(Niveles.pack, i)
+		for e in 3:
+			var est := _texto("★", 18)
+			est.add_theme_color_override("font_color", Color(1.0, 0.85, 0.25) if e < ganadas else Color(0.3, 0.4, 0.6))
+			fila.add_child(est)
+		dentro.add_child(fila)
+		b.add_child(dentro)
+		var nombre := "%s   ·   par %d" % [Idioma.nivel(datos["nombre"]), int(datos["par"])]
+		b.mouse_entered.connect(func() -> void: _nombre_nivel.text = nombre)
+		b.focus_entered.connect(func() -> void: _nombre_nivel.text = nombre)
+		_rejilla_niveles.add_child(b)
+		if i == 0:
+			_foco["niveles"] = b
+
+func _pantalla_ajustes() -> Control:
+	var v := _columna(18)
+	v.add_child(_texto(Idioma.t("ajustes"), 40))
+	var idioma := _boton("%s:  %s" % [Idioma.t("idioma"), Idioma.t("nombre_idioma")], _cambiar_idioma, Vector2(420, 60))
+	v.add_child(idioma)
+	_vol_musica = _texto("", 24)
+	v.add_child(_fila_volumen(Idioma.t("musica"), _vol_musica, _mover_musica))
+	_vol_efectos = _texto("", 24)
+	v.add_child(_fila_volumen(Idioma.t("efectos"), _vol_efectos, _mover_efectos))
+	_pintar_volumen()
+	v.add_child(_boton(Idioma.t("volver"), _mostrar.bind("principal"), Vector2(220, 56)))
+	_foco["ajustes"] = idioma
+	return v
+
+func _fila_volumen(nombre: String, valor: Label, mover: Callable) -> Control:
+	var fila := HBoxContainer.new()
+	fila.alignment = BoxContainer.ALIGNMENT_CENTER
+	fila.add_theme_constant_override("separation", 14)
+	var etiqueta := _texto(nombre, 24)
+	etiqueta.custom_minimum_size = Vector2(160, 0)
+	fila.add_child(etiqueta)
+	fila.add_child(_boton("-", mover.bind(-0.1), Vector2(60, 52)))
+	valor.custom_minimum_size = Vector2(90, 0)
+	fila.add_child(valor)
+	fila.add_child(_boton("+", mover.bind(0.1), Vector2(60, 52)))
+	return fila
+
+func _mover_musica(cuanto: float) -> void:
+	Musica.poner_volumen_musica(Musica.volumen_musica() + cuanto)
+	_pintar_volumen()
+
+func _mover_efectos(cuanto: float) -> void:
+	Musica.poner_volumen_efectos(Musica.volumen_efectos() + cuanto)
+	_pintar_volumen()
+
+func _pintar_volumen() -> void:
+	_vol_musica.text = "%d%%" % roundi(Musica.volumen_musica() * 100.0)
+	_vol_efectos.text = "%d%%" % roundi(Musica.volumen_efectos() * 100.0)
+
+# EL IDIOMA CAMBIA Y EL MENÚ SE VUELVE A ARMAR CON LOS TEXTOS NUEVOS
+func _cambiar_idioma() -> void:
+	Idioma.cambiar()
+	Musica.refrescar_texto()
+	_abrir_ajustes = true
+	get_tree().reload_current_scene()
+
+# ---------- NAVEGACIÓN ----------
+
+# CAMBIA DE PANTALLA CON UN DESLIZ SUAVE DESDE ABAJO
+func _mostrar(nombre: String) -> void:
+	for n in _pantallas:
+		_pantallas[n].visible = n == nombre
+	_actual = nombre
+	var p: Control = _pantallas[nombre]
+	p.modulate.a = 0.0
+	var tw := create_tween().set_parallel()
+	tw.tween_property(p, "modulate:a", 1.0, 0.25)
+	if _foco.has(nombre):
+		(_foco[nombre] as Control).grab_focus.call_deferred()
+	_ajustar.call_deferred()
+
+# SI LA PANTALLA NO CABE A LO ALTO (VENTANAS BAJITAS), SE ACHICA TODO EL MENÚ HASTA QUE QUEPA
+func _ajustar() -> void:
+	if _caja == null:
+		return
+	var alto := _caja.get_combined_minimum_size().y
+	var disponible := get_viewport_rect().size.y * 0.94
+	var escala := minf(1.0, disponible / maxf(alto, 1.0))
+	_caja.pivot_offset = _caja.get_combined_minimum_size() / 2.0
+	_caja.scale = Vector2(escala, escala)
+
+func _elegir_modo(pack: String) -> void:
+	Niveles.pack = pack
+	_llenar_niveles()
+	_mostrar("niveles")
+
+func _jugar_nivel(i: int) -> void:
+	Niveles.actual = i
+	await fundido.oscurecer()
+	get_tree().change_scene_to_packed(JUEGO)
+
+func _lista_de(pack: String) -> Array:
+	var antes := Niveles.pack
+	Niveles.pack = pack
+	var lista := Niveles.lista()
+	Niveles.pack = antes
+	return lista
+
+# ESC VUELVE UNA PANTALLA ATRÁS
+func _unhandled_input(event: InputEvent) -> void:
+	if not event.is_action_pressed("ui_cancel"):
+		return
+	match _actual:
+		"niveles":
+			_mostrar("modos")
+		"modos", "ajustes":
+			_mostrar("principal")
+		_:
+			return
+	get_viewport().set_input_as_handled()
+
+# ---------- TÍTULO, FONDO Y ADORNOS ----------
+
+# EL TÍTULO RESPIRA DESPACIO
+func _crear_titulo() -> Control:
+	var titulo := _texto("THIN ICE", 72)
+	titulo.add_theme_color_override("font_color", Color(0.8, 0.93, 1.0))
+	titulo.add_theme_constant_override("outline_size", 14)
+	titulo.add_theme_color_override("font_outline_color", Color(0.1, 0.25, 0.5))
+	var respirar := titulo.create_tween().set_loops()
+	respirar.tween_property(titulo, "modulate:a", 0.8, 2.5).set_trans(Tween.TRANS_SINE)
+	respirar.tween_property(titulo, "modulate:a", 1.0, 2.5).set_trans(Tween.TRANS_SINE)
+	return titulo
+
+# EL FONDO SIGUE LA HORA DEL DÍA, IGUAL QUE EL JUEGO
+func _process(delta: float) -> void:
+	CicloDia.avanzar(delta)
+	_pintar_fondo()
+
+func _crear_fondo() -> void:
+	_degradado = Gradient.new()
 	_pintar_fondo()
 	var textura := GradientTexture2D.new()
-	textura.gradient = degradado
+	textura.gradient = _degradado
+	textura.width = 4
+	textura.height = 256
 	textura.fill_from = Vector2(0, 0)
 	textura.fill_to = Vector2(0, 1)
 	var fondo := TextureRect.new()
@@ -31,155 +293,12 @@ func _ready() -> void:
 	fondo.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(fondo)
 
-	_crear_nieve()
-
-	var centro := CenterContainer.new()
-	centro.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(centro)
-
-	var caja := VBoxContainer.new()
-	caja.add_theme_constant_override("separation", 20)
-	centro.add_child(caja)
-
-	var titulo := Label.new()
-	titulo.text = "HIELO FINO"
-	titulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	titulo.add_theme_font_size_override("font_size", 72)
-	titulo.add_theme_color_override("font_color", Color(0.8, 0.93, 1.0))
-	titulo.add_theme_constant_override("outline_size", 14)
-	titulo.add_theme_color_override("font_outline_color", Color(0.1, 0.25, 0.5))
-	caja.add_child(titulo)
-	# EL TÍTULO RESPIRA DESPACIO
-	var respirar := titulo.create_tween().set_loops()
-	respirar.tween_property(titulo, "modulate:a", 0.8, 2.5).set_trans(Tween.TRANS_SINE)
-	respirar.tween_property(titulo, "modulate:a", 1.0, 2.5).set_trans(Tween.TRANS_SINE)
-
-	var lema := Label.new()
-	lema.text = "Un puzzle de hielo que se rompe"
-	lema.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	lema.add_theme_font_size_override("font_size", 20)
-	lema.add_theme_color_override("font_color", Color(0.6, 0.75, 0.9))
-	caja.add_child(lema)
-
-	# MENÚ 1: JUGAR / SALIR
-	caja_principal = VBoxContainer.new()
-	caja_principal.add_theme_constant_override("separation", 20)
-	caja.add_child(caja_principal)
-	btn_jugar = _boton("Jugar", _on_jugar)
-	caja_principal.add_child(btn_jugar)
-	caja_principal.add_child(_boton("Salir", _on_salir))
-
-	# MENÚ 2: DIFICULTAD
-	caja_dificultad = VBoxContainer.new()
-	caja_dificultad.add_theme_constant_override("separation", 20)
-	caja_dificultad.visible = false
-	caja.add_child(caja_dificultad)
-
-	var subtitulo := Label.new()
-	subtitulo.text = "Elige la dificultad"
-	subtitulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	subtitulo.add_theme_font_size_override("font_size", 28)
-	caja_dificultad.add_child(subtitulo)
-
-	# FILA: DIFICULTADES A LA IZQUIERDA, EXTENSIÓN CUADRADA A LA DERECHA
-	var fila := HBoxContainer.new()
-	fila.add_theme_constant_override("separation", 20)
-	caja_dificultad.add_child(fila)
-
-	var columna := VBoxContainer.new()
-	columna.add_theme_constant_override("separation", 20)
-	fila.add_child(columna)
-	btn_facil = _boton("Fácil", _elegir.bind("facil"))
-	columna.add_child(btn_facil)
-	columna.add_child(_boton("Intermedio", _elegir.bind("intermedio")))
-	columna.add_child(_boton("Difícil", _elegir.bind("dificil")))
-	var reto := _boton("Reto", _elegir.bind("reto"))
-	reto.tooltip_text = "Contra el reloj: cada nivel con menos tiempo"
-	columna.add_child(reto)
-
-	var extension := _boton("Extensión\n\nniveles con\nparedes", _elegir.bind("extension"))
-	extension.custom_minimum_size = Vector2(220, 220)
-	extension.add_theme_font_size_override("font_size", 22)
-	fila.add_child(extension)
-
-	var troll := _boton("Troll\n\nniveles\ncomplejísimos", _elegir.bind("troll"))
-	troll.custom_minimum_size = Vector2(220, 220)
-	troll.add_theme_font_size_override("font_size", 22)
-	troll.tooltip_text = "Interruptores de una sola vía, casillas frágiles y trampas"
-	fila.add_child(troll)
-
-	caja_dificultad.add_child(_boton("Volver", _on_volver))
-
-	btn_jugar.grab_focus()
-
-	# VA DE ÚLTIMO PARA QUEDAR ENCIMA DE TODO
-	fundido = Fundido.new()
-	add_child(fundido)
-	await _precalentar_juego()
-	fundido.aclarar()
-
-# LA PRIMERA VEZ QUE GODOT DIBUJA ALGO PREPARA SUS SHADERS Y SE TRABA UN MOMENTO.
-# POR ESO, AL ABRIR EL MENÚ SE DIBUJA EL JUEGO UNA VEZ EN UNA VISTA ESCONDIDA (DETRÁS DE LA PANTALLA OSCURA).
-# ASÍ AL DARLE A JUGAR YA ESTÁ TODO LISTO
-static var _juego_listo := false
-
-func _precalentar_juego() -> void:
-	if _juego_listo:
-		return
-	_juego_listo = true
-	var vista := SubViewport.new()
-	vista.size = Vector2i(320, 180)
-	vista.own_world_3d = true
-	vista.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	add_child(vista)
-	vista.add_child(JUEGO.instantiate())
-	for i in 6:
-		await get_tree().process_frame
-	vista.queue_free()
-
 # EL FONDO SIGUE LA HORA DEL DÍA, IGUAL QUE EL JUEGO (ciclo_dia.gd)
-func _process(delta: float) -> void:
-	CicloDia.avanzar(delta)
-	_pintar_fondo()
-
 func _pintar_fondo() -> void:
 	var e := CicloDia.estado()
-	var oscuro := Color(0.06, 0.1, 0.22)   # UN POCO MÁS OSCURO PARA QUE EL TEXTO CLARO SE LEA SIEMPRE
-	_degradado.set_color(0, (e["arriba"] as Color).lerp(oscuro, 0.3))
-	_degradado.set_color(1, (e["horizonte"] as Color).lerp(oscuro, 0.3))
-
-func _boton(texto: String, accion: Callable) -> Button:
-	var b := Button.new()
-	b.text = texto
-	b.custom_minimum_size = Vector2(260, 60)
-	Estilo.boton(b)
-	b.pressed.connect(accion)
-	return b
-
-func _unhandled_input(event: InputEvent) -> void:
-	# ESC EN DIFICULTAD VUELVE AL MENÚ 1
-	if event.is_action_pressed("ui_cancel") and caja_dificultad.visible:
-		_on_volver()
-		get_viewport().set_input_as_handled()
-
-func _on_jugar() -> void:
-	caja_principal.visible = false
-	caja_dificultad.visible = true
-	btn_facil.grab_focus()
-
-func _on_volver() -> void:
-	caja_dificultad.visible = false
-	caja_principal.visible = true
-	btn_jugar.grab_focus()
-
-func _elegir(pack: String) -> void:
-	Niveles.pack = pack
-	Niveles.actual = 0
-	await fundido.oscurecer()
-	get_tree().change_scene_to_packed(JUEGO)
-
-func _on_salir() -> void:
-	get_tree().quit()
+	var oscuro := Color(0.06, 0.1, 0.22)   # UN POCO MÁS OSCURO PARA QUE EL TEXTO SE LEA SIEMPRE
+	_degradado.set_color(0, (e["arriba"] as Color).lerp(oscuro, 0.35))
+	_degradado.set_color(1, (e["horizonte"] as Color).lerp(oscuro, 0.35))
 
 # COPOS DE NIEVE CAYENDO DESPACIO DETRÁS DEL MENÚ
 func _crear_nieve() -> void:
@@ -200,3 +319,54 @@ func _crear_nieve() -> void:
 	copos.scale_amount_max = 5.0
 	copos.color = Color(1, 1, 1, 0.7)
 	add_child(copos)
+
+# ---------- PIEZAS ----------
+
+func _texto(t: String, tam: int) -> Label:
+	var l := Label.new()
+	l.text = t
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.add_theme_font_size_override("font_size", tam)
+	l.add_theme_constant_override("outline_size", 6)
+	l.add_theme_color_override("font_outline_color", Color(0.03, 0.06, 0.14))
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return l
+
+func _boton(t: String, accion: Callable, tam: Vector2, letra := 26) -> Button:
+	var b := Button.new()
+	b.text = t
+	b.custom_minimum_size = tam
+	Estilo.boton(b, letra)
+	b.pressed.connect(accion)
+	return b
+
+func _columna(separacion: int) -> VBoxContainer:
+	var v := VBoxContainer.new()
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.add_theme_constant_override("separation", separacion)
+	return v
+
+func _espacio(alto: int) -> Control:
+	var c := Control.new()
+	c.custom_minimum_size = Vector2(0, alto)
+	return c
+
+# LA PRIMERA VEZ QUE GODOT DIBUJA ALGO PREPARA SUS SHADERS Y SE TRABA UN MOMENTO.
+# POR ESO, AL ABRIR EL MENÚ SE DIBUJA EL JUEGO UNA VEZ EN UNA VISTA ESCONDIDA (DETRÁS DE LA PANTALLA OSCURA).
+# ASÍ AL DARLE A JUGAR YA ESTÁ TODO LISTO
+static var _juego_listo := false
+
+func _precalentar_juego() -> void:
+	if _juego_listo:
+		return
+	_juego_listo = true
+	var vista := SubViewport.new()
+	vista.size = Vector2i(320, 180)
+	vista.own_world_3d = true
+	vista.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	add_child(vista)
+	vista.add_child(JUEGO.instantiate())
+	for i in 6:
+		await get_tree().process_frame
+	vista.queue_free()

@@ -13,7 +13,7 @@ static func caja(fondo: Color, borde: Color) -> StyleBoxFlat:
 	s.content_margin_right = 16
 	return s
 
-static func boton(b: Button) -> void:
+static func boton(b: Button, tam := 26) -> void:
 	b.add_theme_stylebox_override("normal", caja(Color(0.12, 0.22, 0.4), Color(0.45, 0.7, 1.0)))
 	b.add_theme_stylebox_override("hover", caja(Color(0.18, 0.32, 0.55), Color(0.75, 0.9, 1.0)))
 	b.add_theme_stylebox_override("pressed", caja(Color(0.08, 0.16, 0.3), Color(0.45, 0.7, 1.0)))
@@ -22,6 +22,17 @@ static func boton(b: Button) -> void:
 	foco.draw_center = false
 	foco.set_border_width_all(3)
 	b.add_theme_stylebox_override("focus", foco)
-	b.add_theme_font_size_override("font_size", 26)
+	b.add_theme_font_size_override("font_size", tam)
 	b.add_theme_color_override("font_color", Color(0.9, 0.96, 1.0))
 	b.add_theme_color_override("font_hover_color", Color(1, 1, 1))
+
+# PANEL OSCURO Y TRANSPARENTE CON ESQUINAS SUAVES: PARA EL HUD, LA PAUSA Y LA VICTORIA.
+# DEJA VER EL JUEGO DETRÁS Y COMBINA CON LOS BOTONES
+static func placa() -> StyleBoxFlat:
+	var s := caja(Color(0.04, 0.08, 0.18, 0.62), Color(0.55, 0.75, 1.0, 0.35))
+	s.set_border_width_all(1)
+	s.content_margin_left = 20
+	s.content_margin_right = 20
+	s.content_margin_top = 10
+	s.content_margin_bottom = 12
+	return s

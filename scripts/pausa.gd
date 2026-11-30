@@ -22,12 +22,15 @@ func _ready() -> void:
 	centro.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(centro)
 
+	var placa := PanelContainer.new()
+	placa.add_theme_stylebox_override("panel", Estilo.placa())
+	centro.add_child(placa)
 	var caja := VBoxContainer.new()
 	caja.add_theme_constant_override("separation", 18)
-	centro.add_child(caja)
+	placa.add_child(caja)
 
 	var titulo := Label.new()
-	titulo.text = "Pausa"
+	titulo.text = Idioma.t("pausa")
 	titulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	titulo.add_theme_font_size_override("font_size", 56)
 	titulo.add_theme_color_override("font_color", Color(0.8, 0.93, 1.0))
@@ -35,15 +38,21 @@ func _ready() -> void:
 	titulo.add_theme_color_override("font_outline_color", Color(0.1, 0.25, 0.5))
 	caja.add_child(titulo)
 
-	_continuar = _boton("Continuar", cerrar)
+	_continuar = _boton(Idioma.t("continuar"), cerrar)
 	caja.add_child(_continuar)
-	caja.add_child(_boton("Reiniciar nivel", _on_reiniciar))
-	caja.add_child(_boton("Menú principal", _on_salir))
+	caja.add_child(_boton(Idioma.t("reiniciar"), _on_reiniciar))
+	caja.add_child(_boton(Idioma.t("menu_principal"), _on_salir))
+	var pista := Label.new()
+	pista.text = Idioma.t("esc_otra_vez")
+	pista.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	pista.add_theme_font_size_override("font_size", 18)
+	pista.modulate = Color(0.75, 0.88, 1.0)
+	caja.add_child(pista)
 
 func _boton(texto: String, accion: Callable) -> Button:
 	var b := Button.new()
 	b.text = texto
-	b.custom_minimum_size = Vector2(300, 60)
+	b.custom_minimum_size = Vector2(320, 64)
 	Estilo.boton(b)
 	b.pressed.connect(accion)
 	return b
@@ -65,8 +74,8 @@ func _on_salir() -> void:
 	cerrar()
 	salir.emit()
 
-# ESC TAMBIÉN CIERRA LA PAUSA
+# ESC DOS VECES SALE AL MENÚ: EL PRIMERO ABRE LA PAUSA Y EL SEGUNDO SALE
 func _unhandled_input(event: InputEvent) -> void:
 	if visible and event.is_action_pressed("ui_cancel"):
-		cerrar()
 		get_viewport().set_input_as_handled()
+		_on_salir()

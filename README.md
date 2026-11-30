@@ -1,6 +1,8 @@
-# hielo-fino
+# Thin Ice
 
-Juego de puzzle en Godot 4: lleva el bloque de hielo **parado** hasta el hoyo naranja sin que el hielo se rompa bajo tus pies.
+(Antes se llamaba Hielo Fino; el repositorio conserva el nombre `hielo-fino`.)
+
+Juego de puzzle en Godot 4, en inglés y español: lleva el bloque de hielo **parado** hasta el hoyo naranja sin que el hielo se rompa bajo tus pies.
 
 ## Cómo se juega
 
@@ -23,7 +25,7 @@ Juego de puzzle en Godot 4: lleva el bloque de hielo **parado** hasta el hoyo na
 | R | Reiniciar el nivel |
 | Espacio | Cambiar de cubo (bloque partido) / siguiente nivel |
 | Enter | Siguiente nivel |
-| Esc | Pausa |
+| Esc | Pausa (Esc otra vez: menú principal) |
 
 ## Modos
 
@@ -32,6 +34,7 @@ Juego de puzzle en Godot 4: lleva el bloque de hielo **parado** hasta el hoyo na
 - **Difícil:** 5 niveles con hielo y grietas.
 - **Reto:** 5 niveles contra el reloj.
 - **Extensión:** 6 niveles con interruptores, puentes, el partidor y un laberinto con paredes.
+- En el menú se elige el modo y luego el nivel; cada nivel muestra las estrellas ganadas. En **Settings / Ajustes** se cambia el idioma y el volumen.
 - **Troll:** 6 niveles muy difíciles con casillas frágiles, interruptores de una sola vía y trampas.
 
 ## Renderizador y web
