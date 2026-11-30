@@ -4,6 +4,7 @@ extends RefCounted
 # PAQUETE Y NIVEL QUE SE ESTÁN JUGANDO
 static var pack := "facil"
 static var actual := 0
+static var volver_a_niveles := false   # AL SALIR DE UN NIVEL, EL MENÚ ABRE LA SELECCIÓN DE NIVEL
 
 # LETRAS: . AGUA, N NIEVE, I INICIO, H HIELO (AGUANTA 2), G GRIETA (AGUANTA 1), M META, P PARED
 const FACIL := preload("res://scripts/niveles/facil.gd")

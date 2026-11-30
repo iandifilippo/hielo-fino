@@ -448,6 +448,7 @@ func _ganar() -> void:
 		estrellas = 3
 	elif volteos <= par * 1.5:
 		estrellas = 2
+	Progreso.guardar(Niveles.pack, Niveles.actual, estrellas)
 	# PANTALLA DE VICTORIA CON LAS ESTRELLAS
 	hud.victoria.mostrar(estrellas)
 
@@ -461,6 +462,7 @@ func siguiente_nivel() -> void:
 
 func _ir_al_menu() -> void:
 	estado = "saliendo"
+	Niveles.volver_a_niveles = true   # EL MENÚ ABRE LA LISTA DE NIVELES DE ESTE MODO
 	await fundido.oscurecer()
 	get_tree().paused = false
 	get_tree().change_scene_to_file("res://escenas/menu.tscn")
