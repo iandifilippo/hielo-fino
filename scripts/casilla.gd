@@ -5,6 +5,7 @@ extends Node3D
 # La malla (Malla) y las grietas (Grieta) están en la escena casilla.tscn.
 # Los tres materiales se escogen en el Inspector.
 # EXTENSIÓN: O INTERRUPTOR SUAVE, X INTERRUPTOR PESADO, B PUENTE, T PARTE EL BLOQUE EN DOS
+# F FRÁGIL (NARANJA): AGUANTA EL BLOQUE ACOSTADO, PERO SI SE PARA ENCIMA SE DESPLOMA
  
 @export var mat_nieve: Material
 @export var mat_hielo: Material
@@ -30,7 +31,9 @@ func configurar(t: String) -> void:
 	elif tipo == "O" or tipo == "X" or tipo == "T":
 		malla.material_override = mat_nieve
 		_hacer_adorno()
-	if tipo == "M":
+	if tipo == "F":
+		_hacer_fragil()
+	elif tipo == "M":
 		_latir()
 	elif tipo == "H" or tipo == "G":
 		malla.material_override = mat_hielo
@@ -113,6 +116,23 @@ func celebrar() -> void:
 	malla.material_override = verde
 
 # ---------- EXTENSIÓN ----------
+
+# FRÁGIL: NIEVE NARANJA
+func _hacer_fragil() -> void:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.98, 0.58, 0.32)
+	mat.roughness = 0.7
+	mat.emission_enabled = true
+	mat.emission = Color(1.0, 0.5, 0.2)
+	mat.emission_energy_multiplier = 0.25
+	malla.material_override = mat
+
+# LA FRÁGIL SE VA AL AGUA CON EL BLOQUE ENCIMA
+func desplomar() -> void:
+	roto = true
+	var tw := create_tween()
+	tw.tween_property(self, "position:y", _y - 3.2, 0.7).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_callback(hide)
 
 # PUENTE: TABLAS MÁS OSCURAS. EMPIEZA CERRADO (ESCONDIDO BAJO EL AGUA)
 func _hacer_puente() -> void:

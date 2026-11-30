@@ -231,6 +231,15 @@ func mover(dir: Vector2i) -> void:
 		_hacer_caer(nuevas, dir)
 		return   # EL AVISO SALE CUANDO TERMINA DE HUNDIRSE (_al_hundirse)
 
+	# PARADO SOBRE LA FRÁGIL: LA CASILLA SE DESPLOMA Y EL BLOQUE SE VA CON ELLA
+	if sig[2] == "S" and casillas[nuevas[0]].tipo == "F":
+		estado = "caido"
+		casillas[nuevas[0]].desplomar()
+		sonidos.tocar("rotura", 0.8)
+		camara.sacudir(0.07)
+		bloque.caer_recto(Vector3(dir.x, 0, dir.y))
+		return
+
 	# GRIETA SI EL HIELO SE AGRIETA, SI NO UN GOLPE SECO
 	var se_agrieto := false
 	for c in nuevas:
