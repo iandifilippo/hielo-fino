@@ -51,4 +51,31 @@ const LISTA := [
 			Vector2i(3, 8): {"cierra": [Vector2i(5, 2), Vector2i(6, 2), Vector2i(7, 2), Vector2i(8, 2), Vector2i(9, 2)]},
 		},
 	},
+	{
+		# EL BLOQUE SE PARTE Y CADA CUBO CAE EN UNA ISLA. CADA UNO LE ABRE EL CAMINO AL OTRO.
+		# LA O DE LA ISLA DE ABAJO CIERRA TODO: NO LA PISES
+		"nombre": "Islas",
+		"par": 31,
+		"filas": [
+			"NNF....FNN.....",
+			"FIN....NONBBNNN",
+			"FFN....NNN..NNN",
+			"NNN.........NNN",
+			"NTF.........NNN",
+			".........N..NON",
+			"....NNN.....NXN",
+			"....NONBBBBNNNN",
+			"....NNN......A.",
+			".............M.",
+		],
+		"interruptores": {
+			Vector2i(8, 1): {"abre": [Vector2i(7, 7), Vector2i(8, 7), Vector2i(9, 7), Vector2i(10, 7)], "cambia": [Vector2i(13, 8)]},
+			Vector2i(13, 5): {"cambia": [Vector2i(10, 1), Vector2i(11, 1)]},
+			Vector2i(5, 7): {"cierra": [Vector2i(7, 7), Vector2i(8, 7), Vector2i(9, 7), Vector2i(10, 7), Vector2i(10, 1), Vector2i(11, 1)]},
+			Vector2i(13, 6): {"cierra": [Vector2i(13, 8)], "cambia": [Vector2i(10, 1), Vector2i(11, 1), Vector2i(7, 7), Vector2i(8, 7), Vector2i(9, 7), Vector2i(10, 7)]},
+		},
+		"partir": {
+			Vector2i(1, 4): [Vector2i(8, 0), Vector2i(5, 6)],
+		},
+	},
 ]
