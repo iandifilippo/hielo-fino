@@ -102,6 +102,12 @@ func _ready() -> void:
 	extension.add_theme_font_size_override("font_size", 22)
 	fila.add_child(extension)
 
+	var troll := _boton("Troll\n\nniveles\ncomplejísimos", _elegir.bind("troll"))
+	troll.custom_minimum_size = Vector2(220, 220)
+	troll.add_theme_font_size_override("font_size", 22)
+	troll.tooltip_text = "Interruptores de una sola vía, casillas frágiles y trampas"
+	fila.add_child(troll)
+
 	caja_dificultad.add_child(_boton("Volver", _on_volver))
 
 	btn_jugar.grab_focus()
