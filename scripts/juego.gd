@@ -237,7 +237,7 @@ func mover(dir: Vector2i) -> void:
 		casillas[nuevas[0]].desplomar()
 		sonidos.tocar("rotura", 0.8)
 		camara.sacudir(0.07)
-		bloque.caer_recto(Vector3(dir.x, 0, dir.y))
+		bloque.caer_recto(Vector3(dir.x, 0, dir.y), 0.15)
 		return
 
 	# GRIETA SI EL HIELO SE AGRIETA, SI NO UN GOLPE SECO
@@ -260,7 +260,7 @@ func mover(dir: Vector2i) -> void:
 	for c in nuevas:
 		if not _firme(c):
 			estado = "caido"
-			bloque.caer_recto(Vector3.RIGHT)
+			bloque.caer_recto(Vector3.RIGHT, 0.0)
 			return
 
 	if sig[2] == "S" and Vector2i(sig[0], sig[1]) == meta:
@@ -329,7 +329,7 @@ func mover_cubo(dir: Vector2i) -> void:
 	_soltar(vieja)
 	if cae:
 		estado = "caido"
-		cubo.caer()
+		cubo.caer(Vector3(dir.x, 0, dir.y))
 		return
 	var k: Casilla = casillas[destino]
 	k.aterrizar()
