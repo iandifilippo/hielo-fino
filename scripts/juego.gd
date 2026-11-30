@@ -91,7 +91,7 @@ func cargar_nivel() -> void:
 	bloque.colocar(inicio.x, inicio.y, "S")
 	var ultima: float = (filas[0].length() + filas.size()) * 0.035
 	bloque.aparecer(ultima + 0.2)
-	entrando = ultima + 0.55
+	entrando = ultima + 0.75   # EL RELOJ ARRANCA CUANDO EL BLOQUE TOCA EL HIELO
 
 	# CÁMARA MIRANDO AL CENTRO DEL TABLERO
 	var ancho: float = filas[0].length()
@@ -122,7 +122,7 @@ func cargar_nivel() -> void:
 	await get_tree().process_frame
 	tablero.process_mode = Node.PROCESS_MODE_INHERIT
 	bloque.process_mode = Node.PROCESS_MODE_INHERIT
-	entrando = ultima + 0.55
+	entrando = ultima + 0.75   # EL RELOJ ARRANCA CUANDO EL BLOQUE TOCA EL HIELO
 	fundido.aclarar()
 
 # EL TEXTO SOLO SE CAMBIA CUANDO CAMBIA (CAMBIARLO CADA FRAME GASTA)

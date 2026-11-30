@@ -21,6 +21,7 @@ var moviendo := false
 var _hundir: Tween
 var _entrada: Tween
 var _caida: Tween
+var _rebote: Tween
 var _salpico := false
  
 func colocar(x: int, z: int, ori: String) -> void:
@@ -29,9 +30,10 @@ func colocar(x: int, z: int, ori: String) -> void:
 	o = ori
 	if _hundir and _hundir.is_valid():
 		_hundir.kill()
-	for tw in [_entrada, _caida]:
+	for tw in [_entrada, _caida, _rebote]:
 		if tw and tw.is_valid():
 			tw.kill()
+	_forma(1.0)
 	transform = transform_de(x, z, ori)
 	visible = true
  
@@ -142,22 +144,35 @@ func hundir(profundidad: float, segundos: float) -> void:
 	# AL TERMINAR SE ESCONDE, ASÍ NO SE MONTA SOBRE LA CASILLA
 	_hundir.tween_callback(hide)
 
-# CAE DESDE ARRIBA AL EMPEZAR EL NIVEL
+# CAE DEL CIELO AL EMPEZAR EL NIVEL: ARRANCA MUY ARRIBA, FUERA DE LA PANTALLA, Y ENTRA CAYENDO
+# (NO APARECE DE LA NADA). BAJA ESTIRADO, SE APLASTA AL TOCAR EL HIELO Y REBOTA SUAVE
 func aparecer(retraso: float) -> void:
 	var abajo := position.y
-	position.y = abajo + 4.0
+	position.y = abajo + 6.0   # JUSTO ENCIMA DE LO QUE VE LA CÁMARA
 	visible = false
 	moviendo = true
+	_forma(1.12)   # ESTIRADO MIENTRAS CAE
 	_entrada = create_tween()
 	_entrada.tween_interval(retraso)
 	_entrada.tween_callback(show)
-	_entrada.tween_property(self, "position:y", abajo, 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	_entrada.tween_property(self, "position:y", abajo, 0.55).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 	_entrada.tween_callback(_al_aparecer)
 
 func _al_aparecer() -> void:
 	moviendo = false
-	aplastar()
 	aparecio.emit()
+	# AL TOCAR EL HIELO SE APLASTA RÁPIDO Y VUELVE A SU FORMA PASÁNDOSE UN POQUITO
+	_rebote = create_tween()
+	_rebote.tween_method(_forma, 1.12, 0.8, 0.07).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_rebote.tween_method(_forma, 0.8, 1.0, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+# alto = 1 ES LA FORMA NORMAL. SI SE ACHATA SE ENSANCHA (COMO GOMA)
+# Y LA BASE SE QUEDA PEGADA AL PISO (EL BLOQUE PARADO MIDE 2: SU MITAD ES 1)
+func _forma(alto: float) -> void:
+	var m: Node3D = $Malla
+	var ancho := 1.0 / sqrt(alto)
+	m.scale = Vector3(ancho, alto, ancho)
+	m.position = Vector3(0, alto - 1.0, 0)
 
 # SE APLASTA UN POQUITO AL CAER
 func aplastar() -> void:
