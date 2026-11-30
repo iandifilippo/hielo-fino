@@ -65,8 +65,8 @@ func _on_salir() -> void:
 	cerrar()
 	salir.emit()
 
-# ESC TAMBIÉN CIERRA LA PAUSA
+# ESC DOS VECES SALE AL MENÚ: EL PRIMERO ABRE LA PAUSA Y EL SEGUNDO SALE
 func _unhandled_input(event: InputEvent) -> void:
 	if visible and event.is_action_pressed("ui_cancel"):
-		cerrar()
 		get_viewport().set_input_as_handled()
+		_on_salir()
