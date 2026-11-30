@@ -22,9 +22,12 @@ func _ready() -> void:
 	centro.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(centro)
 
+	var placa := PanelContainer.new()
+	placa.add_theme_stylebox_override("panel", Estilo.placa())
+	centro.add_child(placa)
 	var caja := VBoxContainer.new()
 	caja.add_theme_constant_override("separation", 18)
-	centro.add_child(caja)
+	placa.add_child(caja)
 
 	var titulo := Label.new()
 	titulo.text = Idioma.t("pausa")
@@ -39,11 +42,17 @@ func _ready() -> void:
 	caja.add_child(_continuar)
 	caja.add_child(_boton(Idioma.t("reiniciar"), _on_reiniciar))
 	caja.add_child(_boton(Idioma.t("menu_principal"), _on_salir))
+	var pista := Label.new()
+	pista.text = Idioma.t("esc_otra_vez")
+	pista.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	pista.add_theme_font_size_override("font_size", 18)
+	pista.modulate = Color(0.75, 0.88, 1.0)
+	caja.add_child(pista)
 
 func _boton(texto: String, accion: Callable) -> Button:
 	var b := Button.new()
 	b.text = texto
-	b.custom_minimum_size = Vector2(300, 60)
+	b.custom_minimum_size = Vector2(320, 64)
 	Estilo.boton(b)
 	b.pressed.connect(accion)
 	return b

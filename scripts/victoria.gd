@@ -18,9 +18,14 @@ func _ready() -> void:
 	centro.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(centro)
 
+	# PLACA DE HIELO DETRÁS DEL MENSAJE
+	var placa := PanelContainer.new()
+	placa.add_theme_stylebox_override("panel", Estilo.placa())
+	placa.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	centro.add_child(placa)
 	var caja := VBoxContainer.new()
 	caja.add_theme_constant_override("separation", 10)
-	centro.add_child(caja)
+	placa.add_child(caja)
 
 	var titulo := _texto(Idioma.t("lo_lograste"), 48)
 	caja.add_child(titulo)

@@ -16,6 +16,47 @@ extends CanvasLayer
 @onready var _progreso: Label = $Progreso
 @onready var _aviso: Label = $Aviso
 
+# DOS PANELES TRANSPARENTES ARRIBA: EL NIVEL A LA IZQUIERDA Y EL TIEMPO A LA DERECHA
+func _ready() -> void:
+	_placa([_titulo, _info], false)
+	_placa([reloj, _progreso], true)
+	_titulo.add_theme_font_size_override("font_size", 28)
+	_info.add_theme_font_size_override("font_size", 20)
+	reloj.add_theme_font_size_override("font_size", 40)
+	_progreso.add_theme_font_size_override("font_size", 20)
+	for l in [_mensaje, _ayuda]:
+		l.add_theme_font_size_override("font_size", 22)
+	_mensaje.offset_top = 120
+	_ayuda.offset_top = 156
+	_aviso.add_theme_font_size_override("font_size", 44)
+	# EL AVISO GRANDE (TE CAÍSTE, SE ACABÓ EL TIEMPO) RESPIRA PARA LLAMAR LA ATENCIÓN
+	var tw := _aviso.create_tween().set_loops()
+	tw.tween_property(_aviso, "modulate", Color(1.0, 0.9, 0.75), 0.6).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(_aviso, "modulate", Color(1, 1, 1), 0.6).set_trans(Tween.TRANS_SINE)
+
+# METE LOS TEXTOS EN UNA PLACA DE HIELO OSCURO, PEGADA A LA ESQUINA DE ARRIBA
+func _placa(textos: Array, derecha: bool) -> void:
+	var placa := PanelContainer.new()
+	placa.add_theme_stylebox_override("panel", Estilo.placa())
+	placa.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if derecha:
+		placa.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+		placa.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+		placa.offset_right = -16
+	else:
+		placa.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+		placa.offset_left = 16
+	placa.offset_top = 14
+	add_child(placa)
+	var caja := VBoxContainer.new()
+	caja.add_theme_constant_override("separation", 0)
+	placa.add_child(caja)
+	for t in textos:
+		var l := t as Label
+		l.reparent(caja, false)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT if derecha else HORIZONTAL_ALIGNMENT_LEFT
+	move_child(placa, 0)
+
 # ARRIBA A LA IZQUIERDA: QUÉ NIVEL SE ESTÁ JUGANDO
 func titulo(pack: String, numero: int, nombre: String) -> void:
 	_titulo.text = "%s %d: %s" % [pack, numero, nombre]
