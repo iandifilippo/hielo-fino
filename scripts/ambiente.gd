@@ -66,13 +66,13 @@ func _aplicar_ciclo() -> void:
 		_entorno.fog_light_color = e["horizonte"]
 	if _luz:
 		# DE DÍA ALUMBRA EL SOL, DE NOCHE LA LUNA (EL LADO CONTRARIO). AL CRUZAR EL HORIZONTE
-		# LA LUZ BAJA A CERO UN INSTANTE PARA QUE EL CAMBIO NO SE NOTE
+		# LA LUZ BAJA UN POCO (NUNCA A MENOS DEL 70 %) PARA QUE EL CAMBIO NO SE NOTE
 		var fuente := sol if sol.y >= 0.0 else -sol
 		fuente.y = maxf(fuente.y, 0.25)    # NUNCA TAN RASANTE QUE OSCUREZCA LAS CASILLAS
 		fuente = fuente.normalized()
 		_luz.basis = Basis.looking_at(-fuente, Vector3.UP)
 		_luz.light_color = e["luz"]
-		_luz.light_energy = float(e["energia_luz"]) * smoothstep(0.0, 0.08, absf(sol.y))
+		_luz.light_energy = float(e["energia_luz"]) * lerpf(0.7, 1.0, smoothstep(0.0, 0.08, absf(sol.y)))
 	if _agua:
 		_agua.set_shader_parameter("color_cielo", e["horizonte"])
 		_agua.set_shader_parameter("color_luz", e["luz"])
