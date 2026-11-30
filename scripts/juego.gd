@@ -370,18 +370,42 @@ func _firme(c: Vector2i) -> bool:
 	return casillas.has(c) and casillas[c].sostiene()
 
 # O SE ACTIVA CON CUALQUIER PARTE DEL BLOQUE; X SOLO SI EL BLOQUE CAE PARADO ENCIMA.
-# CADA VEZ QUE SE PISA, LOS PUENTES ENLAZADOS CAMBIAN: EL ABIERTO SE CIERRA Y EL CERRADO SE ABRE
+# CADA INTERRUPTOR PUEDE ABRIR, CERRAR O CAMBIAR SUS PUENTES (COMO EN BLOXORZ):
+#   Vector2i(x, z): [puentes]                       -> CAMBIA (EL ABIERTO SE CIERRA Y EL CERRADO SE ABRE)
+#   Vector2i(x, z): {"abre": [..], "cierra": [..]}  -> SOLO ABRE O SOLO CIERRA, AUNQUE LO PISES MIL VECES
 func _pisar_interruptores(celdas: Array[Vector2i], parado: bool) -> void:
 	for c in celdas:
 		var k: Casilla = casillas[c]
 		if k.tipo == "O" or (k.tipo == "X" and parado):
 			k.pulsar()
 			sonidos.tocar("interruptor")
-			for p in enlaces.get(c, []):
-				var puente: Casilla = casillas[p]
-				puente.poner_abierto(not puente.abierto)
-			if not enlaces.get(c, []).is_empty():
+			var movio := false
+			for accion in _acciones(c):
+				var puente: Casilla = casillas[accion[0]]
+				var antes := puente.abierto
+				match accion[1]:
+					"abre":
+						puente.poner_abierto(true)
+					"cierra":
+						puente.poner_abierto(false)
+					_:
+						puente.poner_abierto(not puente.abierto)
+				movio = movio or puente.abierto != antes
+			if movio:
 				sonidos.tocar("puente", randf_range(0.9, 1.1))
+
+# LISTA DE [PUENTE, "abre" / "cierra" / "cambia"] DE UN INTERRUPTOR
+func _acciones(c: Vector2i) -> Array:
+	var lista := []
+	var e = enlaces.get(c, [])
+	if e is Dictionary:
+		for modo in ["abre", "cierra", "cambia"]:
+			for p in e.get(modo, []):
+				lista.append([p, modo])
+	else:
+		for p in e:
+			lista.append([p, "cambia"])
+	return lista
 
 # SI MEDIO BLOQUE SIGUE SOBRE EL HIELO, SE VUELCA SOBRE ESE BORDE. SI NO, CAE DERECHO
 func _hacer_caer(nuevas: Array[Vector2i], dir: Vector2i) -> void:
