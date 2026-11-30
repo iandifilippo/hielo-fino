@@ -69,6 +69,7 @@ func aparecer() -> void:
 	moviendo = true
 	_anim = create_tween()
 	_anim.tween_property(self, "position:y", abajo, 0.35).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	_anim.tween_callback(func(): moviendo = false)   # YA LLEGÓ: SE PUEDE MOVER
 
 # RUEDA SOBRE EL BORDE DE ABAJO, IGUAL QUE EL BLOQUE GRANDE PERO MÁS RÁPIDO
 func rodar(dir: Vector2i) -> void:
