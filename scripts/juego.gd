@@ -12,6 +12,10 @@ var datos: Dictionary
 var casillas := {}            # Vector2i -> Casilla
 var meta := Vector2i.ZERO
 var enlaces := {}             # INTERRUPTOR (Vector2i) -> PUENTES QUE ABRE O CIERRA
+var partir := {}              # CASILLA T (Vector2i) -> LAS DOS CASILLAS DONDE CAEN LOS CUBOS
+var cubos: Array[Cubo] = []   # LAS DOS MITADES CUANDO EL BLOQUE SE PARTE
+var partido := false
+var activo := 0               # CUÁL CUBO SE MUEVE (ESPACIO CAMBIA)
 
 var volteos := 0
 var tiempo := 0.0
@@ -34,6 +38,14 @@ func _ready() -> void:
 	bloque.toco_agua.connect(_al_tocar_agua)
 	bloque.se_hundio.connect(_al_hundirse)
 	hud.victoria.estrella_mostrada.connect(_al_mostrar_estrella)
+	# LOS DOS CUBOS SE CREAN UNA VEZ CON EL MISMO HIELO DEL BLOQUE
+	var hielo: Material = (bloque.get_node("Malla") as MeshInstance3D).mesh.material
+	for i in 2:
+		var cubo := Cubo.new(hielo)
+		add_child(cubo)
+		cubo.toco_agua.connect(_al_tocar_agua)
+		cubo.se_hundio.connect(_al_hundirse)
+		cubos.append(cubo)
 	cargar_nivel()
 	# LOS EFECTOS SE DIBUJAN UNA VEZ AL EMPEZAR: ASÍ LA PRIMERA CAÍDA NO SE TRABA
 	Efectos.precalentar(self)
@@ -68,6 +80,10 @@ func cargar_nivel() -> void:
 	bloque.process_mode = Node.PROCESS_MODE_DISABLED
 	datos = Niveles.nivel()
 	enlaces = datos.get("interruptores", {})
+	partir = datos.get("partir", {})
+	partido = false
+	for cubo in cubos:
+		cubo.ocultar()
 	for hijo in tablero.get_children():
 		hijo.queue_free()
 	casillas.clear()
@@ -154,7 +170,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if tecla == null or not tecla.pressed or tecla.echo:
 		return
 	quieto = 0.0
-	if bloque.moviendo:
+	if bloque.moviendo or cubos[0].moviendo or cubos[1].moviendo:
 		return
 	match tecla.keycode:
 		KEY_D:
@@ -167,7 +183,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			mover(_segun_camara(Vector2i(0, 1)))
 		KEY_R:
 			cargar_nivel()
-		KEY_ENTER, KEY_KP_ENTER, KEY_SPACE:
+		KEY_SPACE:
+			if partido and estado == "jugando":
+				_cambiar_cubo()
+			elif estado == "gano":
+				siguiente_nivel()
+		KEY_ENTER, KEY_KP_ENTER:
 			if estado == "gano":
 				siguiente_nivel()
 		KEY_ESCAPE:
@@ -184,6 +205,9 @@ func _segun_camara(dir: Vector2i) -> Vector2i:
 
 func mover(dir: Vector2i) -> void:
 	if estado != "jugando":
+		return
+	if partido:
+		mover_cubo(dir)
 		return
 	var sig := Bloque.siguiente(bloque.bx, bloque.bz, bloque.o, dir)
 	var nuevas := Bloque.celdas_de(sig[0], sig[1], sig[2])
@@ -206,19 +230,7 @@ func mover(dir: Vector2i) -> void:
 	hud.ayuda("")
 	sonidos.tocar("volteo", randf_range(0.9, 1.15))
 	await bloque.voltear(dir, sig)
-
-	# SE ROMPEN AL SALIR SI YA NO AGUANTAN MÁS
-	var se_rompio := false
-	for c in viejas:
-		var k: Casilla = casillas[c]
-		var antes := k.roto
-		k.al_salir()
-		if k.roto and not antes:
-			se_rompio = true
-			Efectos.pedazos(tablero, k.global_position)
-	if se_rompio:
-		sonidos.tocar("rotura", randf_range(0.9, 1.05))
-		camara.sacudir(0.07)
+	_soltar(viejas)
 
 	if cae:
 		estado = "caido"
@@ -250,8 +262,106 @@ func mover(dir: Vector2i) -> void:
 
 	if sig[2] == "S" and Vector2i(sig[0], sig[1]) == meta:
 		_ganar()
+	elif sig[2] == "S" and partir.has(Vector2i(sig[0], sig[1])):
+		_partir(Vector2i(sig[0], sig[1]))
 	else:
 		_avisar_grietas()
+
+# SE ROMPEN AL SALIR SI YA NO AGUANTAN MÁS
+func _soltar(viejas: Array[Vector2i]) -> void:
+	var se_rompio := false
+	for c in viejas:
+		var k: Casilla = casillas[c]
+		var antes := k.roto
+		k.al_salir()
+		if k.roto and not antes:
+			se_rompio = true
+			Efectos.pedazos(tablero, k.global_position)
+	if se_rompio:
+		sonidos.tocar("rotura", randf_range(0.9, 1.05))
+		camara.sacudir(0.07)
+
+# ---------- BLOQUE PARTIDO EN DOS CUBOS ----------
+
+# PARADO SOBRE T: EL BLOQUE SE PARTE Y CADA MITAD CAE EN SU CASILLA
+func _partir(t: Vector2i) -> void:
+	partido = true
+	bloque.hide()
+	var destinos: Array = partir[t]
+	for i in 2:
+		cubos[i].colocar(destinos[i])
+		cubos[i].aparecer()
+	activo = 0
+	_marcar_activo()
+	sonidos.tocar("volteo", 1.6)
+	hud.ayuda("Espacio cambia de cubo")
+
+func _cambiar_cubo() -> void:
+	activo = 1 - activo
+	_marcar_activo()
+	sonidos.tocar("interruptor", 1.4)
+
+func _marcar_activo() -> void:
+	for i in 2:
+		cubos[i].marcar(i == activo)
+
+# UN CUBO RUEDA UNA CASILLA. NO PISA PAREDES NI AL OTRO CUBO.
+# ES LIVIANO: ACTIVA LOS INTERRUPTORES SUAVES (O) PERO NO LOS PESADOS (X)
+func mover_cubo(dir: Vector2i) -> void:
+	var cubo := cubos[activo]
+	var otro := cubos[1 - activo]
+	var destino := cubo.celda + dir
+	if destino == otro.celda:
+		return
+	if casillas.has(destino) and casillas[destino].tipo == "P":
+		camara.sacudir(0.02)
+		sonidos.tocar("golpe", 0.6)
+		return
+	var cae := not _firme(destino)
+	var vieja: Array[Vector2i] = [cubo.celda]
+	volteos += 1
+	_mostrar_info()
+	hud.ayuda("")
+	sonidos.tocar("volteo", randf_range(1.2, 1.4))
+	await cubo.rodar(dir)
+	_soltar(vieja)
+	if cae:
+		estado = "caido"
+		cubo.caer()
+		return
+	var k: Casilla = casillas[destino]
+	k.aterrizar()
+	camara.sacudir(0.015)
+	if (k.tipo == "H" or k.tipo == "G") and k.restantes() <= 1:
+		sonidos.tocar("grieta", randf_range(1.1, 1.25))
+	else:
+		sonidos.tocar("golpe", randf_range(1.2, 1.35))
+	var pisada: Array[Vector2i] = [destino]
+	_pisar_interruptores(pisada, false)
+	# UN PUENTE PUDO CERRARSE DEBAJO DE ALGUNO DE LOS DOS
+	for c in cubos:
+		if not _firme(c.celda):
+			estado = "caido"
+			c.caer()
+			return
+	# SI QUEDAN LADO A LADO SE JUNTAN OTRA VEZ EN UN BLOQUE ACOSTADO
+	var d := destino - otro.celda
+	if absi(d.x) + absi(d.y) == 1:
+		_juntar()
+
+func _juntar() -> void:
+	var a := cubos[0].celda
+	var b := cubos[1].celda
+	var orientacion := "X" if a.y == b.y else "Z"
+	for cubo in cubos:
+		cubo.ocultar()
+	partido = false
+	bloque.colocar(mini(a.x, b.x), mini(a.y, b.y), orientacion)
+	bloque.aplastar()
+	sonidos.tocar("golpe", 0.8)
+	sonidos.tocar("interruptor", 0.8)
+	camara.sacudir(0.04)
+	_avisar_grietas()
 
 func _firme(c: Vector2i) -> bool:
 	return casillas.has(c) and casillas[c].sostiene()
