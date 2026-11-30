@@ -5,15 +5,8 @@ extends Node3D
 @onready var tablero: Node3D = $Tablero
 @onready var bloque: Bloque = $Bloque
 @onready var camara: CamaraJuego = $Camara
-@onready var lbl_titulo: Label = $HUD/Titulo
-@onready var lbl_info: Label = $HUD/Info
-@onready var lbl_mensaje: Label = $HUD/Mensaje
-@onready var lbl_ayuda: Label = $HUD/Ayuda
-@onready var reloj: Reloj = $HUD/Tiempo
+@onready var hud: HUD = $HUD
 @onready var sonidos: Sonidos = $Sonidos
-@onready var victoria: Victoria = $HUD/Victoria
-@onready var lbl_progreso: Label = $HUD/Progreso
-@onready var lbl_aviso: Label = $HUD/Aviso
 
 var datos: Dictionary
 var casillas := {}            # Vector2i -> Casilla
@@ -24,6 +17,7 @@ var tiempo := 0.0
 var estado := "jugando"       # "jugando", "caido", "gano" O "tiempo"
 var quieto := 0.0             # SEGUNDOS SIN TOCAR NADA
 var entrando := 0.0           # SEGUNDOS QUE DURA LA ENTRADA DEL NIVEL
+var ayuda_puesta := false     # LA PISTA DE CONTROLES SOLO SE ESCRIBE UNA VEZ
 var fundido: Fundido
 var pausa: Pausa
 
@@ -38,7 +32,7 @@ func _ready() -> void:
 	bloque.aparecio.connect(_al_aparecer_bloque)
 	bloque.toco_agua.connect(_al_tocar_agua)
 	bloque.se_hundio.connect(_al_hundirse)
-	victoria.estrella_mostrada.connect(_al_mostrar_estrella)
+	hud.victoria.estrella_mostrada.connect(_al_mostrar_estrella)
 	cargar_nivel()
 	# LOS EFECTOS SE DIBUJAN UNA VEZ AL EMPEZAR: ASÍ LA PRIMERA CAÍDA NO SE TRABA
 	Efectos.precalentar(self)
@@ -59,7 +53,7 @@ func _al_tocar_agua(donde: Vector3) -> void:
 # EL AVISO SALE DESPUÉS DE LA CAÍDA, ASÍ NO TAPA LA ANIMACIÓN
 func _al_hundirse() -> void:
 	if estado == "caido":
-		lbl_aviso.text = "¡Te caíste!\nPulsa R para reiniciar"
+		hud.aviso("¡Te caíste!\nPulsa R para reiniciar")
 
 # CADA ESTRELLA SUENA MÁS AGUDA QUE LA ANTERIOR
 func _al_mostrar_estrella(numero: int) -> void:
@@ -111,20 +105,19 @@ func cargar_nivel() -> void:
 	tiempo = 0.0
 	quieto = 0.0
 	estado = "jugando"
-	var nombres := {"facil": "Fácil", "dificil": "Difícil", "reto": "Reto", "extension": "Extensión"}
-	lbl_titulo.text = "%s %d: %s" % [nombres[Niveles.pack], Niveles.actual + 1, datos["nombre"]]
+	# SOLO LOS QUE LLEVAN TILDE: EL RESTO SE SACA DEL NOMBRE DEL PAQUETE
+	var nombres := {"facil": "Fácil", "dificil": "Difícil", "extension": "Extensión"}
+	hud.titulo(nombres.get(Niveles.pack, Niveles.pack.capitalize()), Niveles.actual + 1, datos["nombre"])
 	# CONTADOR DE NIVEL ACTUAL / TOTAL
-	lbl_progreso.text = "Nivel %d / %d" % [Niveles.actual + 1, Niveles.cantidad()]
-	lbl_mensaje.text = ""
-	lbl_ayuda.text = ""
-	lbl_aviso.text = ""
-	victoria.ocultar()
+	hud.progreso(Niveles.actual + 1, Niveles.cantidad())
+	hud.limpiar()
+	ayuda_puesta = false
 	if datos.get("sin_caida", false):
-		lbl_mensaje.text = "Lleva el bloque PARADO hasta la casilla naranja"
+		hud.mensaje("Lleva el bloque PARADO hasta la casilla naranja")
 	# MODO RETO: TIEMPO LÍMITE DEL NIVEL
-	reloj.limite = float(datos.get("tiempo", 0))
-	if reloj.limite > 0.0:
-		lbl_mensaje.text = "¡Contra el reloj!  Tienes %d:%02d" % [int(reloj.limite) / 60, int(reloj.limite) % 60]
+	hud.reloj.limite = float(datos.get("tiempo", 0))
+	if hud.reloj.limite > 0.0:
+		hud.mensaje("¡Contra el reloj!  Tienes %d:%02d" % [int(hud.reloj.limite) / 60, int(hud.reloj.limite) % 60])
 	await get_tree().process_frame
 	await get_tree().process_frame
 	tablero.process_mode = Node.PROCESS_MODE_INHERIT
@@ -134,7 +127,7 @@ func cargar_nivel() -> void:
 
 # EL TEXTO SOLO SE CAMBIA CUANDO CAMBIA (CAMBIARLO CADA FRAME GASTA)
 func _mostrar_info() -> void:
-	lbl_info.text = "Volteos: %d   (par: %d)" % [volteos, datos["par"]]
+	hud.info(volteos, datos["par"])
 
 # ---------- CADA FRAME ----------
 
@@ -144,12 +137,13 @@ func _process(delta: float) -> void:
 	elif estado == "jugando":
 		tiempo += delta   # AL CAERSE O GANAR EL RELOJ SE DETIENE
 	quieto += delta
-	if datos.get("sin_caida", false) and volteos == 0 and quieto > 4.0 and lbl_ayuda.text == "":
-		lbl_ayuda.text = "Usa  W A S D  para voltear  ·  flechas para girar la cámara"
-	reloj.mostrar(tiempo)
-	if reloj.se_acabo(tiempo) and estado == "jugando":
+	if datos.get("sin_caida", false) and volteos == 0 and quieto > 4.0 and not ayuda_puesta:
+		ayuda_puesta = true
+		hud.ayuda("Usa  W A S D  para voltear  ·  flechas para girar la cámara")
+	hud.reloj.mostrar(tiempo)
+	if hud.reloj.se_acabo(tiempo) and estado == "jugando":
 		estado = "tiempo"
-		lbl_aviso.text = "¡Se acabó el tiempo!\nPulsa R para reintentar"
+		hud.aviso("¡Se acabó el tiempo!\nPulsa R para reintentar")
 
 # ---------- TECLAS ----------
 
@@ -207,7 +201,7 @@ func mover(dir: Vector2i) -> void:
 	var viejas := bloque.celdas()
 	volteos += 1
 	_mostrar_info()
-	lbl_ayuda.text = ""
+	hud.ayuda("")
 	sonidos.tocar("volteo", randf_range(0.9, 1.15))
 	await bloque.voltear(dir, sig)
 
@@ -296,7 +290,7 @@ func _ganar() -> void:
 	elif volteos <= par * 1.5:
 		estrellas = 2
 	# PANTALLA DE VICTORIA CON LAS ESTRELLAS
-	victoria.mostrar(estrellas)
+	hud.victoria.mostrar(estrellas)
 
 func siguiente_nivel() -> void:
 	Niveles.actual += 1

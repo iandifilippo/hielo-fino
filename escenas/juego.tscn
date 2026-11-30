@@ -9,6 +9,7 @@
 [ext_resource type="Script" uid="uid://bxot451ge2g5c" path="res://scripts/camara.gd" id="7_camara"]
 [ext_resource type="Script" uid="uid://b6kcuqcqox4vr" path="res://scripts/victoria.gd" id="8_victoria"]
 [ext_resource type="Script" path="res://scripts/ambiente.gd" id="9_ambiente"]
+[ext_resource type="Script" uid="uid://2l5g2wbbv51b" path="res://scripts/hud.gd" id="9_hud"]
 
 [sub_resource type="ShaderMaterial" id="Mat_cielo"]
 shader = ExtResource("6_cielo")
@@ -86,6 +87,7 @@ script = ExtResource("9_ambiente")
 script = ExtResource("4_sonidos")
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=10790430]
+script = ExtResource("9_hud")
 
 [node name="Titulo" type="Label" parent="HUD" unique_id=1278565530]
 offset_left = 20.0
