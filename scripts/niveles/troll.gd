@@ -128,4 +128,28 @@ const LISTA := [
 			Vector2i(13, 6): [Vector2i(14, 5), Vector2i(12, 4)],
 		},
 	},
+	{
+		# EL ÚLTIMO. CUATRO BRAZOS, CINCO INTERRUPTORES Y CASI NINGUNO HACE LO QUE PARECE
+		"nombre": "La cruz",
+		"par": 72,
+		"filas": [
+			"......NFN......",
+			"......NXN......",
+			"......FFF......",
+			"......BBB......",
+			".FNN..ONN..NNF.",
+			".NXNAANINBBNXN.",
+			".NNN..NNO..NNN.",
+			"......BBB......",
+			"......FNF......",
+			"......NMN......",
+		],
+		"interruptores": {
+			Vector2i(7, 1): {"abre": [Vector2i(6, 7), Vector2i(7, 7), Vector2i(8, 7)], "cierra": [Vector2i(9, 5), Vector2i(10, 5)]},
+			Vector2i(2, 5): {"abre": [Vector2i(6, 3), Vector2i(7, 3), Vector2i(8, 3)]},
+			Vector2i(12, 5): {"cierra": [Vector2i(9, 5), Vector2i(10, 5)], "cambia": [Vector2i(6, 3), Vector2i(7, 3), Vector2i(8, 3)]},
+			Vector2i(6, 4): {"abre": [Vector2i(9, 5), Vector2i(10, 5)], "cierra": [Vector2i(6, 7), Vector2i(7, 7), Vector2i(8, 7)]},
+			Vector2i(8, 6): {"cierra": [Vector2i(6, 3), Vector2i(7, 3), Vector2i(8, 3), Vector2i(4, 5), Vector2i(5, 5), Vector2i(6, 7), Vector2i(7, 7), Vector2i(8, 7)], "cambia": [Vector2i(9, 5), Vector2i(10, 5)]},
+		},
+	},
 ]
