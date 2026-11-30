@@ -120,6 +120,36 @@ def estrella():
     return out
 
 
+# CLIC METÁLICO AL PISAR UN INTERRUPTOR
+def interruptor():
+    n = int(SR * 0.25)
+    out = [0.0] * n
+    for ini_s, f in [(0.0, 1800.0), (0.035, 1300.0)]:
+        ini = int(SR * ini_s)
+        for j in range(n - ini):
+            t = j / SR
+            out[ini + j] += (math.sin(2 * math.pi * f * t) * 0.6 + ruido() * 0.4) * env(t, 0.001, 0.015)
+    # UN TONO SUAVE DESPUÉS DEL CLIC
+    for j in range(n):
+        t = j / SR
+        out[j] += math.sin(2 * math.pi * 660 * t) * env(t, 0.01, 0.08) * 0.25
+    return out
+
+
+# EL PUENTE SUBE O BAJA: RETUMBO GRAVE CON ARRASTRE
+def puente():
+    out, fase, lp = [], 0.0, 0.0
+    n = int(SR * 0.45)
+    for i in range(n):
+        t = i / SR
+        f = 70 + 25 * math.sin(2 * math.pi * 3 * t)
+        fase += 2 * math.pi * f / SR
+        lp += 0.05 * (ruido() - lp)
+        forma = math.sin(math.pi * t / 0.45)
+        out.append((math.sin(fase) * 0.6 + lp * 3.0) * forma)
+    return out
+
+
 if __name__ == "__main__":
     os.makedirs(CARPETA, exist_ok=True)
     guardar("golpe", golpe())
@@ -127,3 +157,5 @@ if __name__ == "__main__":
     guardar("rotura", rotura())
     guardar("salpicadura", salpicadura())
     guardar("estrella", estrella())
+    guardar("interruptor", interruptor())
+    guardar("puente", puente())
