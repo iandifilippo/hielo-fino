@@ -97,4 +97,5 @@ func caer() -> void:
 	_anim.tween_property(self, "position:y", position.y - 3.2, 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	_anim.parallel().tween_callback(func(): toco_agua.emit(Vector3(position.x, AGUA + 0.05, position.z))).set_delay(0.25)
 	_anim.tween_callback(hide)
+	_anim.tween_callback(func(): moviendo = false)
 	_anim.tween_callback(se_hundio.emit)

@@ -170,6 +170,14 @@ func _unhandled_input(event: InputEvent) -> void:
 	if tecla == null or not tecla.pressed or tecla.echo:
 		return
 	quieto = 0.0
+	# R Y ESC FUNCIONAN SIEMPRE, AUNQUE ALGO SE ESTÉ MOVIENDO O CAYENDO
+	if tecla.keycode == KEY_R:
+		cargar_nivel()
+		return
+	if tecla.keycode == KEY_ESCAPE:
+		if estado != "saliendo":
+			pausa.abrir()
+		return
 	if bloque.moviendo or cubos[0].moviendo or cubos[1].moviendo:
 		return
 	match tecla.keycode:
@@ -181,8 +189,6 @@ func _unhandled_input(event: InputEvent) -> void:
 			mover(_segun_camara(Vector2i(0, -1)))
 		KEY_S:
 			mover(_segun_camara(Vector2i(0, 1)))
-		KEY_R:
-			cargar_nivel()
 		KEY_SPACE:
 			if partido and estado == "jugando":
 				_cambiar_cubo()
@@ -191,9 +197,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		KEY_ENTER, KEY_KP_ENTER:
 			if estado == "gano":
 				siguiente_nivel()
-		KEY_ESCAPE:
-			if estado != "saliendo":
-				pausa.abrir()
 
 # W SIEMPRE ES "HACIA ADELANTE EN LA PANTALLA", AUNQUE LA CÁMARA ESTÉ GIRADA
 func _segun_camara(dir: Vector2i) -> Vector2i:
