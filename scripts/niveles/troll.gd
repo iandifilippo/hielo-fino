@@ -27,4 +27,28 @@ const LISTA := [
 			"N.............N",
 		],
 	},
+	{
+		# EL PUENTE ABIERTO VA DERECHO A LA META... HASTA QUE PISAS LA O DE LA ENTRADA.
+		# LA O DE ABAJO A LA DERECHA NO HACE NADA
+		"nombre": "El falso atajo",
+		"par": 27,
+		"filas": [
+			"...............",
+			".NNNN.....NNNF.",
+			".NINOAAAAANNMN.",
+			".NFNN.....NNNN.",
+			"..NN.......FN..",
+			"..NO.......XN..",
+			"..FF.......FN..",
+			".NFFNBBBBBNNNN.",
+			".NFON.....FONN.",
+			".NNNN.....NNNN.",
+		],
+		"interruptores": {
+			Vector2i(4, 2): {"cierra": [Vector2i(5, 2), Vector2i(6, 2), Vector2i(7, 2), Vector2i(8, 2), Vector2i(9, 2)]},
+			Vector2i(3, 5): {"cambia": [Vector2i(5, 2), Vector2i(6, 2), Vector2i(7, 2), Vector2i(8, 2), Vector2i(9, 2), Vector2i(5, 7), Vector2i(6, 7), Vector2i(7, 7), Vector2i(8, 7), Vector2i(9, 7)]},
+			Vector2i(11, 5): {"cambia": [Vector2i(5, 2), Vector2i(6, 2), Vector2i(7, 2), Vector2i(8, 2), Vector2i(9, 2)]},
+			Vector2i(3, 8): {"cierra": [Vector2i(5, 2), Vector2i(6, 2), Vector2i(7, 2), Vector2i(8, 2), Vector2i(9, 2)]},
+		},
+	},
 ]
