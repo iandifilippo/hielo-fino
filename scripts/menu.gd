@@ -6,6 +6,7 @@ var caja_principal: VBoxContainer
 var caja_dificultad: VBoxContainer
 var btn_jugar: Button
 var btn_facil: Button
+var _degradado: Gradient
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -13,6 +14,8 @@ func _ready() -> void:
 	var degradado := Gradient.new()
 	degradado.set_color(0, Color(0.02, 0.04, 0.1))
 	degradado.set_color(1, Color(0.1, 0.2, 0.38))
+	_degradado = degradado
+	_pintar_fondo()
 	var textura := GradientTexture2D.new()
 	textura.gradient = degradado
 	textura.fill_from = Vector2(0, 0)
@@ -42,6 +45,10 @@ func _ready() -> void:
 	titulo.add_theme_constant_override("outline_size", 14)
 	titulo.add_theme_color_override("font_outline_color", Color(0.1, 0.25, 0.5))
 	caja.add_child(titulo)
+	# EL TÍTULO RESPIRA DESPACIO
+	var respirar := titulo.create_tween().set_loops()
+	respirar.tween_property(titulo, "modulate:a", 0.8, 2.5).set_trans(Tween.TRANS_SINE)
+	respirar.tween_property(titulo, "modulate:a", 1.0, 2.5).set_trans(Tween.TRANS_SINE)
 
 	var lema := Label.new()
 	lema.text = "Un puzzle de hielo que se rompe"
@@ -93,6 +100,17 @@ func _ready() -> void:
 	caja_dificultad.add_child(_boton("Volver", _on_volver))
 
 	btn_jugar.grab_focus()
+
+# EL FONDO SIGUE LA HORA DEL DÍA, IGUAL QUE EL JUEGO (ciclo_dia.gd)
+func _process(delta: float) -> void:
+	CicloDia.avanzar(delta)
+	_pintar_fondo()
+
+func _pintar_fondo() -> void:
+	var e := CicloDia.estado()
+	var oscuro := Color(0.06, 0.1, 0.22)   # UN POCO MÁS OSCURO PARA QUE EL TEXTO CLARO SE LEA SIEMPRE
+	_degradado.set_color(0, (e["arriba"] as Color).lerp(oscuro, 0.3))
+	_degradado.set_color(1, (e["horizonte"] as Color).lerp(oscuro, 0.3))
 
 func _boton(texto: String, accion: Callable) -> Button:
 	var b := Button.new()

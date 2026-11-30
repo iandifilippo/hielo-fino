@@ -89,12 +89,12 @@ func entrar(retraso: float) -> void:
 func _latir() -> void:
 	_luz = OmniLight3D.new()
 	_luz.light_color = Color(1.0, 0.6, 0.2)
-	_luz.omni_range = 2.5
+	_luz.omni_range = 2.2
 	_luz.position = Vector3(0, 0.6, 0)
 	add_child(_luz)
 	var tw := create_tween().set_loops()
-	tw.tween_property(_luz, "light_energy", 1.6, 0.7).set_trans(Tween.TRANS_SINE)
-	tw.tween_property(_luz, "light_energy", 0.5, 0.7).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(_luz, "light_energy", 0.9, 0.7).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(_luz, "light_energy", 0.3, 0.7).set_trans(Tween.TRANS_SINE)
 
 # LA META SE PONE VERDE AL GANAR
 func celebrar() -> void:
