@@ -321,7 +321,6 @@ func mover_cubo(dir: Vector2i) -> void:
 	var vieja: Array[Vector2i] = [cubo.celda]
 	volteos += 1
 	_mostrar_info()
-	hud.ayuda("")
 	sonidos.tocar("volteo", randf_range(1.2, 1.4))
 	await cubo.rodar(dir)
 	_soltar(vieja)
@@ -356,6 +355,7 @@ func _juntar() -> void:
 	for cubo in cubos:
 		cubo.ocultar()
 	partido = false
+	hud.ayuda("")
 	bloque.colocar(mini(a.x, b.x), mini(a.y, b.y), orientacion)
 	bloque.aplastar()
 	sonidos.tocar("golpe", 0.8)
