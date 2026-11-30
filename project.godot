@@ -10,7 +10,7 @@ config_version=5
 
 [application]
 
-config/name="Hielo Fino"
+config/name="Thin Ice"
 run/main_scene="uid://b1f83jcp4lajh"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
