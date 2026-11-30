@@ -176,7 +176,7 @@ func _pieza(malla_pieza: Mesh, mat: Material, donde: Vector3, giro: float) -> vo
 func pulsar() -> void:
 	if _adorno == null:
 		return
-	var mat: StandardMaterial3D = (_adorno.get_child(0) as MeshInstance3D).material_override
+	var mat := (_adorno.get_child(0) as MeshInstance3D).material_override as StandardMaterial3D
 	var tw := create_tween()
 	tw.tween_property(_adorno, "position:y", 0.13, 0.06)
 	tw.parallel().tween_property(mat, "emission_energy_multiplier", 1.2, 0.06)
