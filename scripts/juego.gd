@@ -39,7 +39,7 @@ func _ready() -> void:
 	bloque.se_hundio.connect(_al_hundirse)
 	hud.victoria.estrella_mostrada.connect(_al_mostrar_estrella)
 	# LOS DOS CUBOS SE CREAN UNA VEZ CON EL MISMO HIELO DEL BLOQUE
-	var hielo: Material = (bloque.get_node("Malla") as MeshInstance3D).mesh.material
+	var hielo: Material = (bloque.get_node("Malla") as MeshInstance3D).mesh.surface_get_material(0)
 	for i in 2:
 		var cubo := Cubo.new(hielo)
 		add_child(cubo)
