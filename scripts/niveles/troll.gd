@@ -1,0 +1,155 @@
+extends RefCounted
+
+# PAQUETE TROLL: NIVELES MUY DIFÍCILES CON TRAMPAS, AL ESTILO DE BLOXORZ.
+# LETRAS (ADEMÁS DE LAS DE SIEMPRE):
+# F = FRÁGIL (NARANJA): AGUANTA EL BLOQUE ACOSTADO, PERO SI SE PARA ENCIMA SE CAE
+# B = PUENTE CERRADO AL EMPEZAR,  A = PUENTE ABIERTO AL EMPEZAR
+# O = INTERRUPTOR SUAVE,  X = INTERRUPTOR PESADO (SOLO PARADO),  T = PARTE EL BLOQUE EN DOS
+# CADA INTERRUPTOR DICE QUÉ PUENTES ABRE, CIERRA O CAMBIA. LOS QUE SOLO CIERRAN SON LAS TRAMPAS:
+# SI LOS PISAS EN EL MOMENTO EQUIVOCADO TOCA REINICIAR.
+# LAS CASILLAS SUELTAS EN LAS ESQUINAS SON ADORNO: NO SE PUEDEN ALCANZAR.
+# EL PAR DE CADA NIVEL ES EL CAMINO MÁS CORTO, SACADO CON UN BUSCADOR QUE PRUEBA TODOS LOS MOVIMIENTOS
+
+const LISTA := [
+	{
+		# TODO EL CAMINO TIENE NARANJAS: HAY QUE PENSAR DÓNDE SE PUEDE PARAR
+		"nombre": "Naranja",
+		"par": 36,
+		"filas": [
+			"N.............N",
+			"....NFNNNFN....",
+			"...NFNFFFNFN...",
+			"..FNF..F..FNF..",
+			"..FFN.FMF.NFF..",
+			"..FFN.....NFF..",
+			"...NNNFFFNNN...",
+			"....FFNINFF....",
+			"N.............N",
+		],
+	},
+	{
+		# EL PUENTE ABIERTO VA DERECHO A LA META... HASTA QUE PISAS LA O DE LA ENTRADA.
+		# LA O DE ABAJO A LA DERECHA NO HACE NADA
+		"nombre": "El falso atajo",
+		"par": 27,
+		"filas": [
+			"...............",
+			".NNNN.....NNNF.",
+			".NINOAAAAANNMN.",
+			".NFNN.....NNNN.",
+			"..NN.......FN..",
+			"..NO.......XN..",
+			"..FF.......FN..",
+			".NFFNBBBBBNNNN.",
+			".NFON.....FONN.",
+			".NNNN.....NNNN.",
+		],
+		"interruptores": {
+			Vector2i(4, 2): {"cierra": [Vector2i(5, 2), Vector2i(6, 2), Vector2i(7, 2), Vector2i(8, 2), Vector2i(9, 2)]},
+			Vector2i(3, 5): {"cambia": [Vector2i(5, 2), Vector2i(6, 2), Vector2i(7, 2), Vector2i(8, 2), Vector2i(9, 2), Vector2i(5, 7), Vector2i(6, 7), Vector2i(7, 7), Vector2i(8, 7), Vector2i(9, 7)]},
+			Vector2i(11, 5): {"cambia": [Vector2i(5, 2), Vector2i(6, 2), Vector2i(7, 2), Vector2i(8, 2), Vector2i(9, 2)]},
+			Vector2i(3, 8): {"cierra": [Vector2i(5, 2), Vector2i(6, 2), Vector2i(7, 2), Vector2i(8, 2), Vector2i(9, 2)]},
+		},
+	},
+	{
+		# EL BLOQUE SE PARTE Y CADA CUBO CAE EN UNA ISLA. CADA UNO LE ABRE EL CAMINO AL OTRO.
+		# LA O DE LA ISLA DE ABAJO CIERRA TODO: NO LA PISES
+		"nombre": "Islas",
+		"par": 31,
+		"filas": [
+			"NNF....FNN.....",
+			"FIN....NONBBNNN",
+			"FFN....NNN..NNN",
+			"NNN.........NNN",
+			"NTF.........NNN",
+			".........N..NON",
+			"....NNN.....NXN",
+			"....NONBBBBNNNN",
+			"....NNN......A.",
+			".............M.",
+		],
+		"interruptores": {
+			Vector2i(8, 1): {"abre": [Vector2i(7, 7), Vector2i(8, 7), Vector2i(9, 7), Vector2i(10, 7)], "cambia": [Vector2i(13, 8)]},
+			Vector2i(13, 5): {"cambia": [Vector2i(10, 1), Vector2i(11, 1)]},
+			Vector2i(5, 7): {"cierra": [Vector2i(7, 7), Vector2i(8, 7), Vector2i(9, 7), Vector2i(10, 7), Vector2i(10, 1), Vector2i(11, 1)]},
+			Vector2i(13, 6): {"cierra": [Vector2i(13, 8)], "cambia": [Vector2i(10, 1), Vector2i(11, 1), Vector2i(7, 7), Vector2i(8, 7), Vector2i(9, 7), Vector2i(10, 7)]},
+		},
+		"partir": {
+			Vector2i(1, 4): [Vector2i(8, 0), Vector2i(5, 6)],
+		},
+	},
+	{
+		# CASI TODOS LOS INTERRUPTORES SOLO CIERRAN. EL ORDEN EN QUE LOS PISAS LO ES TODO
+		"nombre": "Sin vuelta atrás",
+		"par": 38,
+		"filas": [
+			"...............",
+			".NNN....NNNN...",
+			".NIF....NXNN...",
+			".NNNBBBBNNFN...",
+			".FON....NNON...",
+			".FNN....NNNF...",
+			"..N.....NN.....",
+			"..A.....BB.....",
+			"..N....NNFNN...",
+			"..NNNNNNNOMNN..",
+		],
+		"interruptores": {
+			Vector2i(2, 4): {"abre": [Vector2i(4, 3), Vector2i(5, 3), Vector2i(6, 3), Vector2i(7, 3)]},
+			Vector2i(9, 2): {"cierra": [Vector2i(8, 7), Vector2i(9, 7), Vector2i(4, 3), Vector2i(5, 3), Vector2i(6, 3), Vector2i(7, 3)]},
+			Vector2i(10, 4): {"cierra": [Vector2i(8, 7), Vector2i(9, 7)]},
+			Vector2i(9, 9): {"abre": [Vector2i(8, 7), Vector2i(9, 7)], "cierra": [Vector2i(2, 7)]},
+		},
+	},
+	{
+		# TODO JUNTO: NARANJAS, PUENTES DE UNA VÍA Y UN PARTIDOR QUE NO HACE FALTA
+		"nombre": "El laberinto",
+		"par": 36,
+		"filas": [
+			"NNNF....NNNNN..",
+			"NINN....NNXNN..",
+			"NNNOBBBBNNNNF..",
+			"FNNN....NNONN..",
+			"..N.....NN..N..",
+			"..A.....BB..N.N",
+			"..N....FNNN.NTN",
+			".NNNN..NNON.NNN",
+			".NXNNBBFNNFAA..",
+			".NNNN..FFNMN...",
+		],
+		"interruptores": {
+			Vector2i(3, 2): {"cambia": [Vector2i(4, 2), Vector2i(5, 2), Vector2i(6, 2), Vector2i(7, 2)]},
+			Vector2i(10, 1): {"cierra": [Vector2i(4, 2), Vector2i(5, 2), Vector2i(6, 2), Vector2i(7, 2)], "cambia": [Vector2i(11, 8), Vector2i(12, 8)]},
+			Vector2i(10, 3): {"abre": [Vector2i(5, 8), Vector2i(6, 8)], "cambia": [Vector2i(2, 5)]},
+			Vector2i(2, 8): {"cierra": [Vector2i(5, 8), Vector2i(6, 8)]},
+			Vector2i(9, 7): {"cierra": [Vector2i(2, 5)]},
+		},
+		"partir": {
+			Vector2i(13, 6): [Vector2i(14, 5), Vector2i(12, 4)],
+		},
+	},
+	{
+		# EL ÚLTIMO. CUATRO BRAZOS, CINCO INTERRUPTORES Y CASI NINGUNO HACE LO QUE PARECE
+		"nombre": "La cruz",
+		"par": 72,
+		"filas": [
+			"......NFN......",
+			"......NXN......",
+			"......FFF......",
+			"......BBB......",
+			".FNN..ONN..NNF.",
+			".NXNAANINBBNXN.",
+			".NNN..NNO..NNN.",
+			"......BBB......",
+			"......FNF......",
+			"......NMN......",
+		],
+		"interruptores": {
+			Vector2i(7, 1): {"abre": [Vector2i(6, 7), Vector2i(7, 7), Vector2i(8, 7)], "cierra": [Vector2i(9, 5), Vector2i(10, 5)]},
+			Vector2i(2, 5): {"abre": [Vector2i(6, 3), Vector2i(7, 3), Vector2i(8, 3)]},
+			Vector2i(12, 5): {"cierra": [Vector2i(9, 5), Vector2i(10, 5)], "cambia": [Vector2i(6, 3), Vector2i(7, 3), Vector2i(8, 3)]},
+			Vector2i(6, 4): {"abre": [Vector2i(9, 5), Vector2i(10, 5)], "cierra": [Vector2i(6, 7), Vector2i(7, 7), Vector2i(8, 7)]},
+			Vector2i(8, 6): {"cierra": [Vector2i(6, 3), Vector2i(7, 3), Vector2i(8, 3), Vector2i(4, 5), Vector2i(5, 5), Vector2i(6, 7), Vector2i(7, 7), Vector2i(8, 7)], "cambia": [Vector2i(9, 5), Vector2i(10, 5)]},
+		},
+	},
+]

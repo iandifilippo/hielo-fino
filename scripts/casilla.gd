@@ -5,6 +5,8 @@ extends Node3D
 # La malla (Malla) y las grietas (Grieta) están en la escena casilla.tscn.
 # Los tres materiales se escogen en el Inspector.
 # EXTENSIÓN: O INTERRUPTOR SUAVE, X INTERRUPTOR PESADO, B PUENTE, T PARTE EL BLOQUE EN DOS
+# A PUENTE QUE EMPIEZA ABIERTO (EL INTERRUPTOR LO PUEDE HUNDIR)
+# F FRÁGIL (NARANJA): AGUANTA EL BLOQUE ACOSTADO, PERO SI SE PARA ENCIMA SE DESPLOMA
  
 @export var mat_nieve: Material
 @export var mat_hielo: Material
@@ -25,16 +27,19 @@ var _latido: Tween
 func configurar(t: String) -> void:
 	tipo = t
 	_y = position.y
-	if tipo == "B":
+	if tipo == "B" or tipo == "A":
 		_hacer_puente()
+		abierto = tipo == "A"
 	elif tipo == "O" or tipo == "X" or tipo == "T":
 		malla.material_override = mat_nieve
 		_hacer_adorno()
-	if tipo == "M":
+	if tipo == "F":
+		_hacer_fragil()
+	elif tipo == "M":
 		_latir()
 	elif tipo == "H" or tipo == "G":
 		malla.material_override = mat_hielo
-	elif tipo == "B" or tipo == "O" or tipo == "X" or tipo == "T":
+	elif tipo == "B" or tipo == "A" or tipo == "O" or tipo == "X" or tipo == "T":
 		pass   # YA SE ARMARON ARRIBA
 	elif tipo == "P":
 		# PARED ALTA QUE NO SE PUEDE PASAR
@@ -46,6 +51,7 @@ func configurar(t: String) -> void:
 	else:
 		malla.material_override = mat_nieve
 	actualizar()
+	Casilla.al_tablero(self)
  
 func capacidad() -> int:
 	if tipo == "H":
@@ -111,14 +117,35 @@ func celebrar() -> void:
 	if _latido:
 		_latido.kill()
 	malla.material_override = verde
+	_fijar(verde)
 
 # ---------- EXTENSIÓN ----------
+
+# FRÁGIL: NIEVE NARANJA
+func _hacer_fragil() -> void:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.98, 0.58, 0.32)
+	mat.roughness = 0.7
+	mat.emission_enabled = true
+	mat.emission = Color(1.0, 0.5, 0.2)
+	mat.emission_energy_multiplier = 0.25
+	malla.material_override = mat
+
+# LA FRÁGIL SE VA AL AGUA CON EL BLOQUE ENCIMA
+func desplomar() -> void:
+	roto = true
+	var tw := create_tween()
+	tw.tween_property(self, "position:y", _y - 3.2, 0.7).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_callback(hide)
 
 # PUENTE: TABLAS MÁS OSCURAS. EMPIEZA CERRADO (ESCONDIDO BAJO EL AGUA)
 func _hacer_puente() -> void:
 	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.5, 0.58, 0.72)
+	mat.albedo_color = Color(0.58, 0.68, 0.86)
 	mat.roughness = 0.8
+	mat.emission_enabled = true
+	mat.emission = mat.albedo_color
+	mat.emission_energy_multiplier = 0.2
 	malla.material_override = mat
 	# DOS RANURAS PARA QUE SE VEA COMO TABLAS
 	for x in [-0.16, 0.16]:
@@ -185,7 +212,7 @@ func pulsar() -> void:
 
 # EL PUENTE SUBE DEL AGUA AL ABRIRSE Y SE HUNDE AL CERRARSE
 func poner_abierto(valor: bool) -> void:
-	if tipo != "B" or abierto == valor:
+	if (tipo != "B" and tipo != "A") or abierto == valor:
 		return
 	abierto = valor
 	var tw := create_tween()
@@ -196,3 +223,27 @@ func poner_abierto(valor: bool) -> void:
 	else:
 		tw.tween_property(self, "position:y", _y - 1.2, 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		tw.tween_callback(hide)
+
+# ---------- LUZ PROPIA DEL TABLERO ----------
+
+# LAS CASILLAS, EL BLOQUE Y LOS CUBOS VAN EN LA CAPA 2. AHÍ SOLO LLEGA LA LUZ FIJA DEL TABLERO (ambiente.gd),
+# SIN EL COLOR DEL CICLO DE DÍA, SIN NIEBLA Y SIN LA LUZ DEL CIELO. ASÍ EL NIVEL SE VE IGUAL A CUALQUIER HORA
+# Y EL CIELO Y EL AGUA SIGUEN CAMBIANDO DE COLOR
+const CAPA_TABLERO := 2
+
+static func al_tablero(nodo: Node) -> void:
+	if nodo is VisualInstance3D:
+		(nodo as VisualInstance3D).layers = CAPA_TABLERO
+	if nodo is MeshInstance3D:
+		var m := nodo as MeshInstance3D
+		_fijar(m.material_override)
+		if m.mesh:
+			for i in m.mesh.get_surface_count():
+				_fijar(m.mesh.surface_get_material(i))
+	for hijo in nodo.get_children():
+		al_tablero(hijo)
+
+static func _fijar(mat: Material) -> void:
+	if mat is BaseMaterial3D:
+		mat.set("disable_fog", true)
+		mat.set("disable_ambient_light", true)

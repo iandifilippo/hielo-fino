@@ -111,12 +111,10 @@ func cargar_nivel() -> void:
 	bloque.aparecer(ultima + 0.2)
 	entrando = ultima + 0.75   # EL RELOJ ARRANCA CUANDO EL BLOQUE TOCA EL HIELO
 
-	# CÁMARA MIRANDO AL CENTRO DEL TABLERO
+	# CÁMARA FIJA MIRANDO AL CENTRO DEL TABLERO
 	var ancho: float = filas[0].length()
 	var alto: float = filas.size()
-	var centro := Vector3(ancho / 2.0, 0, alto / 2.0)
-	var lejos := maxf(ancho, alto)
-	camara.enfocar(centro, lejos)
+	camara.enfocar(Vector3(ancho / 2.0, 0, alto / 2.0), ancho, alto)
 
 	volteos = 0
 	_mostrar_info()
@@ -157,7 +155,7 @@ func _process(delta: float) -> void:
 	quieto += delta
 	if datos.get("sin_caida", false) and volteos == 0 and quieto > 4.0 and not ayuda_puesta:
 		ayuda_puesta = true
-		hud.ayuda("Usa  W A S D  para voltear  ·  flechas para girar la cámara")
+		hud.ayuda("Usa  W A S D  o las flechas para voltear el bloque")
 	hud.reloj.mostrar(tiempo)
 	if hud.reloj.se_acabo(tiempo) and estado == "jugando":
 		estado = "tiempo"
@@ -179,14 +177,15 @@ func _unhandled_input(event: InputEvent) -> void:
 		KEY_ESCAPE:
 			if estado != "saliendo":
 				pausa.abrir()
-		KEY_D:
-			mover(_segun_camara(Vector2i(1, 0)))
-		KEY_A:
-			mover(_segun_camara(Vector2i(-1, 0)))
-		KEY_W:
-			mover(_segun_camara(Vector2i(0, -1)))
-		KEY_S:
-			mover(_segun_camara(Vector2i(0, 1)))
+		# LA CÁMARA YA NO GIRA: W A S D Y LAS FLECHAS HACEN LO MISMO
+		KEY_D, KEY_RIGHT:
+			mover(Vector2i(1, 0))
+		KEY_A, KEY_LEFT:
+			mover(Vector2i(-1, 0))
+		KEY_W, KEY_UP:
+			mover(Vector2i(0, -1))
+		KEY_S, KEY_DOWN:
+			mover(Vector2i(0, 1))
 		KEY_SPACE:
 			if partido and estado == "jugando":
 				_cambiar_cubo()
@@ -195,12 +194,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		KEY_ENTER, KEY_KP_ENTER:
 			if estado == "gano":
 				siguiente_nivel()
-
-# W SIEMPRE ES "HACIA ADELANTE EN LA PANTALLA", AUNQUE LA CÁMARA ESTÉ GIRADA
-func _segun_camara(dir: Vector2i) -> Vector2i:
-	for i in camara.cuartos():
-		dir = Vector2i(dir.y, -dir.x)
-	return dir
 
 # ---------- REGLAS ----------
 
@@ -238,6 +231,15 @@ func mover(dir: Vector2i) -> void:
 		_hacer_caer(nuevas, dir)
 		return   # EL AVISO SALE CUANDO TERMINA DE HUNDIRSE (_al_hundirse)
 
+	# PARADO SOBRE LA FRÁGIL: LA CASILLA SE DESPLOMA Y EL BLOQUE SE VA CON ELLA
+	if sig[2] == "S" and casillas[nuevas[0]].tipo == "F":
+		estado = "caido"
+		casillas[nuevas[0]].desplomar()
+		sonidos.tocar("rotura", 0.8)
+		camara.sacudir(0.07)
+		bloque.caer_recto(Vector3(dir.x, 0, dir.y), 0.15)
+		return
+
 	# GRIETA SI EL HIELO SE AGRIETA, SI NO UN GOLPE SECO
 	var se_agrieto := false
 	for c in nuevas:
@@ -258,7 +260,7 @@ func mover(dir: Vector2i) -> void:
 	for c in nuevas:
 		if not _firme(c):
 			estado = "caido"
-			bloque.caer_recto(Vector3.RIGHT)
+			bloque.caer_recto(Vector3.RIGHT, 0.0)
 			return
 
 	if sig[2] == "S" and Vector2i(sig[0], sig[1]) == meta:
@@ -327,7 +329,7 @@ func mover_cubo(dir: Vector2i) -> void:
 	_soltar(vieja)
 	if cae:
 		estado = "caido"
-		cubo.caer()
+		cubo.caer(Vector3(dir.x, 0, dir.y))
 		return
 	var k: Casilla = casillas[destino]
 	k.aterrizar()
@@ -368,18 +370,42 @@ func _firme(c: Vector2i) -> bool:
 	return casillas.has(c) and casillas[c].sostiene()
 
 # O SE ACTIVA CON CUALQUIER PARTE DEL BLOQUE; X SOLO SI EL BLOQUE CAE PARADO ENCIMA.
-# CADA VEZ QUE SE PISA, LOS PUENTES ENLAZADOS CAMBIAN: EL ABIERTO SE CIERRA Y EL CERRADO SE ABRE
+# CADA INTERRUPTOR PUEDE ABRIR, CERRAR O CAMBIAR SUS PUENTES (COMO EN BLOXORZ):
+#   Vector2i(x, z): [puentes]                       -> CAMBIA (EL ABIERTO SE CIERRA Y EL CERRADO SE ABRE)
+#   Vector2i(x, z): {"abre": [..], "cierra": [..]}  -> SOLO ABRE O SOLO CIERRA, AUNQUE LO PISES MIL VECES
 func _pisar_interruptores(celdas: Array[Vector2i], parado: bool) -> void:
 	for c in celdas:
 		var k: Casilla = casillas[c]
 		if k.tipo == "O" or (k.tipo == "X" and parado):
 			k.pulsar()
 			sonidos.tocar("interruptor")
-			for p in enlaces.get(c, []):
-				var puente: Casilla = casillas[p]
-				puente.poner_abierto(not puente.abierto)
-			if not enlaces.get(c, []).is_empty():
+			var movio := false
+			for accion in _acciones(c):
+				var puente: Casilla = casillas[accion[0]]
+				var antes := puente.abierto
+				match accion[1]:
+					"abre":
+						puente.poner_abierto(true)
+					"cierra":
+						puente.poner_abierto(false)
+					_:
+						puente.poner_abierto(not puente.abierto)
+				movio = movio or puente.abierto != antes
+			if movio:
 				sonidos.tocar("puente", randf_range(0.9, 1.1))
+
+# LISTA DE [PUENTE, "abre" / "cierra" / "cambia"] DE UN INTERRUPTOR
+func _acciones(c: Vector2i) -> Array:
+	var lista := []
+	var e = enlaces.get(c, [])
+	if e is Dictionary:
+		for modo in ["abre", "cierra", "cambia"]:
+			for p in e.get(modo, []):
+				lista.append([p, modo])
+	else:
+		for p in e:
+			lista.append([p, "cambia"])
+	return lista
 
 # SI MEDIO BLOQUE SIGUE SOBRE EL HIELO, SE VUELCA SOBRE ESE BORDE. SI NO, CAE DERECHO
 func _hacer_caer(nuevas: Array[Vector2i], dir: Vector2i) -> void:

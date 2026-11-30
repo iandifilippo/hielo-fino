@@ -38,6 +38,7 @@ func _init(material: Material) -> void:
 	_flecha.position.y = 1.0
 	add_child(_flecha)
 	visible = false
+	Casilla.al_tablero(self)
 
 func _ready() -> void:
 	# LA FLECHA FLOTA SUBIENDO Y BAJANDO
@@ -49,6 +50,7 @@ func colocar(c: Vector2i) -> void:
 	celda = c
 	if _anim and _anim.is_valid():
 		_anim.kill()
+	_fisica = null
 	transform = Transform3D(Basis(), Vector3(c.x + 0.5, 0.5, c.y + 0.5))
 	moviendo = false
 	visible = true
@@ -56,6 +58,7 @@ func colocar(c: Vector2i) -> void:
 func ocultar() -> void:
 	if _anim and _anim.is_valid():
 		_anim.kill()
+	_fisica = null
 	moviendo = false
 	visible = false
 
@@ -88,13 +91,21 @@ func _girar(angulo: float, inicio: Transform3D, pivote: Vector3, eje: Vector3) -
 	var giro := Transform3D(Basis(eje, angulo), Vector3.ZERO)
 	transform = Transform3D(Basis(), pivote) * giro * Transform3D(Basis(), -pivote) * inicio
 
-# CAE AL AGUA: ACELERA, SALPICA AL TOCAR EL AGUA Y SE HUNDE
+# CAE AL AGUA CON EL IMPULSO QUE TRAÍA (caida.gd): SALPICA AL TOCAR EL AGUA Y SE HUNDE
 # (NO MARCA moviendo: ASÍ LA R FUNCIONA MIENTRAS SE HUNDE)
-func caer() -> void:
+var _fisica: Caida
+
+func caer(hacia := Vector3.ZERO) -> void:
 	_flecha.visible = false
-	_anim = create_tween()
-	# LA BASE ESTÁ A 0.8 DEL AGUA: CON ESTA CAÍDA LA TOCA A LA MITAD DEL TIEMPO
-	_anim.tween_property(self, "position:y", position.y - 3.2, 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	_anim.parallel().tween_callback(func(): toco_agua.emit(Vector3(position.x, AGUA + 0.05, position.z))).set_delay(0.25)
-	_anim.tween_callback(hide)
-	_anim.tween_callback(se_hundio.emit)
+	_fisica = Caida.new(self, Vector3(0.5, 0.5, 0.5))
+	var impulso := 1.0 if hacia != Vector3.ZERO else 0.0
+	_fisica.en_el_aire(hacia, 0.7 * impulso, 0.4 + 2.4 * impulso)
+	_fisica.al_tocar_agua = func(donde: Vector3) -> void: toco_agua.emit(donde)
+
+func _process(delta: float) -> void:
+	if _fisica == null:
+		return
+	if not _fisica.paso(delta):
+		_fisica = null
+		hide()
+		se_hundio.emit()

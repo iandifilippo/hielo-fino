@@ -1,53 +1,57 @@
 class_name CamaraJuego
 extends Camera3D
 
-# CÁMARA DEL JUEGO: GIRA CON ← → Y SE SACUDE EN LOS GOLPES
+# CÁMARA FIJA, COMO EN BLOXORZ: NO GIRA NI HACE ZOOM.
+# TODOS LOS NIVELES SE VEN DEL MISMO TAMAÑO: SE ENCUADRA UN TABLERO DE REFERENCIA
+# DE 17 x 10 CASILLAS. SI UN NIVEL ES MÁS GRANDE, SE ALEJA LO JUSTO PARA QUE QUEPA.
+# LO ÚNICO QUE SE MUEVE ES LA SACUDIDA DE LOS GOLPES.
 
-@export var velocidad_giro := 1.8      # RADIANES POR SEGUNDO
-@export var zoom_inicial := 0.5        # 0.5 = LA VISTA CERCANA
-@export var distancia_minima := 8.0    # NUNCA MÁS CERCA QUE ESTO (EN METROS)
+const ANCHO_REF := 17.0
+const ALTO_REF := 10.0
+const MARGEN := 0.5                          # CASILLAS DE AIRE ALREDEDOR DEL TABLERO
+const DIRECCION := Vector3(0.0, 0.75, 0.55)  # DESDE DÓNDE MIRA (ARRIBA Y AL FRENTE)
 
 var centro := Vector3.ZERO
-var lejos := 8.0
-var angulo := 0.0
-var zoom := 1.0
+var _ancho := ANCHO_REF
+var _alto := ALTO_REF
 var _fuerza := 0.0
 
-# APUNTA AL CENTRO DEL TABLERO Y VUELVE A LA VISTA DE FRENTE
-func enfocar(c: Vector3, tam: float) -> void:
+func _ready() -> void:
+	# SI CAMBIA EL TAMAÑO DE LA VENTANA SE VUELVE A ENCUADRAR
+	get_viewport().size_changed.connect(_ubicar)
+
+# APUNTA AL CENTRO DEL TABLERO
+func enfocar(c: Vector3, ancho: float, alto: float) -> void:
 	centro = c
-	lejos = tam
-	angulo = 0.0
-	zoom = zoom_inicial
+	_ancho = maxf(ancho, ANCHO_REF)
+	_alto = maxf(alto, ALTO_REF)
 	_ubicar()
 
 func _ubicar() -> void:
-	var d := Vector3(0, lejos * 0.75 + 3.0, lejos * 0.55 + 3.0) * zoom
-	# EN TABLEROS PEQUEÑOS NO SE PEGA AL BLOQUE
-	if d.length() < distancia_minima:
-		d = d.normalized() * distancia_minima
-	position = centro + d.rotated(Vector3.UP, angulo)
+	var atras := DIRECCION.normalized()
+	position = centro + atras
 	look_at(centro)
+	position = centro + atras * _distancia()
 
-# CUÁNTOS CUARTOS DE VUELTA LLEVA (0 A 3), PARA QUE W SIEMPRE SEA "ADELANTE"
-func cuartos() -> int:
-	return posmod(roundi(angulo / (PI / 2.0)), 4)
+# LA DISTANCIA MÁS CORTA A LA QUE CABEN LAS CUATRO ESQUINAS (Y EL BLOQUE PARADO)
+func _distancia() -> float:
+	var tam := get_viewport().get_visible_rect().size
+	var ty := tan(deg_to_rad(fov) / 2.0)
+	var tx := ty * tam.x / maxf(tam.y, 1.0)
+	var b := basis
+	var d := 0.0
+	for sx in [-1.0, 1.0]:
+		for sz in [-1.0, 1.0]:
+			for alto in [0.0, 2.0]:
+				var p := Vector3(sx * (_ancho / 2.0 + MARGEN), alto, sz * (_alto / 2.0 + MARGEN))
+				var q := Vector3(p.dot(b.x), p.dot(b.y), p.dot(b.z))
+				d = maxf(d, maxf(absf(q.x) / tx, absf(q.y) / ty) + q.z)
+	return d
 
 func sacudir(fuerza: float) -> void:
 	_fuerza = maxf(_fuerza, fuerza)
 
 func _process(delta: float) -> void:
-	# ← → GIRAN ALREDEDOR DEL TABLERO
-	var giro := 0.0
-	if Input.is_key_pressed(KEY_LEFT):
-		giro -= 1.0
-	if Input.is_key_pressed(KEY_RIGHT):
-		giro += 1.0
-	if giro != 0.0:
-		angulo += giro * velocidad_giro * delta
-		_ubicar()
-
-	# SACUDIDA
 	if _fuerza <= 0.001:
 		h_offset = 0.0
 		v_offset = 0.0

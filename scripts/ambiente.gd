@@ -26,10 +26,14 @@ func _ready() -> void:
 		_entorno = mundo.environment
 		if _entorno.sky:
 			_cielo = _entorno.sky.sky_material as ShaderMaterial
+			# EL CIELO CAMBIA DE COLOR TODO EL TIEMPO: EN MODO "CALIDAD" GODOT LO RECALCULA ENTERO
+			# CADA VEZ Y EL JUEGO DA TIRONES. EN MODO INCREMENTAL LO HACE DE A POCO ENTRE VARIOS FRAMES
+			_entorno.sky.process_mode = Sky.PROCESS_MODE_INCREMENTAL
 	_luz = padre.get_node_or_null("Luz") as DirectionalLight3D
 	var malla := padre.get_node_or_null("Agua") as MeshInstance3D
 	if malla and malla.mesh is PlaneMesh:
 		_agua = (malla.mesh as PlaneMesh).material as ShaderMaterial
+	_crear_luces_tablero()
 	_crear_nieve()
 	_aplicar_ciclo()
 	_seguir()
@@ -37,10 +41,10 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	var rapido := 40.0 if Input.is_key_pressed(KEY_T) else 1.0
 	CicloDia.avanzar(delta * rapido)
-	# LOS COLORES CAMBIAN MUY DESPACIO: BASTA CON ACTUALIZARLOS 10 VECES POR SEGUNDO
+	# LOS COLORES CAMBIAN MUY DESPACIO: BASTA CON ACTUALIZARLOS DOS VECES POR SEGUNDO
 	_espera -= delta
 	if _espera <= 0.0:
-		_espera = 0.1
+		_espera = 0.5   # EL CAMBIO ES TAN LENTO QUE MEDIO SEGUNDO NO SE NOTA
 		_aplicar_ciclo()
 	_seguir()
 
@@ -66,16 +70,42 @@ func _aplicar_ciclo() -> void:
 		_entorno.fog_light_color = e["horizonte"]
 	if _luz:
 		# DE DÍA ALUMBRA EL SOL, DE NOCHE LA LUNA (EL LADO CONTRARIO). AL CRUZAR EL HORIZONTE
-		# LA LUZ BAJA A CERO UN INSTANTE PARA QUE EL CAMBIO NO SE NOTE
+		# LA LUZ BAJA UN POCO (NUNCA A MENOS DEL 70 %) PARA QUE EL CAMBIO NO SE NOTE
 		var fuente := sol if sol.y >= 0.0 else -sol
 		fuente.y = maxf(fuente.y, 0.25)    # NUNCA TAN RASANTE QUE OSCUREZCA LAS CASILLAS
 		fuente = fuente.normalized()
 		_luz.basis = Basis.looking_at(-fuente, Vector3.UP)
 		_luz.light_color = e["luz"]
-		_luz.light_energy = float(e["energia_luz"]) * smoothstep(0.0, 0.08, absf(sol.y))
+		_luz.light_energy = float(e["energia_luz"]) * lerpf(0.7, 1.0, smoothstep(0.0, 0.08, absf(sol.y)))
 	if _agua:
 		_agua.set_shader_parameter("color_cielo", e["horizonte"])
 		_agua.set_shader_parameter("color_luz", e["luz"])
+
+# ---------- LUZ DEL TABLERO ----------
+
+# LA LUZ DEL CICLO SOLO ALUMBRA EL AGUA (CAPA 1). EL TABLERO (CAPA 2) TIENE DOS LUCES BLANCAS QUE NO CAMBIAN:
+# UNA PRINCIPAL CASI DESDE ARRIBA CON SOMBRA, COMO EN BLOXORZ, Y UNA DE RELLENO SUAVE PARA QUE LOS LADOS NO QUEDEN NEGROS.
+# LA CARA DE ARRIBA QUEDA BLANCA Y LOS LADOS MÁS OSCUROS: ASÍ SE VE LA LÍNEA ENTRE CADA CASILLA
+func _crear_luces_tablero() -> void:
+	if _luz:
+		_luz.light_cull_mask = 1
+		_luz.shadow_enabled = false
+	var principal := DirectionalLight3D.new()
+	principal.light_color = Color(1.0, 0.98, 0.95)
+	principal.light_energy = 0.9
+	principal.light_cull_mask = Casilla.CAPA_TABLERO
+	principal.shadow_enabled = true
+	principal.shadow_opacity = 0.55
+	principal.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+	principal.directional_shadow_max_distance = 40.0
+	add_child(principal)
+	principal.basis = Basis.looking_at(-Vector3(-0.35, 1.0, 0.2).normalized(), Vector3.UP)
+	var relleno := DirectionalLight3D.new()
+	relleno.light_color = Color(0.9, 0.94, 1.0)
+	relleno.light_energy = 0.3
+	relleno.light_cull_mask = Casilla.CAPA_TABLERO
+	add_child(relleno)
+	relleno.basis = Basis.looking_at(-Vector3(0.5, 0.5, 0.7).normalized(), Vector3.UP)
 
 # ---------- NIEVE ----------
 

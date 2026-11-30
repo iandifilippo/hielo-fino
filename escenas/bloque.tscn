@@ -13,6 +13,7 @@ shader_parameter/brillo_borde = 0.3
 shader_parameter/velocidad_brillo = 0.15
 shader_parameter/fuerza_brillo = 0.12
 shader_parameter/variacion = 0.0
+shader_parameter/luz_propia = 0.3
 
 [sub_resource type="BoxMesh" id="BoxMesh_5bdln"]
 material = SubResource("Mat_bloque")
