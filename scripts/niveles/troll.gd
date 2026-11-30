@@ -101,4 +101,31 @@ const LISTA := [
 			Vector2i(9, 9): {"abre": [Vector2i(8, 7), Vector2i(9, 7)], "cierra": [Vector2i(2, 7)]},
 		},
 	},
+	{
+		# TODO JUNTO: NARANJAS, PUENTES DE UNA VÍA Y UN PARTIDOR QUE NO HACE FALTA
+		"nombre": "El laberinto",
+		"par": 36,
+		"filas": [
+			"NNNF....NNNNN..",
+			"NINN....NNXNN..",
+			"NNNOBBBBNNNNF..",
+			"FNNN....NNONN..",
+			"..N.....NN..N..",
+			"..A.....BB..N.N",
+			"..N....FNNN.NTN",
+			".NNNN..NNON.NNN",
+			".NXNNBBFNNFAA..",
+			".NNNN..FFNMN...",
+		],
+		"interruptores": {
+			Vector2i(3, 2): {"cambia": [Vector2i(4, 2), Vector2i(5, 2), Vector2i(6, 2), Vector2i(7, 2)]},
+			Vector2i(10, 1): {"cierra": [Vector2i(4, 2), Vector2i(5, 2), Vector2i(6, 2), Vector2i(7, 2)], "cambia": [Vector2i(11, 8), Vector2i(12, 8)]},
+			Vector2i(10, 3): {"abre": [Vector2i(5, 8), Vector2i(6, 8)], "cambia": [Vector2i(2, 5)]},
+			Vector2i(2, 8): {"cierra": [Vector2i(5, 8), Vector2i(6, 8)]},
+			Vector2i(9, 7): {"cierra": [Vector2i(2, 5)]},
+		},
+		"partir": {
+			Vector2i(13, 6): [Vector2i(14, 5), Vector2i(12, 4)],
+		},
+	},
 ]
