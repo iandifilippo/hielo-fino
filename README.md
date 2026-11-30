@@ -9,6 +9,8 @@ Juego de puzzle en Godot 4: lleva el bloque de hielo **parado** hasta el hoyo na
 - Si alguna parte del bloque queda sobre el agua, te caes.
 - **Nieve:** nunca se rompe. **Hielo:** aguanta dos aterrizajes. **Grieta:** aguanta uno. Las casillas se rompen cuando el bloque se va de ellas.
 - **Paredes:** no se pueden atravesar (solo en Extensión).
+- **Interruptor suave (O):** se activa con cualquier parte del bloque. **Interruptor pesado (X):** solo si el bloque cae parado encima. Cada vez que se pisan, abren o cierran sus **puentes (B)**.
+- **Partidor (T):** parado encima, el bloque se parte en dos cubos. Se mueve uno a la vez y se vuelven a juntar al quedar lado a lado. Los cubos solo activan el interruptor suave.
 - Terminar en el par o menos da ★★★.
 
 ## Controles
@@ -18,7 +20,8 @@ Juego de puzzle en Godot 4: lleva el bloque de hielo **parado** hasta el hoyo na
 | W A S D | Voltear el bloque (según hacia dónde mira la cámara) |
 | ← → | Girar la cámara |
 | R | Reiniciar el nivel |
-| Espacio / Enter | Siguiente nivel |
+| Espacio | Cambiar de cubo (bloque partido) / siguiente nivel |
+| Enter | Siguiente nivel |
 | Esc | Pausa |
 
 ## Modos
@@ -27,7 +30,7 @@ Juego de puzzle en Godot 4: lleva el bloque de hielo **parado** hasta el hoyo na
 - **Intermedio:** 5 niveles que van presentando el hielo y las grietas, con nieve donde apoyarse.
 - **Difícil:** 5 niveles con hielo y grietas.
 - **Reto:** 5 niveles contra el reloj.
-- **Extensión:** por ahora 1 nivel con paredes que tapan la vista; gira la cámara para ver el camino.
+- **Extensión:** 6 niveles con interruptores, puentes, el partidor y un laberinto con paredes.
 
 ## Renderizador y web
 
@@ -77,10 +80,9 @@ Cada integrante trabaja en su rama y todo se fusiona en `main`.
 
 ### Ian
 
-- [ ] Interruptor suave y pesado, con puentes
-- [ ] Teletransporte
-- [ ] Bloque que se divide en dos
-- [ ] Niveles de Extensión 2 a 5
+- [x] Interruptor suave y pesado, con puentes
+- [x] Bloque que se divide en dos (partidor T)
+- [x] Niveles de Extensión (6 en total)
 
 ### Coba
 
