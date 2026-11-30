@@ -99,7 +99,7 @@ func caer(hacia := Vector3.ZERO) -> void:
 	_flecha.visible = false
 	_fisica = Caida.new(self, Vector3(0.5, 0.5, 0.5))
 	var impulso := 1.0 if hacia != Vector3.ZERO else 0.0
-	_fisica.en_el_aire(hacia, 2.0 * impulso, 0.5 + 4.0 * impulso)
+	_fisica.en_el_aire(hacia, 0.7 * impulso, 0.4 + 2.4 * impulso)
 	_fisica.al_tocar_agua = func(donde: Vector3) -> void: toco_agua.emit(donde)
 
 func _process(delta: float) -> void:

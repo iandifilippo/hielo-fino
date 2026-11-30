@@ -106,14 +106,14 @@ var _fisica: Caida
 # empuje: SI VENÍA RODANDO HACIA ESE LADO, ARRANCA YA GIRANDO RÁPIDO
 func volcar(pivote: Vector3, hacia: Vector3, empuje: float) -> void:
 	_fisica = Caida.new(self, Vector3(0.5, 1.0, 0.5))
-	_fisica.desde_borde(pivote, hacia, 1.2 + 6.0 * empuje)
+	_fisica.desde_borde(pivote, hacia, 1.0 + 3.0 * empuje)
 	_empezar_caida()
 
-# NO HAY NADA DEBAJO: SIGUE DE LARGO HACIA DONDE IBA, GIRANDO, Y CAE.
+# NO HAY NADA DEBAJO: SE CAE CASI EN SU SITIO, CON UN POCO DEL IMPULSO QUE TRAÍA (SIN SALIR DISPARADO).
 # impulso = 0 CAE DERECHO (POR EJEMPLO SI UN PUENTE SE HUNDE DEBAJO)
 func caer_recto(hacia: Vector3, impulso := 1.0) -> void:
 	_fisica = Caida.new(self, Vector3(0.5, 1.0, 0.5))
-	_fisica.en_el_aire(hacia, 2.4 * impulso, 0.6 + 3.4 * impulso)
+	_fisica.en_el_aire(hacia, 0.8 * impulso, 0.5 + 2.2 * impulso)
 	_empezar_caida()
 
 func _empezar_caida() -> void:

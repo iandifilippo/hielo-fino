@@ -64,7 +64,9 @@ func _volcar(delta: float) -> void:
 	r = cuerpo.position - pivote
 	if r.y <= 0.0:
 		volcando = false
-		vel = (eje * giro).cross(r)
+		# SOLO SE QUEDA CON PARTE DE ESA VELOCIDAD: SI NO, PARECE QUE EL BLOQUE SALTA LEJOS DEL BORDE
+		vel = (eje * giro).cross(r) * 0.5
+		giro *= 0.7
 
 # EN EL AIRE: CAE CON GRAVEDAD Y SIGUE GIRANDO. EN EL AGUA EL GIRO Y LA VELOCIDAD SE FRENAN
 func _volar(delta: float) -> void:
