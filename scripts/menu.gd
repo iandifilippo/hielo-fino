@@ -87,6 +87,7 @@ func _ready() -> void:
 	fila.add_child(columna)
 	btn_facil = _boton("Fácil", _elegir.bind("facil"))
 	columna.add_child(btn_facil)
+	columna.add_child(_boton("Intermedio", _elegir.bind("intermedio")))
 	columna.add_child(_boton("Difícil", _elegir.bind("dificil")))
 	var reto := _boton("Reto", _elegir.bind("reto"))
 	reto.tooltip_text = "Contra el reloj: cada nivel con menos tiempo"
