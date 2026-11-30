@@ -69,7 +69,6 @@ func aparecer() -> void:
 	moviendo = true
 	_anim = create_tween()
 	_anim.tween_property(self, "position:y", abajo, 0.35).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
-	_anim.tween_callback(func(): moviendo = false)
 
 # RUEDA SOBRE EL BORDE DE ABAJO, IGUAL QUE EL BLOQUE GRANDE PERO MÁS RÁPIDO
 func rodar(dir: Vector2i) -> void:
@@ -89,13 +88,12 @@ func _girar(angulo: float, inicio: Transform3D, pivote: Vector3, eje: Vector3) -
 	transform = Transform3D(Basis(), pivote) * giro * Transform3D(Basis(), -pivote) * inicio
 
 # CAE AL AGUA: ACELERA, SALPICA AL TOCAR EL AGUA Y SE HUNDE
+# (NO MARCA moviendo: ASÍ LA R FUNCIONA MIENTRAS SE HUNDE)
 func caer() -> void:
 	_flecha.visible = false
-	moviendo = true
 	_anim = create_tween()
 	# LA BASE ESTÁ A 0.8 DEL AGUA: CON ESTA CAÍDA LA TOCA A LA MITAD DEL TIEMPO
 	_anim.tween_property(self, "position:y", position.y - 3.2, 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	_anim.parallel().tween_callback(func(): toco_agua.emit(Vector3(position.x, AGUA + 0.05, position.z))).set_delay(0.25)
 	_anim.tween_callback(hide)
-	_anim.tween_callback(func(): moviendo = false)
 	_anim.tween_callback(se_hundio.emit)

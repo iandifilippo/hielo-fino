@@ -170,17 +170,15 @@ func _unhandled_input(event: InputEvent) -> void:
 	if tecla == null or not tecla.pressed or tecla.echo:
 		return
 	quieto = 0.0
-	# R Y ESC FUNCIONAN SIEMPRE, AUNQUE ALGO SE ESTÉ MOVIENDO O CAYENDO
-	if tecla.keycode == KEY_R:
-		cargar_nivel()
-		return
-	if tecla.keycode == KEY_ESCAPE:
-		if estado != "saliendo":
-			pausa.abrir()
-		return
+	# MIENTRAS ALGO RUEDA NO SE ACEPTAN TECLAS (NI SIQUIERA R): ASÍ NINGÚN MOVIMIENTO QUEDA A MEDIAS
 	if bloque.moviendo or cubos[0].moviendo or cubos[1].moviendo:
 		return
 	match tecla.keycode:
+		KEY_R:
+			cargar_nivel()
+		KEY_ESCAPE:
+			if estado != "saliendo":
+				pausa.abrir()
 		KEY_D:
 			mover(_segun_camara(Vector2i(1, 0)))
 		KEY_A:
