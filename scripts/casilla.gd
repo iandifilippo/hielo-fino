@@ -5,6 +5,7 @@ extends Node3D
 # La malla (Malla) y las grietas (Grieta) están en la escena casilla.tscn.
 # Los tres materiales se escogen en el Inspector.
 # EXTENSIÓN: O INTERRUPTOR SUAVE, X INTERRUPTOR PESADO, B PUENTE, T PARTE EL BLOQUE EN DOS
+# A PUENTE QUE EMPIEZA ABIERTO (EL INTERRUPTOR LO PUEDE HUNDIR)
 # F FRÁGIL (NARANJA): AGUANTA EL BLOQUE ACOSTADO, PERO SI SE PARA ENCIMA SE DESPLOMA
  
 @export var mat_nieve: Material
@@ -26,8 +27,9 @@ var _latido: Tween
 func configurar(t: String) -> void:
 	tipo = t
 	_y = position.y
-	if tipo == "B":
+	if tipo == "B" or tipo == "A":
 		_hacer_puente()
+		abierto = tipo == "A"
 	elif tipo == "O" or tipo == "X" or tipo == "T":
 		malla.material_override = mat_nieve
 		_hacer_adorno()
@@ -37,7 +39,7 @@ func configurar(t: String) -> void:
 		_latir()
 	elif tipo == "H" or tipo == "G":
 		malla.material_override = mat_hielo
-	elif tipo == "B" or tipo == "O" or tipo == "X" or tipo == "T":
+	elif tipo == "B" or tipo == "A" or tipo == "O" or tipo == "X" or tipo == "T":
 		pass   # YA SE ARMARON ARRIBA
 	elif tipo == "P":
 		# PARED ALTA QUE NO SE PUEDE PASAR
@@ -208,7 +210,7 @@ func pulsar() -> void:
 
 # EL PUENTE SUBE DEL AGUA AL ABRIRSE Y SE HUNDE AL CERRARSE
 func poner_abierto(valor: bool) -> void:
-	if tipo != "B" or abierto == valor:
+	if (tipo != "B" and tipo != "A") or abierto == valor:
 		return
 	abierto = valor
 	var tw := create_tween()
