@@ -1,0 +1,106 @@
+class_name Idioma
+extends RefCounted
+
+# TEXTOS DEL JUEGO EN INGLÉS Y ESPAÑOL. EL JUEGO EMPIEZA EN INGLÉS Y SE CAMBIA EN AJUSTES.
+# EL IDIOMA ELEGIDO SE GUARDA EN user://ajustes.cfg (EL MISMO ARCHIVO DEL VOLUMEN)
+# USO: Idioma.t("jugar")  ->  "Play" o "Jugar"
+
+const RUTA := "user://ajustes.cfg"
+const IDIOMAS := ["en", "es"]
+
+static var codigo := ""
+
+const TEXTOS := {
+	# MENÚ
+	"lema": ["A puzzle on ice that cracks", "Un puzzle de hielo que se rompe"],
+	"jugar": ["Play", "Jugar"],
+	"ajustes": ["Settings", "Ajustes"],
+	"salir": ["Quit", "Salir"],
+	"volver": ["Back", "Volver"],
+	"elige_modo": ["Choose a mode", "Elige un modo"],
+	"elige_nivel": ["Choose a level", "Elige un nivel"],
+	"idioma": ["Language", "Idioma"],
+	"nombre_idioma": ["English", "Español"],
+	"musica": ["Music", "Música"],
+	"efectos": ["Sounds", "Sonidos"],
+	# MODOS
+	"facil": ["Easy", "Fácil"],
+	"intermedio": ["Medium", "Intermedio"],
+	"dificil": ["Hard", "Difícil"],
+	"reto": ["Challenge", "Reto"],
+	"extension": ["Extension", "Extensión"],
+	"troll": ["Troll", "Troll"],
+	"desc_facil": ["Pure snow", "Pura nieve"],
+	"desc_intermedio": ["Meet the ice", "Conoce el hielo"],
+	"desc_dificil": ["Ice and cracks", "Hielo y grietas"],
+	"desc_reto": ["Beat the clock", "Contra el reloj"],
+	"desc_extension": ["Switches and bridges", "Interruptores y puentes"],
+	"desc_troll": ["Traps everywhere", "Trampas por todos lados"],
+	# HUD
+	"nivel_de": ["Level %d / %d", "Nivel %d / %d"],
+	"volteos": ["Moves: %d   (par: %d)", "Volteos: %d   (par: %d)"],
+	"te_caiste": ["You fell!\nPress R to restart", "¡Te caíste!\nPulsa R para reiniciar"],
+	"sin_tiempo": ["Time's up!\nPress R to try again", "¡Se acabó el tiempo!\nPulsa R para reintentar"],
+	"llevar_parado": ["Bring the block STANDING into the hole", "Lleva el bloque PARADO hasta el hoyo"],
+	"contra_reloj": ["Beat the clock! You have %d:%02d", "¡Contra el reloj!  Tienes %d:%02d"],
+	"ayuda_mover": ["Use W A S D or the arrows to flip the block", "Usa  W A S D  o las flechas para voltear el bloque"],
+	"espacio_cubo": ["Space switches cube", "Espacio cambia de cubo"],
+	"musica_vol": ["Music: %s    ( -  +  M )", "Música: %s    ( -  +  M )"],
+	"silenciada": ["muted", "silenciada"],
+	# VICTORIA Y PAUSA
+	"lo_lograste": ["Level complete!", "¡Lo lograste!"],
+	"pulsa_espacio": ["Press Space to continue", "Pulsa Espacio para seguir"],
+	"pausa": ["Paused", "Pausa"],
+	"continuar": ["Resume", "Continuar"],
+	"reiniciar": ["Restart level", "Reiniciar nivel"],
+	"menu_principal": ["Main menu", "Menú principal"],
+	"esc_otra_vez": ["Esc again: main menu", "Esc otra vez: menú principal"],
+}
+
+# NOMBRES DE LOS NIVELES EN INGLÉS (EN LOS ARCHIVOS DE NIVELES ESTÁN EN ESPAÑOL)
+const NIVELES_EN := {
+	"Primeros pasos": "First steps", "Paso a paso": "Step by step", "Dando vueltas": "Going around",
+	"El pasillo largo": "The long hall", "La esquina": "The corner",
+	"Primer hielo": "First ice", "Camino que se gasta": "A path that wears out", "La primera grieta": "The first crack",
+	"Elegir ruta": "Pick a route", "Sin red": "No safety net",
+	"El centro": "The center", "Grietas por todos lados": "Cracks everywhere", "Un solo camino": "Only one way",
+	"Grietas viejas": "Old cracks", "Mil grietas": "A thousand cracks",
+	"Hielo viejo": "Old ice", "Dos caminos": "Two paths", "El rodeo": "The long way round",
+	"Sin vuelta atrás": "No way back", "Última carrera": "Last run",
+	"El primer interruptor": "The first switch", "Con todo el peso": "With all your weight",
+	"Uno y luego otro": "One, then the other", "Dos mitades": "Two halves", "Todo junto": "All together",
+	"Laberinto de hielo": "Ice maze",
+	"Naranja": "Orange", "El falso atajo": "The fake shortcut", "Islas": "Islands",
+	"El laberinto": "The maze", "La cruz": "The cross",
+}
+
+static func t(clave: String) -> String:
+	_cargar()
+	if not TEXTOS.has(clave):
+		return clave
+	return TEXTOS[clave][IDIOMAS.find(codigo)]
+
+static func nivel(nombre: String) -> String:
+	_cargar()
+	if codigo == "en":
+		return NIVELES_EN.get(nombre, nombre)
+	return nombre
+
+# PASA AL SIGUIENTE IDIOMA Y LO GUARDA
+static func cambiar() -> void:
+	_cargar()
+	codigo = IDIOMAS[(IDIOMAS.find(codigo) + 1) % IDIOMAS.size()]
+	var cfg := ConfigFile.new()
+	cfg.load(RUTA)   # SI NO EXISTE NO PASA NADA: SE CREA AL GUARDAR
+	cfg.set_value("general", "idioma", codigo)
+	cfg.save(RUTA)
+
+static func _cargar() -> void:
+	if codigo != "":
+		return
+	var cfg := ConfigFile.new()
+	codigo = "en"
+	if cfg.load(RUTA) == OK:
+		codigo = str(cfg.get_value("general", "idioma", "en"))
+	if not codigo in IDIOMAS:
+		codigo = "en"

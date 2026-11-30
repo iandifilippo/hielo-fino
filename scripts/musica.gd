@@ -82,8 +82,13 @@ func _crear_indicador() -> void:
 	_etiqueta.modulate.a = 0.45
 
 func _actualizar_texto() -> void:
-	var texto := "silenciada" if _musica <= 0.001 else "%d %%" % roundi(_musica * 100.0)
-	_etiqueta.text = "Música: %s    ( -  +  M )" % texto
+	var texto := Idioma.t("silenciada") if _musica <= 0.001 else "%d %%" % roundi(_musica * 100.0)
+	_etiqueta.text = Idioma.t("musica_vol") % texto
+
+# AL CAMBIAR DE IDIOMA EN AJUSTES
+func refrescar_texto() -> void:
+	if _etiqueta:
+		_actualizar_texto()
 
 func _mostrar_volumen() -> void:
 	_actualizar_texto()
@@ -130,6 +135,7 @@ func _cargar_ajustes() -> void:
 
 func _guardar_ajustes() -> void:
 	var cfg := ConfigFile.new()
+	cfg.load(RUTA_AJUSTES)   # SE LEE ANTES PARA NO BORRAR EL IDIOMA QUE TAMBIÉN VIVE AQUÍ
 	cfg.set_value("audio", "musica", _musica)
 	cfg.set_value("audio", "efectos", _efectos)
 	cfg.save(RUTA_AJUSTES)
