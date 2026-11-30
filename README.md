@@ -1,7 +1,5 @@
 # Thin Ice
 
-(Antes se llamaba Hielo Fino; el repositorio conserva el nombre `hielo-fino`.)
-
 Juego de puzzle en Godot 4, en inglés y español: lleva el bloque de hielo **parado** hasta el hoyo naranja sin que el hielo se rompa bajo tus pies.
 
 ## Cómo se juega
@@ -79,8 +77,8 @@ Cada integrante trabaja en su rama y todo se fusiona en `main`.
 - [x] Botón y paquete Intermedio
 - [x] 5 niveles Intermedios escritos, con el par verificado
 - [ ] Probar los niveles 2 a 5 jugándolos
-- [ ] Subir los cambios y fusionarlos en `main` (desbloquea a Ian y Stephanie)
-- [ ] Pitch Deck (cuando estén las capturas con los shaders y la interfaz nuevos)
+- [x] Subir los cambios y fusionarlos en `main` (desbloquea a Ian y Stephanie)
+- [x] Pitch
 - [ ] Página de itch.io
 
 ### Ian
@@ -95,21 +93,22 @@ Cada integrante trabaja en su rama y todo se fusiona en `main`.
 ### Coba
 
 - [ ] Recuperar el shader de hielo cristal (hoy no se usa)
-- [ ] Distinguir el hielo de la grieta
-- [ ] Mejorar agua, cielo e iluminación
-- [ ] Música de fondo con licencia libre
+- [x] Distinguir el hielo de la grieta
+- [x] Mejorar agua, cielo e iluminación
+- [x] Música de fondo con licencia libre
 
 ### Stephanie
 
-- [ ] Menú principal y selector de dificultad
-- [ ] Selector de niveles
-- [ ] Pantallas de victoria, derrota y pausa
-- [ ] HUD y opciones
+- [x] Menú principal y selector de dificultad
+- [x] Selector de niveles
+- [x] Pantallas de victoria y pausa
+- [ ] Pantalla de derrota (hoy solo sale el aviso "Te caíste")
+- [x] HUD y opciones (idioma y volumen)
 - [ ] Pruebas de todo el juego
 
 ### Por decidir en grupo
 
-- Publicar en itch.io como descarga de Windows, o pasar a Compatibility para jugar en el navegador (Forward+ no exporta a web).
+- ~~Publicar en itch.io como descarga de Windows o para jugar en el navegador~~ Decidido: el juego usa Compatibility, así que se publica para jugar en el navegador.
 
 ## Sonidos
 
@@ -121,6 +120,6 @@ python3 herramientas/generar_sonidos.py
 
 Este fue el pedido que se le hizo a Claude:
 
-> Necesito los efectos de sonido para Hielo Fino, un puzzle 3D en Godot donde un bloque de hielo se voltea sobre casillas de nieve y hielo. Quiero cinco sonidos cortos, suaves y "family friendly": un golpe seco cuando el bloque aterriza, un soplido leve cuando se voltea, hielo que se quiebra en pedacitos cuando una casilla se rompe, una salpicadura con burbujitas cuando el bloque cae al agua, y un arpegio alegre cuando llega a la meta. Créalos con un script de Python que no necesite librerías extra, para poder regenerarlos cuando queramos.
+> Necesito los efectos de sonido para Thin Ice, un puzzle 3D en Godot donde un bloque de hielo se voltea sobre casillas de nieve y hielo. Quiero cinco sonidos cortos, suaves y "family friendly": un golpe seco cuando el bloque aterriza, un soplido leve cuando se voltea, hielo que se quiebra en pedacitos cuando una casilla se rompe, una salpicadura con burbujitas cuando el bloque cae al agua, y un arpegio alegre cuando llega a la meta. Créalos con un script de Python que no necesite librerías extra, para poder regenerarlos cuando queramos.
 
 Claude no es colaborador del repo ni sube commits: cada integrante sube su trabajo desde su propia cuenta.
