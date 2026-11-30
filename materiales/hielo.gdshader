@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode specular_schlick_ggx;
+render_mode specular_schlick_ggx, fog_disabled, ambient_light_disabled;   // EL TABLERO NO SE TIÑE CON LA HORA
 
 // HIELO SUAVE Y MINIMALISTA. SIN TEXTURAS, SIRVE EN EL RENDERIZADOR COMPATIBILITY (WEB)
 // TODO SE AJUSTA DESDE EL INSPECTOR

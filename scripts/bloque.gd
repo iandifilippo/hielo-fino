@@ -23,6 +23,9 @@ var _entrada: Tween
 var _caida: Tween
 var _rebote: Tween
 var _salpico := false
+
+func _ready() -> void:
+	Casilla.al_tablero(self)
  
 func colocar(x: int, z: int, ori: String) -> void:
 	bx = x

@@ -38,6 +38,7 @@ func _init(material: Material) -> void:
 	_flecha.position.y = 1.0
 	add_child(_flecha)
 	visible = false
+	Casilla.al_tablero(self)
 
 func _ready() -> void:
 	# LA FLECHA FLOTA SUBIENDO Y BAJANDO

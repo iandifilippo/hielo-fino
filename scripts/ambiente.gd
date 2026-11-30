@@ -30,6 +30,7 @@ func _ready() -> void:
 	var malla := padre.get_node_or_null("Agua") as MeshInstance3D
 	if malla and malla.mesh is PlaneMesh:
 		_agua = (malla.mesh as PlaneMesh).material as ShaderMaterial
+	_crear_luces_tablero()
 	_crear_nieve()
 	_aplicar_ciclo()
 	_seguir()
@@ -76,6 +77,31 @@ func _aplicar_ciclo() -> void:
 	if _agua:
 		_agua.set_shader_parameter("color_cielo", e["horizonte"])
 		_agua.set_shader_parameter("color_luz", e["luz"])
+
+# ---------- LUZ DEL TABLERO ----------
+
+# LA LUZ DEL CICLO SOLO ALUMBRA EL AGUA (CAPA 1). EL TABLERO (CAPA 2) TIENE DOS LUCES BLANCAS QUE NO CAMBIAN:
+# UNA PRINCIPAL ARRIBA A LA IZQUIERDA CON SOMBRA, COMO EN BLOXORZ, Y UNA DE RELLENO PARA QUE LOS LADOS NO QUEDEN NEGROS
+func _crear_luces_tablero() -> void:
+	if _luz:
+		_luz.light_cull_mask = 1
+		_luz.shadow_enabled = false
+	var principal := DirectionalLight3D.new()
+	principal.light_color = Color(1.0, 0.98, 0.95)
+	principal.light_energy = 1.0
+	principal.light_cull_mask = Casilla.CAPA_TABLERO
+	principal.shadow_enabled = true
+	principal.shadow_opacity = 0.55
+	principal.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+	principal.directional_shadow_max_distance = 40.0
+	add_child(principal)
+	principal.basis = Basis.looking_at(-Vector3(-0.45, 1.0, 0.55).normalized(), Vector3.UP)
+	var relleno := DirectionalLight3D.new()
+	relleno.light_color = Color(0.9, 0.94, 1.0)
+	relleno.light_energy = 0.45
+	relleno.light_cull_mask = Casilla.CAPA_TABLERO
+	add_child(relleno)
+	relleno.basis = Basis.looking_at(-Vector3(0.6, 0.45, 0.8).normalized(), Vector3.UP)
 
 # ---------- NIEVE ----------
 

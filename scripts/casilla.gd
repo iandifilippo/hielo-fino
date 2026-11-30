@@ -51,6 +51,7 @@ func configurar(t: String) -> void:
 	else:
 		malla.material_override = mat_nieve
 	actualizar()
+	Casilla.al_tablero(self)
  
 func capacidad() -> int:
 	if tipo == "H":
@@ -116,6 +117,7 @@ func celebrar() -> void:
 	if _latido:
 		_latido.kill()
 	malla.material_override = verde
+	_fijar(verde)
 
 # ---------- EXTENSIÓN ----------
 
@@ -221,3 +223,27 @@ func poner_abierto(valor: bool) -> void:
 	else:
 		tw.tween_property(self, "position:y", _y - 1.2, 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		tw.tween_callback(hide)
+
+# ---------- LUZ PROPIA DEL TABLERO ----------
+
+# LAS CASILLAS, EL BLOQUE Y LOS CUBOS VAN EN LA CAPA 2. AHÍ SOLO LLEGA LA LUZ FIJA DEL TABLERO (ambiente.gd),
+# SIN EL COLOR DEL CICLO DE DÍA, SIN NIEBLA Y SIN LA LUZ DEL CIELO. ASÍ EL NIVEL SE VE IGUAL A CUALQUIER HORA
+# Y EL CIELO Y EL AGUA SIGUEN CAMBIANDO DE COLOR
+const CAPA_TABLERO := 2
+
+static func al_tablero(nodo: Node) -> void:
+	if nodo is VisualInstance3D:
+		(nodo as VisualInstance3D).layers = CAPA_TABLERO
+	if nodo is MeshInstance3D:
+		var m := nodo as MeshInstance3D
+		_fijar(m.material_override)
+		if m.mesh:
+			for i in m.mesh.get_surface_count():
+				_fijar(m.mesh.surface_get_material(i))
+	for hijo in nodo.get_children():
+		al_tablero(hijo)
+
+static func _fijar(mat: Material) -> void:
+	if mat is BaseMaterial3D:
+		mat.set("disable_fog", true)
+		mat.set("disable_ambient_light", true)
