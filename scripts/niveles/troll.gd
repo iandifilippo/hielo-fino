@@ -78,4 +78,27 @@ const LISTA := [
 			Vector2i(1, 4): [Vector2i(8, 0), Vector2i(5, 6)],
 		},
 	},
+	{
+		# CASI TODOS LOS INTERRUPTORES SOLO CIERRAN. EL ORDEN EN QUE LOS PISAS LO ES TODO
+		"nombre": "Sin vuelta atrás",
+		"par": 38,
+		"filas": [
+			"...............",
+			".NNN....NNNN...",
+			".NIF....NXNN...",
+			".NNNBBBBNNFN...",
+			".FON....NNON...",
+			".FNN....NNNF...",
+			"..N.....NN.....",
+			"..A.....BB.....",
+			"..N....NNFNN...",
+			"..NNNNNNNOMNN..",
+		],
+		"interruptores": {
+			Vector2i(2, 4): {"abre": [Vector2i(4, 3), Vector2i(5, 3), Vector2i(6, 3), Vector2i(7, 3)]},
+			Vector2i(9, 2): {"cierra": [Vector2i(8, 7), Vector2i(9, 7), Vector2i(4, 3), Vector2i(5, 3), Vector2i(6, 3), Vector2i(7, 3)]},
+			Vector2i(10, 4): {"cierra": [Vector2i(8, 7), Vector2i(9, 7)]},
+			Vector2i(9, 9): {"abre": [Vector2i(8, 7), Vector2i(9, 7)], "cierra": [Vector2i(2, 7)]},
+		},
+	},
 ]
