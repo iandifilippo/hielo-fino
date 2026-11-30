@@ -9,7 +9,9 @@ Juego de puzzle en Godot 4: lleva el bloque de hielo **parado** hasta el hoyo na
 - Si alguna parte del bloque queda sobre el agua, te caes.
 - **Nieve:** nunca se rompe. **Hielo:** aguanta dos aterrizajes. **Grieta:** aguanta uno. Las casillas se rompen cuando el bloque se va de ellas.
 - **Paredes:** no se pueden atravesar (solo en Extensión).
-- **Interruptor suave (O):** se activa con cualquier parte del bloque. **Interruptor pesado (X):** solo si el bloque cae parado encima. Cada vez que se pisan, abren o cierran sus **puentes (B)**.
+- **Interruptor suave (O):** se activa con cualquier parte del bloque. **Interruptor pesado (X):** solo si el bloque cae parado encima. Cada vez que se pisan, abren o cierran sus **puentes (B)**. Algunos interruptores solo abren y otros solo cierran: si pisas el equivocado toca reiniciar o dar toda la vuelta.
+- **Puente abierto (A):** empieza puesto y un interruptor lo puede hundir.
+- **Frágil (naranja):** aguanta el bloque acostado, pero si lo paras encima se cae con todo.
 - **Partidor (T):** parado encima, el bloque se parte en dos cubos. Se mueve uno a la vez y se vuelven a juntar al quedar lado a lado. Los cubos solo activan el interruptor suave.
 - Terminar en el par o menos da ★★★.
 
@@ -30,6 +32,7 @@ Juego de puzzle en Godot 4: lleva el bloque de hielo **parado** hasta el hoyo na
 - **Difícil:** 5 niveles con hielo y grietas.
 - **Reto:** 5 niveles contra el reloj.
 - **Extensión:** 6 niveles con interruptores, puentes, el partidor y un laberinto con paredes.
+- **Troll:** 6 niveles muy difíciles con casillas frágiles, interruptores de una sola vía y trampas.
 
 ## Renderizador y web
 
@@ -82,6 +85,9 @@ Cada integrante trabaja en su rama y todo se fusiona en `main`.
 - [x] Interruptor suave y pesado, con puentes
 - [x] Bloque que se divide en dos (partidor T)
 - [x] Niveles de Extensión (6 en total)
+- [x] Cámara fija para todos los niveles
+- [x] Casilla frágil, puente abierto e interruptores que solo abren o solo cierran
+- [x] Niveles Troll (6 en total)
 
 ### Coba
 
