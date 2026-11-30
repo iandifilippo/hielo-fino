@@ -4,8 +4,11 @@
 [ext_resource type="Shader" path="res://materiales/hielo.gdshader" id="2_hielo"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_nieve"]
-albedo_color = Color(0.78, 0.83, 0.9, 1)
+albedo_color = Color(0.86, 0.9, 0.97, 1)
 roughness = 1.0
+emission_enabled = true
+emission = Color(0.86, 0.9, 0.97, 1)
+emission_energy_multiplier = 0.25
 
 [sub_resource type="ShaderMaterial" id="Mat_hielo"]
 shader = ExtResource("2_hielo")
@@ -17,6 +20,7 @@ shader_parameter/brillo_borde = 0.2
 shader_parameter/velocidad_brillo = 0.18
 shader_parameter/fuerza_brillo = 0.1
 shader_parameter/variacion = 1.0
+shader_parameter/luz_propia = 0.3
 
 [sub_resource type="StandardMaterial3D" id="Mat_meta"]
 albedo_color = Color(0.95, 0.66, 0.3, 1)
@@ -25,8 +29,11 @@ emission = Color(0.95, 0.55, 0.2, 1)
 emission_energy_multiplier = 0.35
 
 [sub_resource type="StandardMaterial3D" id="Mat_pared"]
-albedo_color = Color(0.42, 0.5, 0.64, 1)
+albedo_color = Color(0.5, 0.6, 0.78, 1)
 roughness = 0.9
+emission_enabled = true
+emission = Color(0.5, 0.6, 0.78, 1)
+emission_energy_multiplier = 0.15
 
 [sub_resource type="BoxMesh" id="Caja"]
 size = Vector3(0.96, 0.3, 0.96)

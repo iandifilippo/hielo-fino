@@ -117,8 +117,11 @@ func celebrar() -> void:
 # PUENTE: TABLAS MÁS OSCURAS. EMPIEZA CERRADO (ESCONDIDO BAJO EL AGUA)
 func _hacer_puente() -> void:
 	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.5, 0.58, 0.72)
+	mat.albedo_color = Color(0.58, 0.68, 0.86)
 	mat.roughness = 0.8
+	mat.emission_enabled = true
+	mat.emission = mat.albedo_color
+	mat.emission_energy_multiplier = 0.2
 	malla.material_override = mat
 	# DOS RANURAS PARA QUE SE VEA COMO TABLAS
 	for x in [-0.16, 0.16]:

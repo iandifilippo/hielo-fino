@@ -11,6 +11,7 @@ uniform float brillo_borde = 0.2;        // LUZ SUAVE EN LOS BORDES SEGÚN LA C�
 uniform float velocidad_brillo = 0.18;   // QUÉ TAN LENTO PASA EL REFLEJO
 uniform float fuerza_brillo = 0.1;
 uniform float variacion = 1.0;           // 1 = CADA CASILLA TIENE SU PROPIO DIBUJO, 0 = FIJO (EL BLOQUE)
+uniform float luz_propia = 0.3;          // EL HIELO BRILLA UN POCO POR SÍ SOLO: SE VE CLARO CON CUALQUIER LUZ
 
 varying vec3 pos_local;
 varying vec3 normal_local;
@@ -56,5 +57,5 @@ void fragment() {
 	ROUGHNESS = 0.4;
 	METALLIC = 0.0;
 	SPECULAR = 0.35;
-	EMISSION = color_claro.rgb * (fresnel * brillo_borde * 0.5 + reflejo * fuerza_brillo);
+	EMISSION = color_claro.rgb * (fresnel * brillo_borde * 0.5 + reflejo * fuerza_brillo) + base * luz_propia;
 }
