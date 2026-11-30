@@ -111,12 +111,10 @@ func cargar_nivel() -> void:
 	bloque.aparecer(ultima + 0.2)
 	entrando = ultima + 0.75   # EL RELOJ ARRANCA CUANDO EL BLOQUE TOCA EL HIELO
 
-	# CÁMARA MIRANDO AL CENTRO DEL TABLERO
+	# CÁMARA FIJA MIRANDO AL CENTRO DEL TABLERO
 	var ancho: float = filas[0].length()
 	var alto: float = filas.size()
-	var centro := Vector3(ancho / 2.0, 0, alto / 2.0)
-	var lejos := maxf(ancho, alto)
-	camara.enfocar(centro, lejos)
+	camara.enfocar(Vector3(ancho / 2.0, 0, alto / 2.0), ancho, alto)
 
 	volteos = 0
 	_mostrar_info()
@@ -157,7 +155,7 @@ func _process(delta: float) -> void:
 	quieto += delta
 	if datos.get("sin_caida", false) and volteos == 0 and quieto > 4.0 and not ayuda_puesta:
 		ayuda_puesta = true
-		hud.ayuda("Usa  W A S D  para voltear  ·  flechas para girar la cámara")
+		hud.ayuda("Usa  W A S D  o las flechas para voltear el bloque")
 	hud.reloj.mostrar(tiempo)
 	if hud.reloj.se_acabo(tiempo) and estado == "jugando":
 		estado = "tiempo"
@@ -179,14 +177,15 @@ func _unhandled_input(event: InputEvent) -> void:
 		KEY_ESCAPE:
 			if estado != "saliendo":
 				pausa.abrir()
-		KEY_D:
-			mover(_segun_camara(Vector2i(1, 0)))
-		KEY_A:
-			mover(_segun_camara(Vector2i(-1, 0)))
-		KEY_W:
-			mover(_segun_camara(Vector2i(0, -1)))
-		KEY_S:
-			mover(_segun_camara(Vector2i(0, 1)))
+		# LA CÁMARA YA NO GIRA: W A S D Y LAS FLECHAS HACEN LO MISMO
+		KEY_D, KEY_RIGHT:
+			mover(Vector2i(1, 0))
+		KEY_A, KEY_LEFT:
+			mover(Vector2i(-1, 0))
+		KEY_W, KEY_UP:
+			mover(Vector2i(0, -1))
+		KEY_S, KEY_DOWN:
+			mover(Vector2i(0, 1))
 		KEY_SPACE:
 			if partido and estado == "jugando":
 				_cambiar_cubo()
@@ -195,12 +194,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		KEY_ENTER, KEY_KP_ENTER:
 			if estado == "gano":
 				siguiente_nivel()
-
-# W SIEMPRE ES "HACIA ADELANTE EN LA PANTALLA", AUNQUE LA CÁMARA ESTÉ GIRADA
-func _segun_camara(dir: Vector2i) -> Vector2i:
-	for i in camara.cuartos():
-		dir = Vector2i(dir.y, -dir.x)
-	return dir
 
 # ---------- REGLAS ----------
 

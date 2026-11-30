@@ -17,8 +17,7 @@ Juego de puzzle en Godot 4: lleva el bloque de hielo **parado** hasta el hoyo na
 
 | Tecla | Acción |
 |---|---|
-| W A S D | Voltear el bloque (según hacia dónde mira la cámara) |
-| ← → | Girar la cámara |
+| W A S D o flechas | Voltear el bloque (la cámara es fija) |
 | R | Reiniciar el nivel |
 | Espacio | Cambiar de cubo (bloque partido) / siguiente nivel |
 | Enter | Siguiente nivel |
