@@ -26,6 +26,9 @@ func _ready() -> void:
 		_entorno = mundo.environment
 		if _entorno.sky:
 			_cielo = _entorno.sky.sky_material as ShaderMaterial
+			# EL CIELO CAMBIA DE COLOR TODO EL TIEMPO: EN MODO "CALIDAD" GODOT LO RECALCULA ENTERO
+			# CADA VEZ Y EL JUEGO DA TIRONES. EN MODO INCREMENTAL LO HACE DE A POCO ENTRE VARIOS FRAMES
+			_entorno.sky.process_mode = Sky.PROCESS_MODE_INCREMENTAL
 	_luz = padre.get_node_or_null("Luz") as DirectionalLight3D
 	var malla := padre.get_node_or_null("Agua") as MeshInstance3D
 	if malla and malla.mesh is PlaneMesh:
@@ -38,10 +41,10 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	var rapido := 40.0 if Input.is_key_pressed(KEY_T) else 1.0
 	CicloDia.avanzar(delta * rapido)
-	# LOS COLORES CAMBIAN MUY DESPACIO: BASTA CON ACTUALIZARLOS 10 VECES POR SEGUNDO
+	# LOS COLORES CAMBIAN MUY DESPACIO: BASTA CON ACTUALIZARLOS DOS VECES POR SEGUNDO
 	_espera -= delta
 	if _espera <= 0.0:
-		_espera = 0.1
+		_espera = 0.5   # EL CAMBIO ES TAN LENTO QUE MEDIO SEGUNDO NO SE NOTA
 		_aplicar_ciclo()
 	_seguir()
 
