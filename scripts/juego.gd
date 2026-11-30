@@ -11,6 +11,7 @@ extends Node3D
 var datos: Dictionary
 var casillas := {}            # Vector2i -> Casilla
 var meta := Vector2i.ZERO
+var enlaces := {}             # INTERRUPTOR (Vector2i) -> PUENTES QUE ABRE O CIERRA
 
 var volteos := 0
 var tiempo := 0.0
@@ -66,6 +67,7 @@ func cargar_nivel() -> void:
 	tablero.process_mode = Node.PROCESS_MODE_DISABLED
 	bloque.process_mode = Node.PROCESS_MODE_DISABLED
 	datos = Niveles.nivel()
+	enlaces = datos.get("interruptores", {})
 	for hijo in tablero.get_children():
 		hijo.queue_free()
 	casillas.clear()
@@ -193,7 +195,7 @@ func mover(dir: Vector2i) -> void:
 			return
 	var cae := false
 	for c in nuevas:
-		if not casillas.has(c) or casillas[c].roto:
+		if not _firme(c):
 			cae = true
 	if cae and datos.get("sin_caida", false):
 		return   # EN EL TUTORIAL NO SE PUEDE CAER
@@ -238,13 +240,35 @@ func mover(dir: Vector2i) -> void:
 	else:
 		sonidos.tocar("golpe", randf_range(0.9, 1.1))
 
+	# INTERRUPTORES: PUEDEN ABRIR O CERRAR PUENTES, INCLUSO EL QUE ESTÁ DEBAJO
+	_pisar_interruptores(nuevas, sig[2] == "S")
+	for c in nuevas:
+		if not _firme(c):
+			estado = "caido"
+			bloque.caer_recto(Vector3.RIGHT)
+			return
+
 	if sig[2] == "S" and Vector2i(sig[0], sig[1]) == meta:
 		_ganar()
 	else:
 		_avisar_grietas()
 
 func _firme(c: Vector2i) -> bool:
-	return casillas.has(c) and not casillas[c].roto
+	return casillas.has(c) and casillas[c].sostiene()
+
+# O SE ACTIVA CON CUALQUIER PARTE DEL BLOQUE; X SOLO SI EL BLOQUE CAE PARADO ENCIMA.
+# CADA VEZ QUE SE PISA, LOS PUENTES ENLAZADOS CAMBIAN: EL ABIERTO SE CIERRA Y EL CERRADO SE ABRE
+func _pisar_interruptores(celdas: Array[Vector2i], parado: bool) -> void:
+	for c in celdas:
+		var k: Casilla = casillas[c]
+		if k.tipo == "O" or (k.tipo == "X" and parado):
+			k.pulsar()
+			sonidos.tocar("interruptor")
+			for p in enlaces.get(c, []):
+				var puente: Casilla = casillas[p]
+				puente.poner_abierto(not puente.abierto)
+			if not enlaces.get(c, []).is_empty():
+				sonidos.tocar("puente", randf_range(0.9, 1.1))
 
 # SI MEDIO BLOQUE SIGUE SOBRE EL HIELO, SE VUELCA SOBRE ESE BORDE. SI NO, CAE DERECHO
 func _hacer_caer(nuevas: Array[Vector2i], dir: Vector2i) -> void:
