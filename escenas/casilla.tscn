@@ -12,15 +12,15 @@ emission_energy_multiplier = 0.25
 
 [sub_resource type="ShaderMaterial" id="Mat_hielo"]
 shader = ExtResource("2_hielo")
-shader_parameter/color_claro = Color(0.68, 0.8, 0.9, 1)
-shader_parameter/color_oscuro = Color(0.46, 0.64, 0.82, 1)
+shader_parameter/color_claro = Color(0.56, 0.86, 1, 1)
+shader_parameter/color_oscuro = Color(0.24, 0.66, 0.96, 1)
 shader_parameter/escala = 2.0
 shader_parameter/variacion_manchas = 0.5
 shader_parameter/brillo_borde = 0.2
 shader_parameter/velocidad_brillo = 0.18
 shader_parameter/fuerza_brillo = 0.1
 shader_parameter/variacion = 1.0
-shader_parameter/luz_propia = 0.3
+shader_parameter/luz_propia = 0.38
 
 [sub_resource type="StandardMaterial3D" id="Mat_meta"]
 albedo_color = Color(0.95, 0.66, 0.3, 1)
