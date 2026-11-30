@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode specular_schlick_ggx;
+render_mode specular_schlick_ggx, shadows_disabled;   // SIN SOMBRAS EN EL AGUA: ES LO QUE MÁS PIXELES CUBRE
 
 // AGUA DE LAGO DE NOCHE: OSCURA, CALMADA, CON UN ENTRAMADO SUAVE DE LUZ Y DESTELLOS PEQUEÑOS
 // SIRVE EN EL RENDERIZADOR COMPATIBILITY (WEB). TODO SE AJUSTA DESDE EL INSPECTOR

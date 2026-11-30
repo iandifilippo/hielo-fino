@@ -16,6 +16,7 @@ var _entorno: Environment
 var _cielo: ShaderMaterial
 var _luz: DirectionalLight3D
 var _agua: ShaderMaterial
+var _espera := 0.0
 
 func _ready() -> void:
 	var padre := get_parent()
@@ -36,7 +37,11 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	var rapido := 40.0 if Input.is_key_pressed(KEY_T) else 1.0
 	CicloDia.avanzar(delta * rapido)
-	_aplicar_ciclo()
+	# LOS COLORES CAMBIAN MUY DESPACIO: BASTA CON ACTUALIZARLOS 10 VECES POR SEGUNDO
+	_espera -= delta
+	if _espera <= 0.0:
+		_espera = 0.1
+		_aplicar_ciclo()
 	_seguir()
 
 # ---------- CICLO DE DÍA ----------

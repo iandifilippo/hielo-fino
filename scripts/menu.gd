@@ -2,11 +2,15 @@ extends Control
 
 # MENÚ PRINCIPAL Y MENÚ DE DIFICULTAD
 
+# EL JUEGO SE CARGA AL ABRIR EL MENÚ Y NO AL HACER CLIC
+const JUEGO := preload("res://escenas/juego.tscn")
+
 var caja_principal: VBoxContainer
 var caja_dificultad: VBoxContainer
 var btn_jugar: Button
 var btn_facil: Button
 var _degradado: Gradient
+var fundido: Fundido
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -102,6 +106,31 @@ func _ready() -> void:
 
 	btn_jugar.grab_focus()
 
+	# VA DE ÚLTIMO PARA QUEDAR ENCIMA DE TODO
+	fundido = Fundido.new()
+	add_child(fundido)
+	await _precalentar_juego()
+	fundido.aclarar()
+
+# LA PRIMERA VEZ QUE GODOT DIBUJA ALGO PREPARA SUS SHADERS Y SE TRABA UN MOMENTO.
+# POR ESO, AL ABRIR EL MENÚ SE DIBUJA EL JUEGO UNA VEZ EN UNA VISTA ESCONDIDA (DETRÁS DE LA PANTALLA OSCURA).
+# ASÍ AL DARLE A JUGAR YA ESTÁ TODO LISTO
+static var _juego_listo := false
+
+func _precalentar_juego() -> void:
+	if _juego_listo:
+		return
+	_juego_listo = true
+	var vista := SubViewport.new()
+	vista.size = Vector2i(320, 180)
+	vista.own_world_3d = true
+	vista.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	add_child(vista)
+	vista.add_child(JUEGO.instantiate())
+	for i in 6:
+		await get_tree().process_frame
+	vista.queue_free()
+
 # EL FONDO SIGUE LA HORA DEL DÍA, IGUAL QUE EL JUEGO (ciclo_dia.gd)
 func _process(delta: float) -> void:
 	CicloDia.avanzar(delta)
@@ -140,7 +169,8 @@ func _on_volver() -> void:
 func _elegir(pack: String) -> void:
 	Niveles.pack = pack
 	Niveles.actual = 0
-	get_tree().change_scene_to_file("res://escenas/juego.tscn")
+	await fundido.oscurecer()
+	get_tree().change_scene_to_packed(JUEGO)
 
 func _on_salir() -> void:
 	get_tree().quit()
