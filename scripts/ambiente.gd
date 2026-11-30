@@ -84,27 +84,28 @@ func _aplicar_ciclo() -> void:
 # ---------- LUZ DEL TABLERO ----------
 
 # LA LUZ DEL CICLO SOLO ALUMBRA EL AGUA (CAPA 1). EL TABLERO (CAPA 2) TIENE DOS LUCES BLANCAS QUE NO CAMBIAN:
-# UNA PRINCIPAL ARRIBA A LA IZQUIERDA CON SOMBRA, COMO EN BLOXORZ, Y UNA DE RELLENO PARA QUE LOS LADOS NO QUEDEN NEGROS
+# UNA PRINCIPAL CASI DESDE ARRIBA CON SOMBRA, COMO EN BLOXORZ, Y UNA DE RELLENO SUAVE PARA QUE LOS LADOS NO QUEDEN NEGROS.
+# LA CARA DE ARRIBA QUEDA BLANCA Y LOS LADOS MÁS OSCUROS: ASÍ SE VE LA LÍNEA ENTRE CADA CASILLA
 func _crear_luces_tablero() -> void:
 	if _luz:
 		_luz.light_cull_mask = 1
 		_luz.shadow_enabled = false
 	var principal := DirectionalLight3D.new()
 	principal.light_color = Color(1.0, 0.98, 0.95)
-	principal.light_energy = 1.0
+	principal.light_energy = 0.9
 	principal.light_cull_mask = Casilla.CAPA_TABLERO
 	principal.shadow_enabled = true
 	principal.shadow_opacity = 0.55
 	principal.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	principal.directional_shadow_max_distance = 40.0
 	add_child(principal)
-	principal.basis = Basis.looking_at(-Vector3(-0.45, 1.0, 0.55).normalized(), Vector3.UP)
+	principal.basis = Basis.looking_at(-Vector3(-0.35, 1.0, 0.2).normalized(), Vector3.UP)
 	var relleno := DirectionalLight3D.new()
 	relleno.light_color = Color(0.9, 0.94, 1.0)
-	relleno.light_energy = 0.45
+	relleno.light_energy = 0.3
 	relleno.light_cull_mask = Casilla.CAPA_TABLERO
 	add_child(relleno)
-	relleno.basis = Basis.looking_at(-Vector3(0.6, 0.45, 0.8).normalized(), Vector3.UP)
+	relleno.basis = Basis.looking_at(-Vector3(0.5, 0.5, 0.7).normalized(), Vector3.UP)
 
 # ---------- NIEVE ----------
 
