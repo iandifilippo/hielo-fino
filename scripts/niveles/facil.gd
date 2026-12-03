@@ -289,15 +289,18 @@ const LISTA := [
 	},
 	{
 		"nombre": "El cruce",
-		"par": 23,
+		"par": 31,
 		"filas": [
-			"NNIN.NNNNN",
+			"NNIO.NNNNN",
 			"NNNNNNNNNN",
 			".......NNN",
 			"........NN",
-			".MNN....NN",
-			".NNNNNNNNN",
+			".MBN....NN",
+			".NBNNNNNNN",
 		],
+		"interruptores": {
+			Vector2i(3, 0): [Vector2i(2, 4), Vector2i(2, 5)],
+		},
 	},
 	{
 		"nombre": "Ventisca",
@@ -314,19 +317,22 @@ const LISTA := [
 	},
 	{
 		"nombre": "El faro",
-		"par": 25,
+		"par": 31,
 		"filas": [
 			"NNNNNMNNNNNNNNN",
 			"NNNNNNNN....NNN",
 			"NN...NNN.....NN",
 			"NN...........NN",
+			".............NO",
 			".............NN",
 			".............NN",
 			".............NN",
-			".............NN",
-			".....INNNNNNNNN",
+			".....INNNNNBNNN",
 			".....NNNNNNNNN.",
 		],
+		"interruptores": {
+			Vector2i(14, 4): [Vector2i(11, 8)],
+		},
 	},
 	{
 		"nombre": "Archipiélago",
@@ -346,17 +352,21 @@ const LISTA := [
 	},
 	{
 		"nombre": "Paso lateral",
-		"par": 26,
+		"par": 31,
+		"mensaje": "msg_pesado",
 		"filas": [
 			"..NNNNNNNNN..",
 			"NNNNNNNNNNNN.",
-			"N..NNN.....N.",
+			"B..NNN.....N.",
 			"N..........N.",
 			"N........NNNN",
 			"NN..NN...NNNN",
 			"NN..NINNNNNNN",
-			"MN.......NNNN",
+			"MN.......NNNX",
 		],
+		"interruptores": {
+			Vector2i(12, 7): [Vector2i(0, 2)],
+		},
 	},
 	{
 		"nombre": "La herradura",
