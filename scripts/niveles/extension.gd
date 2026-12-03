@@ -273,4 +273,82 @@ const LISTA := [
 			Vector2i(5, 5): [Vector2i(3, 3), Vector2i(4, 3)],
 		},
 	},
+	{
+		"nombre": "Trabajo en equipo",
+		"par": 27,
+		"filas": [
+			"NNNN..NNN..",
+			"N.NNIN.NNNN",
+			".TNNNO..N..",
+			"..N..NNNNN.",
+			"NNNN.NMNN.N",
+			".BNNN..NNNN",
+		],
+		"interruptores": {
+			Vector2i(5, 2): [Vector2i(1, 5)],
+		},
+		"partir": {
+			Vector2i(1, 2): [Vector2i(3, 5), Vector2i(0, 1)],
+		},
+	},
+	{
+		"nombre": "Puente levadizo",
+		"par": 30,
+		"filas": [
+			"NNNN.NNNN",
+			"NNNNNMNNN",
+			".N.N.N.N.",
+			".N.N.N.N.",
+			"NNNINNNNN",
+			"NNNN.NNNN",
+		],
+	},
+	{
+		"nombre": "Circuito",
+		"par": 28,
+		"filas": [
+			"..N.....N....",
+			"NNNN....N..NN",
+			"N.N...NMNNNNN",
+			"NNNNNNNNNNNNN",
+			"NNNNNIN...N.N",
+			"NN..N....NNNN",
+			"....N.....N..",
+		],
+	},
+	{
+		"nombre": "Por partes",
+		"par": 27,
+		"filas": [
+			"NNNN..NNNN",
+			"BNN.NN.NN.",
+			"B.ONNNNN..",
+			"NNNN..NNNN",
+			"NNN....NNT",
+			"IN......NM",
+		],
+		"interruptores": {
+			Vector2i(2, 2): [Vector2i(0, 1), Vector2i(0, 2)],
+		},
+		"partir": {
+			Vector2i(9, 4): [Vector2i(2, 1), Vector2i(1, 0)],
+		},
+	},
+	{
+		"nombre": "Cadena",
+		"par": 28,
+		"filas": [
+			".NNN...NNN.",
+			".NNNNBNNNN.",
+			".NNN...NNN.",
+			".N.NN.NX.N.",
+			".NN.N.N.NN.",
+			".NM.NNN.IN.",
+			"NNNNNNNNNNN",
+			"NNN.NNN.NNN",
+		],
+		"interruptores": {
+			Vector2i(7, 3): [Vector2i(5, 1)],
+		},
+	},
 ]
