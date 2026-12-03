@@ -68,6 +68,15 @@ func _al_tocar_agua(donde: Vector3) -> void:
 	Efectos.salpicadura(tablero, donde)   # DENTRO DEL TABLERO: AL REINICIAR SE BORRA
 	sonidos.tocar("salpicadura", randf_range(0.95, 1.05))
 	camara.sacudir(0.04)
+	# LA CÁMARA SE ASOMA UN POCO HACIA DONDE CAYÓ, Y DOS ONDAS MÁS MIENTRAS EL HIELO SALE A FLOTE
+	camara.asomarse(donde)
+	for espera in [0.45, 1.0]:
+		get_tree().create_timer(espera).timeout.connect(_onda_tardia.bind(donde, _intento))
+
+# SOLO SI SIGUE EN LA MISMA CAÍDA (NO SI YA REINICIÓ)
+func _onda_tardia(donde: Vector3, intento: int) -> void:
+	if estado == "caido" and intento == _intento:
+		Efectos.onda(tablero, donde)
 
 # SE TRABÓ EN UN HUECO MÁS ANGOSTO QUE ÉL: GOLPE SECO
 func _al_atascarse() -> void:
@@ -85,7 +94,19 @@ func _al_mostrar_estrella(numero: int) -> void:
 
 # ---------- CARGAR NIVEL ----------
 
+# REINICIO SUAVE: LA PANTALLA SE OSCURECE UN MOMENTO Y EL NIVEL VUELVE A ARMARSE
+var _reiniciando := false
+var _intento := 0             # CUÁNTAS VECES SE HA CARGADO EL NIVEL (PARA NO MEZCLAR EFECTOS VIEJOS)
+func _reiniciar() -> void:
+	if _reiniciando:
+		return
+	_reiniciando = true
+	await fundido.oscurecer()
+	cargar_nivel()
+	_reiniciando = false
+
 func cargar_nivel() -> void:
+	_intento += 1
 	# EL TABLERO ESPERA DOS FRAMES QUIETO: LO PESADO DE CARGAR PASA ANTES DE LA ANIMACIÓN DE ENTRADA
 	tablero.process_mode = Node.PROCESS_MODE_DISABLED
 	bloque.process_mode = Node.PROCESS_MODE_DISABLED
@@ -195,7 +216,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	match tecla.keycode:
 		KEY_R:
-			cargar_nivel()
+			_reiniciar()
 		KEY_ESCAPE:
 			if estado != "saliendo":
 				pausa.abrir()
