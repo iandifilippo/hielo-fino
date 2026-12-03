@@ -122,6 +122,14 @@ const NIVELES_EN := {
 	"Del otro lado": "The other side", "Salto doble": "Double jump", "Tres portales": "Three portals",
 	"Rojo pasa": "Red goes through", "Dos colores": "Two colors", "Pinta y pasa": "Paint and pass",
 	"Derretido": "Melted", "Más largo": "Longer", "Peso pluma": "Featherweight", "Cambio de talla": "Shapeshifter",
+	"Cuenta regresiva": "Countdown", "Contrarreloj": "Against the clock", "A toda prisa": "In a hurry",
+	"Sin tiempo": "Out of time", "Último segundo": "Last second", "Reloj de arena": "Hourglass",
+	"Prisa helada": "Frozen rush", "Carrera blanca": "White race", "Minuto final": "Final minute",
+	"Tic tac": "Tick tock", "Sprint": "Sprint", "Vuelta rápida": "Fast lap", "Hora punta": "Rush hour",
+	"Paso ligero": "Light step", "Récord": "Record", "Cronómetro": "Stopwatch",
+	"Segundos contados": "Counted seconds", "Al límite": "On the edge", "Sin respiro": "No breather",
+	"Meta volante": "Flying finish", "Relevos": "Relay", "Fotofinish": "Photo finish",
+	"Tiempo extra": "Overtime", "Muerte súbita": "Sudden death", "La última vuelta": "The last lap",
 }
 
 static func t(clave: String) -> String:
