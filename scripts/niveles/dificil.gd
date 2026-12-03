@@ -1,8 +1,23 @@
 extends RefCounted
 
-# PAQUETE DIFÍCIL: HIELO Y GRIETAS DESDE EL PRIMER NIVEL
+# PAQUETE DIFÍCIL: HIELO Y GRIETAS DESDE EL PRIMER NIVEL.
+# VAN DE MÁS FÁCIL A MÁS DIFÍCIL; EL PAR SALE DEL BUSCADOR DE CAMINO MÁS CORTO
 
 const LISTA := [
+	{
+		"nombre": "Grietas por todos lados",
+		"par": 22,
+		"filas": [
+			"......HHGGHGHHHH",
+			"NN....GGGGH..HGG",
+			"NIH....GGGH..GGG",
+			"NHH..G.G.HH..HH.",
+			"HGG.HGHGGH...GGH",
+			".GGGGHGH.HG.HHH.",
+			"..HHGH..GH..GGH.",
+			".GHHH....G.GHHMH",
+		],
+	},
 	{
 		"nombre": "El centro",
 		"par": 22,
@@ -18,17 +33,30 @@ const LISTA := [
 		],
 	},
 	{
-		"nombre": "Grietas por todos lados",
+		"nombre": "Crujido",
+		"par": 21,
+		"filas": [
+			"MHHNHNHNHNNN.",
+			"NGG..NNHGHGN.",
+			"..N.....NHNN.",
+			"..N......N.N.",
+			"..HI.....N.H.",
+			"..GN.....N.N.",
+			"..GN.....NNNN",
+			".........NNNN",
+		],
+	},
+	{
+		"nombre": "Telaraña",
 		"par": 22,
 		"filas": [
-			"......HHGGHGHHHH",
-			"NN....GGGGH..HGG",
-			"NIH....GGGH..GGG",
-			"NHH..G.G.HH..HH.",
-			"HGG.HGHGGH...GGH",
-			".GGGGHGH.HG.HHH.",
-			"..HHGH..GH..GGH.",
-			".GHHH....G.GHHMH",
+			"HGMN.....NNH",
+			"HNGNNHNHNGGN",
+			"..NNGNGNNN.N",
+			"...........H",
+			"........NG.H",
+			".....NNNGIHH",
+			"...NNNNNNHNH",
 		],
 	},
 	{
@@ -46,6 +74,34 @@ const LISTA := [
 		],
 	},
 	{
+		"nombre": "Vidrio roto",
+		"par": 24,
+		"filas": [
+			"..NNNNNNGHM.",
+			"..HGHHNHNGNN",
+			"..NH......N.",
+			".NHNNNNN..N.",
+			".GNHNNNN..N.",
+			".GH...IN..N.",
+			"NGH.........",
+			"NNNNNNNNNNNN",
+			"NNN.......NN",
+		],
+	},
+	{
+		"nombre": "Un solo intento",
+		"par": 24,
+		"filas": [
+			"NN..GNNHNNNNNN",
+			"GMN..IGN.NNGNN",
+			".HN.........GN",
+			".GN.......GHHH",
+			".NNGNGHNNGHNH.",
+			".HHNNH....NNN.",
+			"..HHNN........",
+		],
+	},
+	{
 		"nombre": "Grietas viejas",
 		"par": 25,
 		"filas": [
@@ -58,6 +114,19 @@ const LISTA := [
 			"NNGHHH.GG.GG...",
 			"NIHHHH.........",
 			"NNG............",
+		],
+	},
+	{
+		"nombre": "Fisuras",
+		"par": 24,
+		"filas": [
+			"..GIH..NGN.",
+			".NHHHGGHHH.",
+			".N.HG..NH..",
+			".NN.....G..",
+			"NNN.....HGN",
+			"MGNNHN..NGN",
+			"....GHHNNHN",
 		],
 	},
 	{
