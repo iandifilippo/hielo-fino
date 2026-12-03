@@ -115,7 +115,7 @@ func entrar(retraso: float) -> void:
 	position.y = Caida.AGUA - 0.5
 	var tw := create_tween()
 	tw.tween_interval(retraso)
-	tw.tween_property(self, "position:y", destino, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(self, "position:y", destino, 0.55).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 # LA META BRILLA Y LATE PARA QUE EL OJO SE VAYA A ELLA.
 # LATE EL BRILLO DEL MATERIAL, SIN LUZ EXTRA: UNA OmniLight3D EN COMPATIBILITY BAJA MUCHO LOS FPS
@@ -238,7 +238,7 @@ func poner_abierto(valor: bool) -> void:
 	if abierto:
 		position.y = Caida.AGUA - 0.5
 		visible = true
-		tw.tween_property(self, "position:y", _y, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		tw.tween_property(self, "position:y", _y, 0.55).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	else:
 		tw.tween_property(self, "position:y", Caida.AGUA - 0.5, 0.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		tw.tween_callback(hide)

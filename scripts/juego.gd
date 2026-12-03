@@ -38,6 +38,7 @@ func _ready() -> void:
 	bloque.aparecio.connect(_al_aparecer_bloque)
 	bloque.toco_agua.connect(_al_tocar_agua)
 	bloque.se_hundio.connect(_al_hundirse)
+	bloque.se_atasco.connect(_al_atascarse)
 	bloque.solido = _firme
 	# EL AGUA VA A LA ALTURA QUE USA LA CAÍDA (UN SOLO NÚMERO PARA LAS DOS COSAS)
 	($Agua as Node3D).position.y = Caida.AGUA
@@ -67,6 +68,11 @@ func _al_tocar_agua(donde: Vector3) -> void:
 	Efectos.salpicadura(tablero, donde)   # DENTRO DEL TABLERO: AL REINICIAR SE BORRA
 	sonidos.tocar("salpicadura", randf_range(0.95, 1.05))
 	camara.sacudir(0.04)
+
+# SE TRABÓ EN UN HUECO MÁS ANGOSTO QUE ÉL: GOLPE SECO
+func _al_atascarse() -> void:
+	sonidos.tocar("golpe", 0.7)
+	camara.sacudir(0.05)
 
 # EL AVISO SALE DESPUÉS DE LA CAÍDA, ASÍ NO TAPA LA ANIMACIÓN
 func _al_hundirse() -> void:

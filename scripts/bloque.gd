@@ -9,6 +9,7 @@ signal termino_volteo
 signal aparecio
 signal toco_agua(donde: Vector3)
 signal se_hundio
+signal se_atasco
 
 const AGUA := Caida.AGUA     # ALTURA DEL AGUA (EL NODO Agua DE juego.tscn LA TOMA AL EMPEZAR)
  
@@ -168,14 +169,18 @@ func caer_recto(hacia: Vector3, impulso := 1.0) -> void:
 
 func _empezar_caida() -> void:
 	_fisica.al_tocar_agua = func(donde: Vector3) -> void: toco_agua.emit(donde)
+	_fisica.al_atascarse = func() -> void: se_atasco.emit()
 	_fisica.solido = solido
 
 func _process(delta: float) -> void:
 	if _fisica == null:
 		return
 	if not _fisica.paso(delta):
+		var trabado := _fisica.atascado
 		_fisica = null
-		hide()
+		# SI SE TRABÓ EN UN HUECO ANGOSTO SE QUEDA A LA VISTA; SI CAYÓ AL AGUA, SE ESCONDE
+		if not trabado:
+			hide()
 		se_hundio.emit()
  
 func hundir(profundidad: float, segundos: float) -> void:

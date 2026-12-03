@@ -70,7 +70,7 @@ directional_shadow_mode = 0
 directional_shadow_max_distance = 40.0
 
 [node name="Agua" type="MeshInstance3D" parent="." unique_id=1098616902]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -3, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -5, 0)
 mesh = SubResource("Plano_agua")
 
 [node name="Camara" type="Camera3D" parent="." unique_id=1731155902]

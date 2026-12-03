@@ -9,11 +9,13 @@ extends RefCounted
 # EN EL AIRE NO ATRAVIESA LAS CASILLAS: SI UNA ESQUINA SE METE EN UNA, LO EMPUJA HACIA AFUERA
 
 const GRAVEDAD := 22.0
-const AGUA := -3.0           # EL TABLERO FLOTA ALTO SOBRE EL AGUA: ASÍ LA CAÍDA SE VE LARGA
+const AGUA := -5.0           # EL TABLERO FLOTA ALTO SOBRE EL AGUA: ASÍ LA CAÍDA SE VE LARGA
+const SUELTA := PI / 3.0     # AL VOLCARSE SOBRE UN BORDE, A LOS 60 GRADOS SE SUELTA Y SIGUE GIRANDO EN EL AIRE
 const TIEMPO_EN_AGUA := 0.7
 const PISO_ARRIBA := 0.0      # LAS CASILLAS VAN DE y = -0.3 A y = 0
 const PISO_ABAJO := -0.3
 const MARGEN := 0.02          # LA CASILLA MIDE 0.96, NO 1
+const NINGUNA := Vector2i(-99999, -99999)
 
 var cuerpo: Node3D
 var medio: Vector3            # MITAD DEL TAMAÑO DEL CUERPO EN SUS EJES (EL BLOQUE: 0.5, 1, 0.5)
@@ -21,6 +23,10 @@ var pivote := Vector3.ZERO
 var volcando := false
 var eje := Vector3.FORWARD    # ALREDEDOR DE QUÉ GIRA
 var giro := 0.0               # VELOCIDAD DE GIRO EN RADIANES POR SEGUNDO
+var _girado := 0.0            # CUÁNTO LLEVA GIRADO SOBRE EL BORDE
+var atascado := false         # SE TRABÓ CONTRA OTRA CASILLA AL VOLCARSE (UN HUECO MÁS ANGOSTO QUE EL BLOQUE)
+var al_atascarse: Callable
+var _t_atasco := 0.0
 var vel := Vector3.ZERO       # VELOCIDAD CUANDO YA VA EN EL AIRE
 var al_tocar_agua: Callable
 var solido: Callable          # (Vector2i) -> bool: SI ESA CASILLA SIGUE EN PIE. LO PONE EL JUEGO
@@ -47,6 +53,10 @@ func en_el_aire(hacia: Vector3, velocidad: float, giro_inicial: float) -> void:
 	giro = giro_inicial
 
 func paso(delta: float) -> bool:
+	# TRABADO: SE QUEDA QUIETO UN RATO Y LUEGO TERMINA (EL BLOQUE QUEDA AHÍ, NO SE VA AL AGUA)
+	if atascado:
+		_t_atasco += delta
+		return _t_atasco < 0.8
 	if volcando:
 		_volcar(delta)
 	else:
@@ -64,14 +74,23 @@ func _volcar(delta: float) -> void:
 	var r := cuerpo.position - pivote
 	var empuje := r.cross(Vector3(0, -GRAVEDAD, 0)).dot(eje)
 	giro += empuje / (4.0 / 3.0 * r.length_squared()) * delta
+	var antes := cuerpo.transform
 	_girar_alrededor(pivote, giro * delta)
-	# CUANDO EL CENTRO YA BAJÓ HASTA EL BORDE, SE SUELTA: SALE CON LA VELOCIDAD QUE LLEVABA EL GIRO
+	# SI AL VOLCARSE CHOCA CON OTRA CASILLA (EL HUECO ES MÁS ANGOSTO QUE EL BLOQUE), SE TRABA AHÍ
+	if solido.is_valid() and _choque() != NINGUNA:
+		cuerpo.transform = antes
+		atascado = true
+		giro = 0.0
+		if al_atascarse.is_valid():
+			al_atascarse.call()
+		return
+	_girado += giro * delta
+	# A LOS 60 GRADOS SE SUELTA DEL BORDE Y SIGUE CON LA VELOCIDAD Y EL GIRO QUE LLEVABA:
+	# ASÍ DA LA VUELTA EN EL AIRE LEJOS DEL BORDE (SI SE SOLTARA MÁS TARDE, BAJARÍA PEGADO A LA PARED)
 	r = cuerpo.position - pivote
-	if r.y <= 0.0:
+	if r.y <= 0.0 or _girado >= SUELTA:
 		volcando = false
-		# SOLO SE QUEDA CON PARTE DE ESA VELOCIDAD: SI NO, PARECE QUE EL BLOQUE SALTA LEJOS DEL BORDE
-		vel = (eje * giro).cross(r) * 0.6
-		giro *= 0.4
+		vel = (eje * giro).cross(r)
 
 # EN EL AIRE: CAE CON GRAVEDAD Y SIGUE GIRANDO. EN EL AGUA EL GIRO Y LA VELOCIDAD SE FRENAN
 func _volar(delta: float) -> void:
@@ -96,10 +115,9 @@ func _no_traspasar() -> void:
 	if not solido.is_valid():
 		return
 	for i in 12:
-		var celda = _choque()
-		if celda == null:
+		var c := _choque()
+		if c == NINGUNA:
 			return
-		var c: Vector2i = celda
 		var afuera := Vector3(cuerpo.position.x - (c.x + 0.5), 0.0, cuerpo.position.z - (c.y + 0.5))
 		if afuera.length() < 0.001:
 			afuera = Vector3(vel.x, 0.0, vel.z)
@@ -136,8 +154,8 @@ func _enderezar(cuanto: float) -> void:
 		destino.z = -destino.z
 	cuerpo.basis = b.slerp(destino, cuanto)
 
-# LA CASILLA CON LA QUE CHOCA, O null
-func _choque():
+# LA CASILLA CON LA QUE CHOCA, O NINGUNA
+func _choque() -> Vector2i:
 	var b := cuerpo.basis
 	var pos := cuerpo.position
 	# PUNTOS REPARTIDOS SOBRE LAS CARAS DEL CUERPO
@@ -149,7 +167,7 @@ func _choque():
 					continue
 				var p: Vector3 = pos + b.x * (medio.x * sx) + b.y * (medio.y * sy) + b.z * (medio.z * sz)
 				# LA CASILLA MIDE 0.96: SE DEJA UN MARGEN DE 0.02 POR LADO
-				if p.y < PISO_ARRIBA and p.y > PISO_ABAJO:
+				if p.y < PISO_ARRIBA - 0.01 and p.y > PISO_ABAJO:
 					var c := Vector2i(floori(p.x), floori(p.z))
 					var fx := p.x - c.x
 					var fz := p.z - c.y
@@ -171,9 +189,9 @@ func _choque():
 				for q in [Vector3(x + a, y, z + a), Vector3(x + d, y, z + a), Vector3(x + a, y, z + d), Vector3(x + d, y, z + d),
 						Vector3(x + 0.5, y, z + a), Vector3(x + 0.5, y, z + d), Vector3(x + a, y, z + 0.5), Vector3(x + d, y, z + 0.5)]:
 					var local: Vector3 = inversa * (q - pos)
-					if absf(local.x) < medio.x and absf(local.y) < medio.y and absf(local.z) < medio.z:
+					if absf(local.x) < medio.x - 0.01 and absf(local.y) < medio.y - 0.01 and absf(local.z) < medio.z - 0.01:
 						return c
-	return null
+	return NINGUNA
 
 func _girar_alrededor(punto: Vector3, angulo: float) -> void:
 	var b := Basis(eje, angulo)
