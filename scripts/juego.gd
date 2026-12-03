@@ -358,7 +358,8 @@ func mover_cubo(dir: Vector2i) -> void:
 	_soltar(vieja)
 	if cae:
 		estado = "caido"
-		cubo.caer(Vector3(dir.x, 0, dir.y))
+		# SI DEL OTRO LADO DEL HUECO HAY HIELO, CAE DERECHO; SI NO, CON EL IMPULSO QUE TRAÍA
+		cubo.caer(Vector3.ZERO if _firme(destino + dir) else Vector3(dir.x, 0, dir.y))
 		return
 	var k: Casilla = casillas[destino]
 	k.aterrizar()
@@ -523,8 +524,19 @@ func _hacer_caer(nuevas: Array[Vector2i], dir: Vector2i) -> void:
 		# MEDIO BLOQUE GOLPEA EL BORDE ANTES DE IRSE AL AGUA
 		sonidos.tocar("golpe", 0.8)
 		camara.sacudir(0.02)
+	elif _hielo_enfrente(nuevas, dir):
+		# CAE EN UN HUECO CON HIELO DEL OTRO LADO: SE VA DERECHO ABAJO, SIN GIRAR NI CHOCAR CON ESE HIELO
+		bloque.caer_recto(hacia, 0.0)
 	else:
 		bloque.caer_recto(hacia)
+
+# SI JUSTO DESPUÉS DE LAS CASILLAS DONDE CAE (EN LA DIRECCIÓN DEL MOVIMIENTO) HAY HIELO FIRME
+func _hielo_enfrente(nuevas: Array[Vector2i], dir: Vector2i) -> bool:
+	for c in nuevas:
+		var siguiente := c + dir
+		if not nuevas.has(siguiente) and _firme(siguiente):
+			return true
+	return false
 
 # LAS GRIETAS A UN VOLTEO DE DISTANCIA TIEMBLAN
 func _avisar_grietas() -> void:
