@@ -8,6 +8,7 @@ extends Node3D
 # A PUENTE QUE EMPIEZA ABIERTO (EL INTERRUPTOR LO PUEDE HUNDIR)
 # F FRÁGIL (NARANJA): AGUANTA EL BLOQUE ACOSTADO, PERO SI SE PARA ENCIMA SE DESPLOMA
 # PRUEBAS IAN: R HIELO RESBALOSO, W PORTAL, C PINTURA, K PUERTA DE COLOR
+# D BRASA (DERRITE EL BLOQUE: PIERDE UNA CASILLA DE LARGO), E ESCARCHA (LO CONGELA: GANA UNA)
  
 @export var mat_nieve: Material
 @export var mat_hielo: Material
@@ -54,6 +55,9 @@ func configurar(t: String) -> void:
 		malla.material_override = mat_hielo
 	elif tipo == "B" or tipo == "A" or tipo == "O" or tipo == "X" or tipo == "T":
 		pass   # YA SE ARMARON ARRIBA
+	elif tipo == "D" or tipo == "E":
+		malla.material_override = mat_nieve
+		_hacer_brasa_o_escarcha()
 	elif tipo == "R":
 		_hacer_resbaloso()
 	elif tipo == "W":
@@ -266,6 +270,49 @@ func poner_abierto(valor: bool) -> void:
 		tw.tween_callback(hide)
 
 # ---------- PRUEBAS IAN ----------
+
+# BRASA (D): PLACA ROJA CON UNA LLAMA QUE LATE. ESCARCHA (E): PLACA AZUL CON UN COPO DE TRES BARRAS
+func _hacer_brasa_o_escarcha() -> void:
+	_adorno = Node3D.new()
+	_adorno.position.y = 0.17
+	add_child(_adorno)
+	var mat := StandardMaterial3D.new()
+	mat.emission_enabled = true
+	var placa := CylinderMesh.new()
+	placa.top_radius = 0.36
+	placa.bottom_radius = 0.4
+	placa.height = 0.04
+	if tipo == "D":
+		mat.albedo_color = Color(1.0, 0.42, 0.2)
+		mat.emission = Color(1.0, 0.35, 0.1)
+		_pieza(placa, mat, Vector3.ZERO, 0.0)
+		var llama := CylinderMesh.new()
+		llama.top_radius = 0.0
+		llama.bottom_radius = 0.16
+		llama.height = 0.34
+		var amarillo := StandardMaterial3D.new()
+		amarillo.albedo_color = Color(1.0, 0.8, 0.25)
+		amarillo.emission_enabled = true
+		amarillo.emission = Color(1.0, 0.7, 0.2)
+		amarillo.emission_energy_multiplier = 0.9
+		_pieza(llama, amarillo, Vector3(0, 0.18, 0), 0.0)
+	else:
+		mat.albedo_color = Color(0.45, 0.75, 1.0)
+		mat.emission = Color(0.4, 0.7, 1.0)
+		_pieza(placa, mat, Vector3.ZERO, 0.0)
+		var blanco := StandardMaterial3D.new()
+		blanco.albedo_color = Color.WHITE
+		blanco.emission_enabled = true
+		blanco.emission = Color(0.85, 0.95, 1.0)
+		blanco.emission_energy_multiplier = 0.6
+		var barra := BoxMesh.new()
+		barra.size = Vector3(0.56, 0.04, 0.07)
+		for giro in [0.0, PI / 3.0, -PI / 3.0]:
+			_pieza(barra, blanco, Vector3(0, 0.03, 0), giro)
+	mat.emission_energy_multiplier = 0.5
+	var late := create_tween().set_loops()
+	late.tween_property(mat, "emission_energy_multiplier", 1.1, 0.7).set_trans(Tween.TRANS_SINE)
+	late.tween_property(mat, "emission_energy_multiplier", 0.4, 0.7).set_trans(Tween.TRANS_SINE)
 
 # RESBALOSO: HIELO CLARO Y BRILLANTE CON DOS RAYAS BLANCAS
 func _hacer_resbaloso() -> void:
