@@ -382,18 +382,21 @@ const LISTA := [
 	},
 	{
 		"nombre": "Media luna",
-		"par": 28,
+		"par": 32,
 		"filas": [
 			"............NN",
 			"............NN",
 			"......NNNNNNNM",
-			"NNNNNN.NNNNNN.",
+			"NNNNNN.ONBBBN.",
 			"NNI..NN.NNN...",
 			".....NNN.NN...",
 			".....NNN.NN...",
 			"....NN.N.NNN..",
 			"....NNNNNNNNN.",
 		],
+		"interruptores": {
+			Vector2i(7, 3): [Vector2i(9, 3), Vector2i(10, 3), Vector2i(11, 3)],
+		},
 	},
 	{
 		"nombre": "La cumbre",
@@ -411,17 +414,20 @@ const LISTA := [
 	},
 	{
 		"nombre": "Último copo",
-		"par": 29,
+		"par": 37,
 		"filas": [
 			"...NNN..NN..",
 			"...NMNNNNNNN",
 			"....NNNNNNNN",
 			"..........NN",
-			"..NN......NN",
+			"..NN......BN",
 			"NNNINNNN..NN",
-			".NNNNNNNNNN.",
+			".NXNNNNNNNN.",
 			".........NNN",
 			".........NNN",
 		],
+		"interruptores": {
+			Vector2i(2, 6): [Vector2i(10, 4)],
+		},
 	},
 ]
