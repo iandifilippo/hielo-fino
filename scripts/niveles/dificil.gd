@@ -143,18 +143,21 @@ const LISTA := [
 	},
 	{
 		"nombre": "Suelo frágil",
-		"par": 27,
+		"par": 31,
 		"filas": [
-			"NNN........GHG",
+			"NBN........GHG",
 			"HNNHHHNNGNNHHH",
 			"..N........HNI",
 			"..N...........",
-			"..N.........N.",
+			"..O.........N.",
 			"..GNN......NN.",
 			"..GHHNNNNNNNN.",
 			"..N....NMGNNN.",
 			"..N.....NNNHN.",
 		],
+		"interruptores": {
+			Vector2i(2, 4): [Vector2i(1, 0)],
+		},
 	},
 	{
 		"nombre": "Mil grietas",
@@ -211,10 +214,10 @@ const LISTA := [
 	},
 	{
 		"nombre": "Mosaico",
-		"par": 28,
+		"par": 32,
 		"filas": [
-			".....GHGN",
-			"HGN..NHHN",
+			".....GHGO",
+			"HGN..NBHN",
 			"NHG..IHNH",
 			"GHHGGGN..",
 			".G.......",
@@ -222,6 +225,9 @@ const LISTA := [
 			"NH....GHN",
 			"MNNHHNHNN",
 		],
+		"interruptores": {
+			Vector2i(8, 0): [Vector2i(6, 1)],
+		},
 	},
 	{
 		"nombre": "A la deriva",
@@ -327,17 +333,20 @@ const LISTA := [
 	},
 	{
 		"nombre": "Polo norte",
-		"par": 34,
+		"par": 42,
 		"filas": [
 			".......NNNN....",
 			".......HHGGHGGN",
 			"NNGNHNNGN....HM",
-			"HN..N........GN",
+			"HN..N........BB",
 			"HNH.NH.......GN",
 			"GHG.HN......GNN",
 			".NHHIH......HGH",
-			".NGNNN......HNG",
+			".NGNNO......HNG",
 		],
+		"interruptores": {
+			Vector2i(5, 7): [Vector2i(13, 3), Vector2i(14, 3)],
+		},
 	},
 	{
 		"nombre": "Pasos contados",
