@@ -6,10 +6,14 @@ extends RefCounted
 # 2. CUANDO YA PASÓ EL BORDE, SE SUELTA Y VUELA CON EL IMPULSO QUE TRAÍA, SIGUIENDO EL GIRO
 # 3. AL ENTRAR AL AGUA FRENA DE GOLPE Y SE HUNDE DESPACIO
 # EL DUEÑO (BLOQUE O CUBO) LLAMA paso() CADA FRAME HASTA QUE DEVUELVE false
+# EN EL AIRE NO ATRAVIESA LAS CASILLAS: SI UNA ESQUINA SE METE EN UNA, LO EMPUJA HACIA AFUERA
 
 const GRAVEDAD := 22.0
 const AGUA := -0.8
 const TIEMPO_EN_AGUA := 0.7
+const PISO_ARRIBA := 0.0      # LAS CASILLAS VAN DE y = -0.3 A y = 0
+const PISO_ABAJO := -0.3
+const MARGEN := 0.02          # LA CASILLA MIDE 0.96, NO 1
 
 var cuerpo: Node3D
 var medio: Vector3            # MITAD DEL TAMAÑO DEL CUERPO EN SUS EJES (EL BLOQUE: 0.5, 1, 0.5)
@@ -19,6 +23,7 @@ var eje := Vector3.FORWARD    # ALREDEDOR DE QUÉ GIRA
 var giro := 0.0               # VELOCIDAD DE GIRO EN RADIANES POR SEGUNDO
 var vel := Vector3.ZERO       # VELOCIDAD CUANDO YA VA EN EL AIRE
 var al_tocar_agua: Callable
+var solido: Callable          # (Vector2i) -> bool: SI ESA CASILLA SIGUE EN PIE. LO PONE EL JUEGO
 var _en_agua := false
 var _t_agua := 0.0
 
@@ -80,11 +85,105 @@ func _volar(delta: float) -> void:
 		vel.y -= GRAVEDAD * delta
 	cuerpo.position += vel * delta
 	_girar_alrededor(cuerpo.position, giro * delta)
+	# MIENTRAS ALGUNA PARTE ESTÉ A LA ALTURA DE LAS CASILLAS PUEDE CHOCAR CON ELLAS (AUNQUE YA TOQUE EL AGUA)
+	if _punto_mas_alto() > PISO_ABAJO:
+		_no_traspasar()
+
+# SI ALGUNA ESQUINA O BORDE DEL CUERPO ESTÁ DENTRO DE UNA CASILLA (O UNA CASILLA DENTRO DEL CUERPO),
+# LO EMPUJA DE A POQUITO HACIA AFUERA DE ESA CASILLA, LE QUITA LA VELOCIDAD QUE LO METÍA, FRENA EL GIRO
+# Y LO ENDEREZA UN POCO (ASÍ, SI CAE POR UN HUECO, NO SE QUEDA ATRAVESADO)
+func _no_traspasar() -> void:
+	if not solido.is_valid():
+		return
+	for i in 12:
+		var celda = _choque()
+		if celda == null:
+			return
+		var c: Vector2i = celda
+		var afuera := Vector3(cuerpo.position.x - (c.x + 0.5), 0.0, cuerpo.position.z - (c.y + 0.5))
+		if afuera.length() < 0.001:
+			afuera = Vector3(vel.x, 0.0, vel.z)
+		if afuera.length() < 0.001:
+			return
+		afuera = afuera.normalized()
+		cuerpo.position += afuera * 0.03
+		var metiendo := vel.dot(-afuera)
+		if metiendo > 0.0:
+			vel += afuera * metiendo
+		giro *= 0.6
+		_enderezar(0.25)
+
+# GIRA EL CUERPO UN POCO HACIA LA POSICIÓN DERECHA (ALINEADA CON EL TABLERO) MÁS CERCANA
+func _enderezar(cuanto: float) -> void:
+	var b := cuerpo.basis.orthonormalized()
+	var ejes := [Vector3.RIGHT, Vector3.UP, Vector3.BACK]
+	var usados := []
+	var columnas := []
+	for col in [b.x, b.y, b.z]:
+		var mejor := -1
+		for k in 3:
+			if usados.has(k):
+				continue
+			if mejor == -1 or absf(col[k]) > absf(col[mejor]):
+				mejor = k
+		usados.append(mejor)
+		columnas.append(ejes[mejor] * signf(col[mejor]))
+	var c0: Vector3 = columnas[0]
+	var c1: Vector3 = columnas[1]
+	var c2: Vector3 = columnas[2]
+	var destino := Basis(c0, c1, c2)
+	if destino.determinant() < 0.0:
+		destino.z = -destino.z
+	cuerpo.basis = b.slerp(destino, cuanto)
+
+# LA CASILLA CON LA QUE CHOCA, O null
+func _choque():
+	var b := cuerpo.basis
+	var pos := cuerpo.position
+	# PUNTOS REPARTIDOS SOBRE LAS CARAS DEL CUERPO
+	var pasos := [-1.0, -0.5, 0.0, 0.5, 1.0]
+	for sx in pasos:
+		for sy in pasos:
+			for sz in pasos:
+				if absf(sx) < 1.0 and absf(sy) < 1.0 and absf(sz) < 1.0:
+					continue
+				var p: Vector3 = pos + b.x * (medio.x * sx) + b.y * (medio.y * sy) + b.z * (medio.z * sz)
+				# LA CASILLA MIDE 0.96: SE DEJA UN MARGEN DE 0.02 POR LADO
+				if p.y < PISO_ARRIBA and p.y > PISO_ABAJO:
+					var c := Vector2i(floori(p.x), floori(p.z))
+					var fx := p.x - c.x
+					var fz := p.z - c.y
+					if fx > MARGEN and fx < 1.0 - MARGEN and fz > MARGEN and fz < 1.0 - MARGEN and solido.call(c):
+						return c
+	# LOS BORDES DE ARRIBA DE LAS CASILLAS CERCANAS, POR SI UNO SE METE EN UNA CARA DEL CUERPO
+	var cx := floori(pos.x)
+	var cz := floori(pos.z)
+	var inversa := b.transposed()
+	for x in range(cx - 2, cx + 3):
+		for z in range(cz - 2, cz + 3):
+			var c := Vector2i(x, z)
+			if not solido.call(c):
+				continue
+			var a := MARGEN
+			var d := 1.0 - MARGEN
+			# ESQUINAS Y MITADES DE LOS BORDES DE LA CASILLA, ARRIBA, EN MEDIO Y ABAJO
+			for y in [PISO_ARRIBA, (PISO_ARRIBA + PISO_ABAJO) / 2.0, PISO_ABAJO]:
+				for q in [Vector3(x + a, y, z + a), Vector3(x + d, y, z + a), Vector3(x + a, y, z + d), Vector3(x + d, y, z + d),
+						Vector3(x + 0.5, y, z + a), Vector3(x + 0.5, y, z + d), Vector3(x + a, y, z + 0.5), Vector3(x + d, y, z + 0.5)]:
+					var local: Vector3 = inversa * (q - pos)
+					if absf(local.x) < medio.x and absf(local.y) < medio.y and absf(local.z) < medio.z:
+						return c
+	return null
 
 func _girar_alrededor(punto: Vector3, angulo: float) -> void:
 	var b := Basis(eje, angulo)
 	cuerpo.position = punto + b * (cuerpo.position - punto)
 	cuerpo.basis = (b * cuerpo.basis).orthonormalized()
+
+# LA PARTE MÁS ALTA DEL CUERPO
+func _punto_mas_alto() -> float:
+	var b := cuerpo.basis
+	return cuerpo.position.y + absf(b.x.y) * medio.x + absf(b.y.y) * medio.y + absf(b.z.y) * medio.z
 
 # CUÁNTO BAJA LA PARTE MÁS BAJA DEL CUERPO SEGÚN CÓMO ESTÉ GIRADO
 func _punto_mas_bajo() -> float:

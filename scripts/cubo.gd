@@ -94,6 +94,7 @@ func _girar(angulo: float, inicio: Transform3D, pivote: Vector3, eje: Vector3) -
 # CAE AL AGUA CON EL IMPULSO QUE TRAÍA (caida.gd): SALPICA AL TOCAR EL AGUA Y SE HUNDE
 # (NO MARCA moviendo: ASÍ LA R FUNCIONA MIENTRAS SE HUNDE)
 var _fisica: Caida
+var solido: Callable   # LO PONE EL JUEGO, IGUAL QUE EN EL BLOQUE
 
 func caer(hacia := Vector3.ZERO) -> void:
 	_flecha.visible = false
@@ -101,6 +102,7 @@ func caer(hacia := Vector3.ZERO) -> void:
 	var impulso := 1.0 if hacia != Vector3.ZERO else 0.0
 	_fisica.en_el_aire(hacia, 0.7 * impulso, 0.4 + 2.4 * impulso)
 	_fisica.al_tocar_agua = func(donde: Vector3) -> void: toco_agua.emit(donde)
+	_fisica.solido = solido
 
 func _process(delta: float) -> void:
 	if _fisica == null:

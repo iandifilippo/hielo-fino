@@ -38,6 +38,7 @@ func _ready() -> void:
 	bloque.aparecio.connect(_al_aparecer_bloque)
 	bloque.toco_agua.connect(_al_tocar_agua)
 	bloque.se_hundio.connect(_al_hundirse)
+	bloque.solido = _firme
 	hud.victoria.estrella_mostrada.connect(_al_mostrar_estrella)
 	# LOS DOS CUBOS SE CREAN UNA VEZ CON EL MISMO HIELO DEL BLOQUE
 	var hielo: Material = (bloque.get_node("Malla") as MeshInstance3D).mesh.surface_get_material(0)
@@ -46,6 +47,7 @@ func _ready() -> void:
 		add_child(cubo)
 		cubo.toco_agua.connect(_al_tocar_agua)
 		cubo.se_hundio.connect(_al_hundirse)
+		cubo.solido = _firme
 		cubos.append(cubo)
 	cargar_nivel()
 	# LOS EFECTOS SE DIBUJAN UNA VEZ AL EMPEZAR: ASÍ LA PRIMERA CAÍDA NO SE TRABA

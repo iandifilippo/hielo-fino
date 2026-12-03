@@ -149,6 +149,7 @@ func pintar(nombre: String) -> void:
 # LA CAÍDA ES FÍSICA (caida.gd): SE VUELCA SOBRE EL BORDE, VUELA CON EL IMPULSO QUE TRAÍA Y SE HUNDE
 
 var _fisica: Caida
+var solido: Callable   # LO PONE EL JUEGO: QUÉ CASILLAS SIGUEN EN PIE, PARA QUE LA CAÍDA NO LAS ATRAVIESE
 
 # MEDIO BLOQUE SIGUE SOBRE EL HIELO: SE VUELCA SOBRE ESE BORDE
 # empuje: SI VENÍA RODANDO HACIA ESE LADO, ARRANCA YA GIRANDO RÁPIDO
@@ -166,6 +167,7 @@ func caer_recto(hacia: Vector3, impulso := 1.0) -> void:
 
 func _empezar_caida() -> void:
 	_fisica.al_tocar_agua = func(donde: Vector3) -> void: toco_agua.emit(donde)
+	_fisica.solido = solido
 
 func _process(delta: float) -> void:
 	if _fisica == null:
