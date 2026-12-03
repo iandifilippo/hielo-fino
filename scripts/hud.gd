@@ -60,6 +60,9 @@ func _placa(textos: Array, derecha: bool) -> void:
 # ARRIBA A LA IZQUIERDA: QUÉ NIVEL SE ESTÁ JUGANDO
 func titulo(pack: String, numero: int, nombre: String) -> void:
 	_titulo.text = "%s %d: %s" % [pack, numero, nombre]
+	# EL NOMBRE DEL NIVEL APARECE SUAVE
+	_titulo.self_modulate.a = 0.0
+	_titulo.create_tween().tween_property(_titulo, "self_modulate:a", 1.0, 0.6).set_trans(Tween.TRANS_SINE)
 
 # ARRIBA A LA DERECHA: NIVEL ACTUAL SOBRE EL TOTAL
 func progreso(actual: int, total: int) -> void:
@@ -68,10 +71,21 @@ func progreso(actual: int, total: int) -> void:
 # VOLTEOS QUE LLEVA Y LOS QUE DAN TRES ESTRELLAS
 func info(volteos: int, par: int) -> void:
 	_info.text = Idioma.t("volteos") % [volteos, par]
+	# CADA VOLTEO EL CONTADOR DA UN BRINQUITO; SI YA SE PASÓ DEL PAR, SE PONE NARANJA
+	_info.add_theme_color_override("font_color", Color(1.0, 0.75, 0.45) if volteos > par else Color.WHITE)
+	if volteos > 0:
+		_info.pivot_offset = Vector2(0, _info.size.y / 2.0)
+		_info.scale = Vector2(1.12, 1.12)
+		_info.create_tween().tween_property(_info, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 # AVISO NARANJA AL EMPEZAR EL NIVEL
 func mensaje(texto: String) -> void:
 	_mensaje.text = texto
+	if texto != "":
+		_mensaje.self_modulate.a = 0.0
+		var tw := _mensaje.create_tween()
+		tw.tween_interval(0.5)
+		tw.tween_property(_mensaje, "self_modulate:a", 1.0, 0.5).set_trans(Tween.TRANS_SINE)
 
 # PISTA QUE SALE SI EL JUGADOR SE QUEDA QUIETO
 func ayuda(texto: String) -> void:
