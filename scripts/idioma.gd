@@ -42,6 +42,7 @@ const TEXTOS := {
 	"nivel_de": ["Level %d / %d", "Nivel %d / %d"],
 	"volteos": ["Moves: %d   (par: %d)", "Volteos: %d   (par: %d)"],
 	"te_caiste": ["You fell!\nPress R to restart", "¡Te caíste!\nPulsa R para reiniciar"],
+	"atascado": ["Stuck!\nPress R to restart", "¡Atascado!\nPulsa R para reiniciar"],
 	"sin_tiempo": ["Time's up!\nPress R to try again", "¡Se acabó el tiempo!\nPulsa R para reintentar"],
 	"llevar_parado": ["Bring the block STANDING into the hole", "Lleva el bloque PARADO hasta el hoyo"],
 	"contra_reloj": ["Beat the clock! You have %d:%02d", "¡Contra el reloj!  Tienes %d:%02d"],
