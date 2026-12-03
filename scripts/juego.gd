@@ -78,15 +78,18 @@ func _onda_tardia(donde: Vector3, intento: int) -> void:
 	if estado == "caido" and intento == _intento:
 		Efectos.onda(tablero, donde)
 
-# SE TRABÓ EN UN HUECO MÁS ANGOSTO QUE ÉL: GOLPE SECO
+# SE TRABÓ EN UN HUECO MÁS ANGOSTO QUE ÉL: GOLPE SECO Y LA CÁMARA SE ACERCA A VERLO
 func _al_atascarse() -> void:
+	_trabado = true
 	sonidos.tocar("golpe", 0.7)
 	camara.sacudir(0.05)
+	camara.asomarse(bloque.position, 0.8)
 
 # EL AVISO SALE DESPUÉS DE LA CAÍDA, ASÍ NO TAPA LA ANIMACIÓN
 func _al_hundirse() -> void:
 	if estado == "caido":
-		hud.aviso(Idioma.t("te_caiste"))
+		# NO ES LO MISMO CAERSE AL AGUA QUE QUEDAR TRABADO ENTRE DOS CASILLAS
+		hud.aviso(Idioma.t("atascado" if _trabado else "te_caiste"))
 
 # CADA ESTRELLA SUENA MÁS AGUDA QUE LA ANTERIOR
 func _al_mostrar_estrella(numero: int) -> void:
@@ -96,17 +99,23 @@ func _al_mostrar_estrella(numero: int) -> void:
 
 # REINICIO SUAVE: LA PANTALLA SE OSCURECE UN MOMENTO Y EL NIVEL VUELVE A ARMARSE
 var _reiniciando := false
+var _trabado := false         # EL BLOQUE QUEDÓ TRABADO EN UN HUECO (NO CAYÓ AL AGUA)
+var _lenta: Tween             # LA CÁMARA LENTA DEL MOMENTO EN QUE PIERDE EL PISO
+var _estado_antes := ""
 var _intento := 0             # CUÁNTAS VECES SE HA CARGADO EL NIVEL (PARA NO MEZCLAR EFECTOS VIEJOS)
 func _reiniciar() -> void:
 	if _reiniciando:
 		return
 	_reiniciando = true
+	_tiempo_normal()
 	await fundido.oscurecer()
 	cargar_nivel()
 	_reiniciando = false
 
 func cargar_nivel() -> void:
 	_intento += 1
+	_trabado = false
+	_tiempo_normal()
 	# EL TABLERO ESPERA DOS FRAMES QUIETO: LO PESADO DE CARGAR PASA ANTES DE LA ANIMACIÓN DE ENTRADA
 	tablero.process_mode = Node.PROCESS_MODE_DISABLED
 	bloque.process_mode = Node.PROCESS_MODE_DISABLED
@@ -191,6 +200,11 @@ func _mostrar_info() -> void:
 # ---------- CADA FRAME ----------
 
 func _process(delta: float) -> void:
+	# JUSTO CUANDO PIERDE EL PISO, UN INSTANTE DE CÁMARA LENTA
+	if estado != _estado_antes:
+		if estado == "caido":
+			_camara_lenta()
+		_estado_antes = estado
 	if entrando > 0.0:
 		entrando -= delta
 	elif estado == "jugando":
@@ -586,6 +600,8 @@ func _ganar() -> void:
 	bloque.hundir(2.6, 0.6)
 	var hoyo: Casilla = casillas[meta]
 	hoyo.celebrar()
+	# LA CÁMARA SE ACERCA UN POCO A LA META PARA CELEBRAR
+	camara.asomarse(Vector3(meta.x + 0.5, 0.0, meta.y + 0.5), 0.45)
 	var par: int = datos["par"]
 	var estrellas := 1
 	if volteos <= par:
@@ -610,7 +626,28 @@ func siguiente_nivel() -> void:
 		cargar_nivel()
 		_reiniciando = false
 
+# TODO VA LENTO UN MOMENTO Y VUELVE SUAVE A LA VELOCIDAD NORMAL (EL TWEEN NO SE FRENA CON LA CÁMARA LENTA)
+func _camara_lenta() -> void:
+	_tiempo_normal()
+	Engine.time_scale = 0.4
+	_lenta = create_tween()
+	_lenta.set_ignore_time_scale(true)
+	_lenta.tween_interval(0.12)
+	_lenta.tween_method(_poner_tiempo, 0.4, 1.0, 0.55).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+
+func _poner_tiempo(v: float) -> void:
+	Engine.time_scale = v
+
+func _tiempo_normal() -> void:
+	if _lenta and _lenta.is_valid():
+		_lenta.kill()
+	Engine.time_scale = 1.0
+
+func _exit_tree() -> void:
+	Engine.time_scale = 1.0
+
 func _ir_al_menu() -> void:
+	_tiempo_normal()
 	estado = "saliendo"
 	Niveles.volver_a_niveles = true   # EL MENÚ ABRE LA LISTA DE NIVELES DE ESTE MODO
 	await fundido.oscurecer()
