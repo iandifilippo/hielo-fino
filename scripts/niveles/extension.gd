@@ -109,4 +109,85 @@ const LISTA := [
 			"..NNNNNNNN..",
 		],
 	},
+	{
+		"nombre": "Doble puente",
+		"par": 19,
+		"filas": [
+			".N......N.",
+			".N......N.",
+			"NNX....NNN",
+			"NNNIBBNNNN",
+			"NNNN..MNNN",
+			"NNN....NNN",
+			".N......N.",
+			".N......N.",
+		],
+		"interruptores": {
+			Vector2i(2, 2): [Vector2i(4, 3), Vector2i(5, 3)],
+		},
+	},
+	{
+		"nombre": "El botón escondido",
+		"par": 19,
+		"filas": [
+			"..N.....N..",
+			"NNMBNNN.INN",
+			"..N.NNN.N..",
+			".NNNNNNNNN.",
+			"..NN.N.NN..",
+			"NNNN...NNNN",
+			"NNNN...NNNN",
+			"NNNN...NONN",
+			"..NN...NN..",
+		],
+		"interruptores": {
+			Vector2i(8, 7): [Vector2i(3, 1)],
+		},
+	},
+	{
+		"nombre": "Paso cerrado",
+		"par": 21,
+		"filas": [
+			".NNNNNN....",
+			".NN..NINN..",
+			"NNNNBN.NXN.",
+			".NNN.N.NNNN",
+			"..NNMN..NN.",
+			"....NNNNNN.",
+		],
+		"interruptores": {
+			Vector2i(8, 2): [Vector2i(4, 2)],
+		},
+	},
+	{
+		"nombre": "Separados",
+		"par": 20,
+		"filas": [
+			"NNN.NTNN",
+			"NNINNNNN",
+			".N.B...N",
+			".N.B...N",
+			"NNMONNNN",
+			"NNN.NNNN",
+		],
+		"interruptores": {
+			Vector2i(3, 4): [Vector2i(3, 2), Vector2i(3, 3)],
+		},
+		"partir": {
+			Vector2i(5, 0): [Vector2i(2, 1), Vector2i(6, 0)],
+		},
+	},
+	{
+		"nombre": "Interruptor lejano",
+		"par": 24,
+		"filas": [
+			"NNNNNNNN",
+			"MNN.NN.N",
+			".NN.NNNN",
+			"..N..NNN",
+			".NN.NNNN",
+			"INN.NN.N",
+			"NNNNNNNN",
+		],
+	},
 ]
