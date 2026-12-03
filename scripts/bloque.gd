@@ -25,6 +25,7 @@ var _franja: MeshInstance3D
 var _hundir: Tween
 var _entrada: Tween
 var _rebote: Tween
+var _golpe: Tween
 
 func _ready() -> void:
 	Casilla.al_tablero(self)
@@ -115,6 +116,8 @@ func _rodar(angulo: float, inicio: Transform3D, pivote: Vector3, eje: Vector3) -
 # SE DERRITE O SE CONGELA: CAMBIA DE LARGO ESTANDO PARADO. SE VE CRECER O ENCOGERSE CON UN REBOTE
 func cambiar_largo(nuevo: int) -> void:
 	moviendo = true
+	if _golpe and _golpe.is_valid():
+		_golpe.kill()
 	var antes := largo
 	largo = nuevo
 	o = "S"
@@ -258,6 +261,7 @@ func _forma(alto: float) -> void:
 func aplastar() -> void:
 	var m: Node3D = $Malla
 	var tw := create_tween()
+	_golpe = tw
 	var medio := largo / 2.0
 	tw.tween_property(m, "scale", Vector3(1.08, 0.9 * medio, 1.08), 0.06)
 	tw.tween_property(m, "scale", Vector3(1.0, medio, 1.0), 0.12)

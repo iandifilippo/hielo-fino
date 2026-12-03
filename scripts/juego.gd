@@ -605,7 +605,6 @@ func _hacer_caer(nuevas: Array[Vector2i], dir: Vector2i) -> void:
 		if _firme(c):
 			firmes += 1
 	if nuevas.size() >= 2 and firmes > 0 and firmes < nuevas.size():
-		var primero_firme := _firme(nuevas[0])
 		var cambios := 0
 		for i in range(1, nuevas.size()):
 			if _firme(nuevas[i]) != _firme(nuevas[i - 1]):
