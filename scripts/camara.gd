@@ -18,6 +18,8 @@ var _fuerza := 0.0
 var _base := Vector3.ZERO     # DÓNDE QUEDA LA CÁMARA SIN ASOMARSE
 var _mira := Vector3.ZERO     # CUÁNTO SE ASOMA HACIA UNA CAÍDA (0 = NADA)
 var _mira_puesta := Vector3.ZERO
+var _acerca := 0.0            # CUÁNTO SE ACERCA A LO QUE MIRA (0 = NADA, 1 = ENCIMA)
+var _acerca_puesta := 0.0
 var _asomo: Tween
 
 func _ready() -> void:
@@ -42,14 +44,18 @@ func _ubicar() -> void:
 		_asomo.kill()
 	_mira = Vector3.ZERO
 	_mira_puesta = Vector3.ZERO
+	_acerca = 0.0
+	_acerca_puesta = 0.0
 
-# SE ASOMA UN POCO, CON SUAVIDAD, HACIA DONDE CAYÓ EL BLOQUE (SIN PERDER EL TABLERO DE VISTA)
-func asomarse(punto: Vector3) -> void:
-	var destino := Vector3((punto.x - centro.x) * 0.15, (punto.y - centro.y) * 0.12, (punto.z - centro.z) * 0.15)
+# ZOOM SUAVE HACIA UN PUNTO (DONDE CAYÓ EL BLOQUE, DONDE SE TRABÓ O LA META AL GANAR):
+# LA CÁMARA GIRA A MIRARLO Y SE LE ACERCA. fuerza = 1 ES EL ZOOM DE LA MUERTE; MENOS ES MÁS DISCRETO
+func asomarse(punto: Vector3, fuerza := 1.0) -> void:
+	var destino := (punto - centro) * 0.6 * fuerza
 	if _asomo and _asomo.is_valid():
 		_asomo.kill()
-	_asomo = create_tween()
-	_asomo.tween_property(self, "_mira", destino, 1.1).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_asomo = create_tween().set_parallel()
+	_asomo.tween_property(self, "_mira", destino, 1.4).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_asomo.tween_property(self, "_acerca", 0.42 * fuerza, 1.4).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 # LA DISTANCIA MÁS CORTA A LA QUE CABEN LAS CUATRO ESQUINAS (Y EL BLOQUE PARADO)
 func _distancia() -> float:
@@ -70,10 +76,12 @@ func sacudir(fuerza: float) -> void:
 	_fuerza = maxf(_fuerza, fuerza)
 
 func _process(delta: float) -> void:
-	if _mira != _mira_puesta:
+	if _mira != _mira_puesta or _acerca != _acerca_puesta:
 		_mira_puesta = _mira
-		position = _base + _mira * 0.5
-		look_at(centro + _mira)
+		_acerca_puesta = _acerca
+		var objetivo := centro + _mira
+		position = _base.lerp(objetivo, _acerca)
+		look_at(objetivo)
 	if _fuerza <= 0.001:
 		h_offset = 0.0
 		v_offset = 0.0
