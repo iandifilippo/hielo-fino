@@ -368,7 +368,7 @@ const LISTA := [
 	},
 	{
 		"nombre": "Cristales",
-		"par": 23,
+		"par": 25,
 		"filas": [
 			"NN.NNNNNNNH",
 			"NNNHNNNNNGN",
@@ -376,10 +376,13 @@ const LISTA := [
 			"MNNH....NNN",
 			".........NN",
 			".........HG",
-			"...NN....HN",
+			"...NO....HN",
 			"..IHN....NH",
-			"..NNNNHNNHN",
+			"..NNNBHNNHN",
 		],
+		"interruptores": {
+			Vector2i(4, 6): [Vector2i(5, 8)],
+		},
 	},
 	{
 		"nombre": "Pista resbalosa",
@@ -399,18 +402,21 @@ const LISTA := [
 	},
 	{
 		"nombre": "Invierno largo",
-		"par": 25,
+		"par": 33,
 		"filas": [
 			"....GNN.......",
 			"NNN.INN.......",
 			"NNN.N.H....NNN",
 			"NNH.NHNHGGNNNH",
-			"NNH...N....NNH",
-			"NNN..NHNHNNN.N",
+			"NNH...N....NXH",
+			"NNN..BHNHNNN.N",
 			"NGH..NN.......",
 			"NNMHHNN.......",
 			".H.HNN........",
 		],
+		"interruptores": {
+			Vector2i(12, 4): [Vector2i(5, 5)],
+		},
 	},
 	{
 		"nombre": "Bajo cero",
@@ -429,7 +435,7 @@ const LISTA := [
 	},
 	{
 		"nombre": "Ventanas de hielo",
-		"par": 25,
+		"par": 29,
 		"filas": [
 			"HNGNHNN.....",
 			"NNM..GN.....",
@@ -437,9 +443,12 @@ const LISTA := [
 			".....N...IHN",
 			"...NHNN..HNH",
 			"...NNNN..NNN",
-			"...NHNN....N",
+			"...BBNO....N",
 			"...NNHNHHNNN",
 		],
+		"interruptores": {
+			Vector2i(6, 6): [Vector2i(3, 6), Vector2i(4, 6)],
+		},
 	},
 	{
 		"nombre": "Última capa",
