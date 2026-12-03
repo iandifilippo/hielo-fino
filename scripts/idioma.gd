@@ -110,6 +110,7 @@ const NIVELES_EN := {
 	"Derrite todo": "Melt it all", "Sin dejar rastro": "Leave no trace", "Hasta el último": "Every last one",
 	"Primer resbalón": "First slip", "Choca y frena": "Bump to stop", "Pista de hielo": "Ice rink",
 	"Del otro lado": "The other side", "Salto doble": "Double jump", "Tres portales": "Three portals",
+	"Rojo pasa": "Red goes through", "Dos colores": "Two colors", "Pinta y pasa": "Paint and pass",
 }
 
 static func t(clave: String) -> String:
