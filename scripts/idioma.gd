@@ -148,6 +148,16 @@ const NIVELES_EN := {
 	"Laberinto naranja": "Orange maze", "Doble filo": "Double-edged", "Hielo mentiroso": "Lying ice",
 	"Último error": "Last mistake", "Imposible": "Impossible", "Casi imposible": "Almost impossible",
 	"Tú puedes": "You can do it", "Sin piedad": "No mercy", "El jefe final": "The final boss",
+	"Ni una gota": "Not a drop", "Camino único": "Only way", "Deshielo total": "Total thaw",
+	"Tierra quemada": "Scorched earth", "Todo se va": "Everything goes", "El gran deshielo": "The great thaw",
+	"Patinazo": "Skid", "Sin frenos": "No brakes", "Curling": "Curling",
+	"Billar helado": "Frozen pool", "Derrape": "Drift", "Pista olímpica": "Olympic rink",
+	"Atajo morado": "Purple shortcut", "Ida sin vuelta": "One-way trip", "Puertas gemelas": "Twin doors",
+	"Salto triple": "Triple jump", "Red de portales": "Portal network", "Agujero de gusano": "Wormhole",
+	"Semáforo": "Traffic light", "Brocha gorda": "Broad brush", "Mezcla": "Mix",
+	"Arcoíris": "Rainbow", "Tres pinturas": "Three paints", "Obra maestra": "Masterpiece",
+	"Dieta": "Diet", "Estirón": "Growth spurt", "Talla única": "One size",
+	"Frío y calor": "Hot and cold", "Metamorfosis": "Metamorphosis", "Tres tallas": "Three sizes",
 }
 
 static func t(clave: String) -> String:
