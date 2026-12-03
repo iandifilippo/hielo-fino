@@ -33,10 +33,10 @@ Juego de puzzle en Godot 4, en inglés y español: lleva el bloque de hielo **pa
 - **Difícil:** 30 niveles con hielo y grietas.
 - En Fácil, Intermedio y Difícil los niveles van de más fácil a más difícil.
 - Los interruptores y los puentes ya salen en esos tres modos (sin el partidor): en Fácil desde el nivel 15, en Intermedio desde el 6 y en Difícil desde el 4, solo en algunos niveles.
-- **Reto:** 5 niveles contra el reloj.
-- **Extensión:** 6 niveles con interruptores, puentes, el partidor y un laberinto con paredes.
+- **Reto:** 30 niveles contra el reloj.
+- **Extensión:** 30 niveles con interruptores, puentes, el partidor y paredes. En los del partidor los dos cubos tienen que ayudarse.
 - En el menú se elige el modo y luego el nivel; cada nivel muestra las estrellas ganadas. En **Settings / Ajustes** se cambia el idioma y el volumen.
-- **Troll:** 6 niveles muy difíciles con casillas frágiles, interruptores de una sola vía y trampas.
+- **Troll:** 30 niveles muy difíciles con casillas frágiles, interruptores de una sola vía y trampas.
 - **Pruebas Ian:** 16 niveles para probar mecánicas nuevas: derretir todo el hielo, hielo resbaloso, portales, puertas de color y el bloque que cambia de tamaño (la brasa lo derrite, la escarcha lo hace crecer y el hoyo pide un tamaño).
 
 ## Renderizador y web
@@ -84,6 +84,8 @@ Cada integrante trabaja en su rama y todo se fusiona en `main`.
 - [x] Subir los cambios y fusionarlos en `main` (desbloquea a Ian y Stephanie)
 - [x] Pitch
 - [ ] Página de itch.io
+- [x] Reto, Extensión y Troll con 30 niveles cada uno, con el par verificado
+- [ ] Probar los niveles nuevos jugándolos
 
 ### Ian
 
