@@ -45,4 +45,41 @@ const LISTA := [
 			"GGGM..",
 		],
 	},
+	{
+		"nombre": "Primer resbalón",
+		"par": 7,
+		"mensaje": "msg_resbaloso",
+		"filas": [
+			"NNN.......",
+			"NNRRRRRNMN",
+			"NNRRRRRNNN",
+			"INRRPRRNN.",
+			"NNRRRRP...",
+		],
+	},
+	{
+		"nombre": "Choca y frena",
+		"par": 12,
+		"filas": [
+			"...NN....",
+			"..PRRRNNN",
+			"..RRRRNMN",
+			"NNRRRRNNN",
+			"NIRRPR...",
+			"..RRRP...",
+			"..RRRP...",
+		],
+	},
+	{
+		"nombre": "Pista de hielo",
+		"par": 18,
+		"filas": [
+			".....NN",
+			"..RPRRN",
+			"NNPRRRN",
+			"NIRRRRN",
+			"NNRRRRN",
+			"....NMN",
+		],
+	},
 ]
