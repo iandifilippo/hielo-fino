@@ -27,9 +27,10 @@ Juego de puzzle en Godot 4, en inglés y español: lleva el bloque de hielo **pa
 
 ## Modos
 
-- **Fácil:** 5 niveles de pura nieve.
-- **Intermedio:** 5 niveles que van presentando el hielo y las grietas, con nieve donde apoyarse.
-- **Difícil:** 5 niveles con hielo y grietas.
+- **Fácil:** 30 niveles de pura nieve.
+- **Intermedio:** 30 niveles que van presentando el hielo y, más adelante, unas pocas grietas, con nieve donde apoyarse.
+- **Difícil:** 30 niveles con hielo y grietas.
+- En Fácil, Intermedio y Difícil los niveles van de más fácil a más difícil.
 - **Reto:** 5 niveles contra el reloj.
 - **Extensión:** 6 niveles con interruptores, puentes, el partidor y un laberinto con paredes.
 - En el menú se elige el modo y luego el nivel; cada nivel muestra las estrellas ganadas. En **Settings / Ajustes** se cambia el idioma y el volumen.
@@ -89,6 +90,7 @@ Cada integrante trabaja en su rama y todo se fusiona en `main`.
 - [x] Cámara fija para todos los niveles
 - [x] Casilla frágil, puente abierto e interruptores que solo abren o solo cierran
 - [x] Niveles Troll (6 en total)
+- [x] Fácil, Intermedio y Difícil con 30 niveles cada uno, con el par verificado
 
 ### Coba
 
