@@ -21,6 +21,7 @@ var _nombre_nivel: Label
 var _vol_musica: Label
 var _vol_efectos: Label
 var _caja: VBoxContainer
+var _boton_pantalla: Button
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -166,6 +167,9 @@ func _pantalla_ajustes() -> Control:
 	v.add_child(_texto(Idioma.t("ajustes"), 40))
 	var idioma := _boton("%s:  %s" % [Idioma.t("idioma"), Idioma.t("nombre_idioma")], _cambiar_idioma, Vector2(420, 60))
 	v.add_child(idioma)
+	_boton_pantalla = _boton("", _cambiar_pantalla, Vector2(420, 60))
+	v.add_child(_boton_pantalla)
+	_pintar_pantalla()
 	_vol_musica = _texto("", 24)
 	v.add_child(_fila_volumen(Idioma.t("musica"), _vol_musica, _mover_musica))
 	_vol_efectos = _texto("", 24)
@@ -187,6 +191,13 @@ func _fila_volumen(nombre: String, valor: Label, mover: Callable) -> Control:
 	fila.add_child(valor)
 	fila.add_child(_boton("+", mover.bind(0.1), Vector2(60, 52)))
 	return fila
+
+func _cambiar_pantalla() -> void:
+	Pantalla.alternar()
+	_pintar_pantalla()
+
+func _pintar_pantalla() -> void:
+	_boton_pantalla.text = "%s:  %s" % [Idioma.t("pantalla"), Idioma.t("si" if Pantalla.completa() else "no")]
 
 func _mover_musica(cuanto: float) -> void:
 	Musica.poner_volumen_musica(Musica.volumen_musica() + cuanto)
