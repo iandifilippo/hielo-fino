@@ -274,18 +274,21 @@ const LISTA := [
 	},
 	{
 		"nombre": "Aliento frío",
-		"par": 21,
+		"par": 28,
 		"filas": [
 			"NNN.....NNN.",
-			"HHNHNNNHNNN.",
+			"HHNHXNNHNNN.",
 			"NGN.....NNN.",
 			"HGI..NNHNHN.",
 			".....N......",
-			".....H......",
-			"HMHHGHNNNNNN",
+			".....B......",
+			"HMHHGBNNNNNN",
 			"NNN..NNNNNNN",
 			"NNN..NN...NN",
 		],
+		"interruptores": {
+			Vector2i(4, 1): [Vector2i(5, 5), Vector2i(5, 6)],
+		},
 	},
 	{
 		"nombre": "Camino de vidrio",
@@ -302,7 +305,7 @@ const LISTA := [
 	},
 	{
 		"nombre": "Escarcha doble",
-		"par": 21,
+		"par": 23,
 		"filas": [
 			"NH........",
 			"NH........",
@@ -312,8 +315,11 @@ const LISTA := [
 			"N......NH.",
 			"NN.....NN.",
 			"NN..HNHNNN",
-			"NNNGHGNNNN",
+			"NNBGHGNNNO",
 		],
+		"interruptores": {
+			Vector2i(9, 8): [Vector2i(2, 8)],
+		},
 	},
 	{
 		"nombre": "El deshielo",
@@ -332,16 +338,19 @@ const LISTA := [
 	},
 	{
 		"nombre": "La orilla",
-		"par": 20,
+		"par": 25,
 		"filas": [
 			"......NNNN.",
 			"......MNGH.",
 			".........H.",
 			"NNHH.....H.",
-			"NHNN....NHG",
-			"NHHNNGHNNNN",
+			"NHNX....NHG",
+			"NHHNNGHNNBB",
 			"HN.I....NNH",
 		],
+		"interruptores": {
+			Vector2i(3, 4): [Vector2i(9, 5), Vector2i(10, 5)],
+		},
 	},
 	{
 		"nombre": "Iceberg",
