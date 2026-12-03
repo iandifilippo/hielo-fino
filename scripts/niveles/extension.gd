@@ -351,4 +351,88 @@ const LISTA := [
 			Vector2i(7, 3): [Vector2i(5, 1)],
 		},
 	},
+	{
+		"nombre": "Contrapeso",
+		"par": 27,
+		"filas": [
+			"..NN..NN..",
+			"NNNNNNNNNN",
+			"NN.MNNN.NN",
+			"NN.B....NN",
+			"NN.NNXI.NN",
+			"NNNNNNNNNN",
+			"..NN..NN..",
+		],
+		"interruptores": {
+			Vector2i(5, 4): [Vector2i(3, 3)],
+		},
+	},
+	{
+		"nombre": "Cada uno por su lado",
+		"par": 34,
+		"filas": [
+			"NNNNNNNN.",
+			"NNI.NN.NN",
+			"N.NNNNNN.",
+			"BN..B..T.",
+			".ONNNNN.N",
+			"NN.NN.MNN",
+			".NNNONNNN",
+		],
+		"interruptores": {
+			Vector2i(4, 6): [Vector2i(0, 3)],
+			Vector2i(1, 4): [Vector2i(4, 3)],
+		},
+		"partir": {
+			Vector2i(7, 3): [Vector2i(7, 6), Vector2i(4, 0)],
+		},
+	},
+	{
+		"nombre": "Palanca",
+		"par": 35,
+		"filas": [
+			"NNMNNNNNNINN",
+			"N...N..NB..N",
+			"NNN.N..NBNNN",
+			"NNNXN..NNNNN",
+			"NNN.NNNN.NNN",
+			".NNNN..NNNN.",
+		],
+		"interruptores": {
+			Vector2i(3, 3): [Vector2i(8, 1), Vector2i(8, 2)],
+		},
+	},
+	{
+		"nombre": "Interruptor doble",
+		"par": 34,
+		"filas": [
+			"NNNNNNNNNNIN",
+			"NN.NNNNN.NNN",
+			"NN.B.N...N.N",
+			"NN.B.N...N.N",
+			"NN.NNNNN.NNN",
+			"ONNNNNNNNNMN",
+		],
+		"interruptores": {
+			Vector2i(0, 5): [Vector2i(3, 2), Vector2i(3, 3)],
+		},
+	},
+	{
+		"nombre": "Reencuentro",
+		"par": 28,
+		"filas": [
+			"NNNNNNNNNT",
+			"NNN....NNN",
+			"N.IN..NN.N",
+			"N.NNBBNM.N",
+			"NNN....NNN",
+			"NNNNNNNONN",
+		],
+		"interruptores": {
+			Vector2i(7, 5): [Vector2i(4, 3), Vector2i(5, 3)],
+		},
+		"partir": {
+			Vector2i(9, 0): [Vector2i(0, 5), Vector2i(6, 5)],
+		},
+	},
 ]
