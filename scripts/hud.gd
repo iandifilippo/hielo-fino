@@ -77,9 +77,17 @@ func mensaje(texto: String) -> void:
 func ayuda(texto: String) -> void:
 	_ayuda.text = texto
 
-# TEXTO GRANDE EN EL CENTRO: TE CAÍSTE, SE ACABÓ EL TIEMPO
+# TEXTO GRANDE EN EL CENTRO: TE CAÍSTE, SE ACABÓ EL TIEMPO. APARECE CON UN SALTITO, NO DE GOLPE
 func aviso(texto: String) -> void:
 	_aviso.text = texto
+	if texto == "":
+		return
+	_aviso.pivot_offset = _aviso.size / 2.0
+	_aviso.self_modulate.a = 0.0
+	_aviso.scale = Vector2(0.85, 0.85)
+	var tw := _aviso.create_tween().set_parallel()
+	tw.tween_property(_aviso, "self_modulate:a", 1.0, 0.35).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(_aviso, "scale", Vector2.ONE, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 # DEJA LA PANTALLA LIMPIA PARA EMPEZAR UN NIVEL
 func limpiar() -> void:
