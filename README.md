@@ -35,6 +35,7 @@ Juego de puzzle en Godot 4, en inglés y español: lleva el bloque de hielo **pa
 - **Extensión:** 6 niveles con interruptores, puentes, el partidor y un laberinto con paredes.
 - En el menú se elige el modo y luego el nivel; cada nivel muestra las estrellas ganadas. En **Settings / Ajustes** se cambia el idioma y el volumen.
 - **Troll:** 6 niveles muy difíciles con casillas frágiles, interruptores de una sola vía y trampas.
+- **Pruebas Ian:** 12 niveles para probar mecánicas nuevas, tres de cada una: derretir todo el hielo, hielo resbaloso, portales y puertas de color.
 
 ## Renderizador y web
 
@@ -91,6 +92,8 @@ Cada integrante trabaja en su rama y todo se fusiona en `main`.
 - [x] Casilla frágil, puente abierto e interruptores que solo abren o solo cierran
 - [x] Niveles Troll (6 en total)
 - [x] Fácil, Intermedio y Difícil con 30 niveles cada uno, con el par verificado
+- [x] Pack Pruebas Ian: derretir todo, hielo resbaloso, portales y colores
+- [ ] Probar el pack Pruebas Ian jugándolo
 
 ### Coba
 
