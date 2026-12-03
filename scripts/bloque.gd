@@ -38,6 +38,7 @@ func colocar(x: int, z: int, ori: String) -> void:
 		if tw and tw.is_valid():
 			tw.kill()
 	_fisica = null
+	_avisado = false
 	_forma(1.0)
 	transform = transform_de(x, z, ori)
 	visible = true
@@ -150,6 +151,7 @@ func pintar(nombre: String) -> void:
 # LA CAÍDA ES FÍSICA (caida.gd): SE VUELCA SOBRE EL BORDE, VUELA CON EL IMPULSO QUE TRAÍA Y SE HUNDE
 
 var _fisica: Caida
+var _avisado := false
 var solido: Callable   # LO PONE EL JUEGO: QUÉ CASILLAS SIGUEN EN PIE, PARA QUE LA CAÍDA NO LAS ATRAVIESE
 
 # MEDIO BLOQUE SIGUE SOBRE EL HIELO: SE VUELCA SOBRE ESE BORDE
@@ -175,12 +177,10 @@ func _empezar_caida() -> void:
 func _process(delta: float) -> void:
 	if _fisica == null:
 		return
-	if not _fisica.paso(delta):
-		var trabado := _fisica.atascado
-		_fisica = null
-		# SI SE TRABÓ EN UN HUECO ANGOSTO SE QUEDA A LA VISTA; SI CAYÓ AL AGUA, SE ESCONDE
-		if not trabado:
-			hide()
+	# SIGUE FLOTANDO HASTA QUE SE REINICIA EL NIVEL. EL AVISO SALE UNA SOLA VEZ, CUANDO YA SALPICÓ
+	_fisica.paso(delta)
+	if _fisica.listo and not _avisado:
+		_avisado = true
 		se_hundio.emit()
  
 func hundir(profundidad: float, segundos: float) -> void:

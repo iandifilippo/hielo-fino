@@ -4,14 +4,15 @@ extends RefCounted
 # CAÍDA CON FÍSICA SENCILLA, COMO EN BLOXORZ:
 # 1. SI QUEDA APOYADO EN UN BORDE, SE VUELCA SOBRE ÉL Y LA GRAVEDAD LO HACE GIRAR CADA VEZ MÁS RÁPIDO
 # 2. CUANDO YA PASÓ EL BORDE, SE SUELTA Y VUELA CON EL IMPULSO QUE TRAÍA, SIGUIENDO EL GIRO
-# 3. AL ENTRAR AL AGUA FRENA DE GOLPE Y SE HUNDE DESPACIO
-# EL DUEÑO (BLOQUE O CUBO) LLAMA paso() CADA FRAME HASTA QUE DEVUELVE false
+# 3. AL ENTRAR AL AGUA SE ZAMBULLE, VUELVE A SALIR (EL HIELO FLOTA), SE MECE Y QUEDA FLOTANDO ACOSTADO
+# EL DUEÑO (BLOQUE O CUBO) LLAMA paso() CADA FRAME; CUANDO listo SE PONE EN true, YA PUEDE SALIR EL AVISO
 # EN EL AIRE NO ATRAVIESA LAS CASILLAS: SI UNA ESQUINA SE METE EN UNA, LO EMPUJA HACIA AFUERA
 
 const GRAVEDAD := 22.0
 const AGUA := -5.0           # EL TABLERO FLOTA ALTO SOBRE EL AGUA: ASÍ LA CAÍDA SE VE LARGA
 const SUELTA := PI / 3.0     # AL VOLCARSE SOBRE UN BORDE, A LOS 60 GRADOS SE SUELTA Y SIGUE GIRANDO EN EL AIRE
-const TIEMPO_EN_AGUA := 0.7
+const TIEMPO_EN_AGUA := 0.9     # A LOS 0.9 s DEL CHAPUZÓN SALE EL AVISO (EL BLOQUE SIGUE FLOTANDO)
+const FLOTA := 0.6              # QUÉ PARTE DEL HIELO QUEDA BAJO EL AGUA CUANDO YA FLOTA QUIETO
 const PISO_ARRIBA := 0.0      # LAS CASILLAS VAN DE y = -0.3 A y = 0
 const PISO_ABAJO := -0.3
 const MARGEN := 0.02          # LA CASILLA MIDE 0.96, NO 1
@@ -27,6 +28,7 @@ var _girado := 0.0            # CUÁNTO LLEVA GIRADO SOBRE EL BORDE
 var atascado := false         # SE TRABÓ CONTRA OTRA CASILLA AL VOLCARSE (UN HUECO MÁS ANGOSTO QUE EL BLOQUE)
 var al_atascarse: Callable
 var _t_atasco := 0.0
+var listo := false            # YA TERMINÓ LO IMPORTANTE (CHAPUZÓN O TRABA): EL JUEGO PUEDE AVISAR
 var vel := Vector3.ZERO       # VELOCIDAD CUANDO YA VA EN EL AIRE
 var al_tocar_agua: Callable
 var solido: Callable          # (Vector2i) -> bool: SI ESA CASILLA SIGUE EN PIE. LO PONE EL JUEGO
@@ -52,22 +54,23 @@ func en_el_aire(hacia: Vector3, velocidad: float, giro_inicial: float) -> void:
 		eje = Vector3.UP.cross(hacia).normalized()
 	giro = giro_inicial
 
-func paso(delta: float) -> bool:
-	# TRABADO: SE QUEDA QUIETO UN RATO Y LUEGO TERMINA (EL BLOQUE QUEDA AHÍ, NO SE VA AL AGUA)
+func paso(delta: float) -> void:
+	# TRABADO: SE QUEDA QUIETO Y AL RATO SALE EL AVISO (EL BLOQUE QUEDA AHÍ, NO SE VA AL AGUA)
 	if atascado:
 		_t_atasco += delta
-		return _t_atasco < 0.8
+		listo = _t_atasco >= 0.8
+		return
+	if _en_agua:
+		_flotar(delta)
+		return
 	if volcando:
 		_volcar(delta)
 	else:
 		_volar(delta)
-	if not _en_agua and _punto_mas_bajo() < AGUA:
+	if _punto_mas_bajo() < AGUA:
 		_en_agua = true
 		if al_tocar_agua.is_valid():
 			al_tocar_agua.call(Vector3(cuerpo.position.x, AGUA + 0.05, cuerpo.position.z))
-	if _en_agua:
-		_t_agua += delta
-	return _t_agua < TIEMPO_EN_AGUA
 
 # GIRA SOBRE EL BORDE. LA GRAVEDAD EMPUJA MÁS MIENTRAS MÁS INCLINADO ESTÁ (COMO UN PALO QUE SE CAE)
 func _volcar(delta: float) -> void:
@@ -94,14 +97,7 @@ func _volcar(delta: float) -> void:
 
 # EN EL AIRE: CAE CON GRAVEDAD Y SIGUE GIRANDO. EN EL AGUA EL GIRO Y LA VELOCIDAD SE FRENAN
 func _volar(delta: float) -> void:
-	if _en_agua:
-		var freno := exp(-7.0 * delta)
-		vel.x *= freno
-		vel.z *= freno
-		vel.y = lerpf(-1.5, vel.y, freno)
-		giro *= exp(-5.0 * delta)
-	else:
-		vel.y -= GRAVEDAD * delta
+	vel.y -= GRAVEDAD * delta
 	cuerpo.position += vel * delta
 	_girar_alrededor(cuerpo.position, giro * delta)
 	# MIENTRAS ALGUNA PARTE ESTÉ A LA ALTURA DE LAS CASILLAS PUEDE CHOCAR CON ELLAS (AUNQUE YA TOQUE EL AGUA)
@@ -130,6 +126,60 @@ func _no_traspasar() -> void:
 			vel += afuera * metiendo
 		giro *= 0.7
 		_enderezar(0.15)
+
+# EN EL AGUA: EL HIELO FLOTA. MIENTRAS MÁS HUNDIDO, MÁS LO EMPUJA EL AGUA HACIA ARRIBA;
+# EL AGUA FRENA EL MOVIMIENTO Y EL GIRO, Y POCO A POCO LO DEJA ACOSTADO, MECIÉNDOSE CON LAS OLAS
+func _flotar(delta: float) -> void:
+	_t_agua += delta
+	listo = _t_agua >= TIEMPO_EN_AGUA
+	var abajo := _punto_mas_bajo()
+	var arriba := _punto_mas_alto()
+	var hundido := clampf((AGUA - abajo) / maxf(arriba - abajo, 0.01), 0.0, 1.0)
+	vel.y += (GRAVEDAD * hundido / FLOTA - GRAVEDAD) * delta
+	vel.y += sin(_t_agua * 2.0) * 0.25 * delta   # OLITAS
+	if hundido > 0.0:
+		vel.y *= exp(-3.5 * delta)
+	var freno := exp(-1.5 * delta)
+	vel.x *= freno
+	vel.z *= freno
+	giro *= exp(-3.0 * delta)
+	cuerpo.position += vel * delta
+	_girar_alrededor(cuerpo.position, giro * delta)
+	if hundido > 0.0:
+		cuerpo.basis = cuerpo.basis.orthonormalized().slerp(_acostado(), 1.0 - exp(-2.5 * delta))
+
+# LA POSICIÓN ACOSTADA (ALINEADA CON EL TABLERO) MÁS CERCANA. EL LADO LARGO QUEDA HORIZONTAL
+func _acostado() -> Basis:
+	var b := cuerpo.basis.orthonormalized()
+	var cols := [b.x, b.y, b.z]
+	var ejes := [Vector3.RIGHT, Vector3.UP, Vector3.BACK]
+	var largo := 1 if medio.y > medio.x + 0.01 else -1
+	var orden := [1, 0, 2] if largo == 1 else [0, 1, 2]
+	var usados := []
+	var res := [Vector3.RIGHT, Vector3.UP, Vector3.BACK]
+	for j in orden:
+		var col: Vector3 = cols[j]
+		var mejor := -1
+		for k in 3:
+			if usados.has(k) or (j == largo and k == 1):
+				continue
+			if mejor == -1 or absf(col[k]) > absf(col[mejor]):
+				mejor = k
+		usados.append(mejor)
+		var signo := 1.0 if col[mejor] >= 0.0 else -1.0
+		res[j] = ejes[mejor] * signo
+	var c0: Vector3 = res[0]
+	var c1: Vector3 = res[1]
+	var c2: Vector3 = res[2]
+	var d := Basis(c0, c1, c2)
+	if d.determinant() < 0.0:
+		var ultimo: int = orden[2]
+		res[ultimo] = -(res[ultimo] as Vector3)
+		c0 = res[0]
+		c1 = res[1]
+		c2 = res[2]
+		d = Basis(c0, c1, c2)
+	return d
 
 # GIRA EL CUERPO UN POCO HACIA LA POSICIÓN DERECHA (ALINEADA CON EL TABLERO) MÁS CERCANA
 func _enderezar(cuanto: float) -> void:

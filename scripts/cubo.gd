@@ -51,6 +51,7 @@ func colocar(c: Vector2i) -> void:
 	if _anim and _anim.is_valid():
 		_anim.kill()
 	_fisica = null
+	_avisado = false
 	transform = Transform3D(Basis(), Vector3(c.x + 0.5, 0.5, c.y + 0.5))
 	moviendo = false
 	visible = true
@@ -59,6 +60,7 @@ func ocultar() -> void:
 	if _anim and _anim.is_valid():
 		_anim.kill()
 	_fisica = null
+	_avisado = false
 	moviendo = false
 	visible = false
 
@@ -94,6 +96,7 @@ func _girar(angulo: float, inicio: Transform3D, pivote: Vector3, eje: Vector3) -
 # CAE AL AGUA CON EL IMPULSO QUE TRAÍA (caida.gd): SALPICA AL TOCAR EL AGUA Y SE HUNDE
 # (NO MARCA moviendo: ASÍ LA R FUNCIONA MIENTRAS SE HUNDE)
 var _fisica: Caida
+var _avisado := false
 var solido: Callable   # LO PONE EL JUEGO, IGUAL QUE EN EL BLOQUE
 
 func caer(hacia := Vector3.ZERO) -> void:
@@ -107,7 +110,8 @@ func caer(hacia := Vector3.ZERO) -> void:
 func _process(delta: float) -> void:
 	if _fisica == null:
 		return
-	if not _fisica.paso(delta):
-		_fisica = null
-		hide()
+	# SIGUE FLOTANDO HASTA QUE SE REINICIA EL NIVEL. EL AVISO SALE UNA SOLA VEZ, CUANDO YA SALPICÓ
+	_fisica.paso(delta)
+	if _fisica.listo and not _avisado:
+		_avisado = true
 		se_hundio.emit()
