@@ -2,6 +2,9 @@ extends RefCounted
 
 # PAQUETE FÁCIL: SOLO NIEVE, NADA SE ROMPE.
 # VAN DE MÁS FÁCIL A MÁS DIFÍCIL; EL PAR SALE DEL BUSCADOR DE CAMINO MÁS CORTO
+# DESDE CIERTO NIVEL APARECEN INTERRUPTORES Y PUENTES (SIN EL PARTIDOR):
+# O = INTERRUPTOR REDONDO (CUALQUIER PARTE DEL BLOQUE),  X = DE CRUZ (SOLO PARADO),  B = PUENTE QUE EMPIEZA CERRADO
+# "interruptores" DICE QUÉ PUENTES MUEVE CADA UNO (x, z)
 
 const LISTA := [
 	{
@@ -180,17 +183,21 @@ const LISTA := [
 	},
 	{
 		"nombre": "El atajo",
-		"par": 19,
+		"par": 21,
+		"mensaje": "msg_interruptor",
 		"filas": [
 			"NNN......",
-			"NNN....NN",
-			"NNN....NI",
+			"ONB....NN",
+			"NNB....NI",
 			"NNMNNNNNN",
 			".N.NNNNNN",
 			".N.NN....",
 			".NNNN....",
 			".NNNN....",
 		],
+		"interruptores": {
+			Vector2i(0, 1): [Vector2i(2, 1), Vector2i(2, 2)],
+		},
 	},
 	{
 		"nombre": "La bahía",
@@ -220,18 +227,21 @@ const LISTA := [
 	},
 	{
 		"nombre": "La península",
-		"par": 22,
+		"par": 28,
 		"filas": [
 			"NINNNNNNN",
 			"NNNNNNNNN",
 			"NN..N..NN",
-			"NNNNN..NN",
+			"ONNNN..NN",
 			".......NN",
 			"......N.N",
-			".NNN..NNN",
+			".NNN..NNB",
 			".NNNNNNNN",
 			".NNNNNNM.",
 		],
+		"interruptores": {
+			Vector2i(0, 3): [Vector2i(8, 6)],
+		},
 	},
 	{
 		"nombre": "El islote",
@@ -250,16 +260,19 @@ const LISTA := [
 	},
 	{
 		"nombre": "Tierra firme",
-		"par": 22,
+		"par": 28,
 		"filas": [
 			"NNMN.....NNN",
 			"NNNNNNNNNNNN",
 			"..NNNNNNNN.N",
 			"...........N",
 			"........NN.N",
-			".....NNNNINN",
-			"...NNNNNNNNN",
+			".....NNNNIBN",
+			"...ONNNNNNBN",
 		],
+		"interruptores": {
+			Vector2i(3, 6): [Vector2i(10, 5), Vector2i(10, 6)],
+		},
 	},
 	{
 		"nombre": "El zigzag",
