@@ -18,6 +18,8 @@ var bx := 0
 var bz := 0
 var o := "S"
 var moviendo := false
+var color := ""          # PRUEBAS IAN: EL COLOR CON QUE LO PINTÓ LA ÚLTIMA PINTURA
+var _franja: MeshInstance3D
 var _hundir: Tween
 var _entrada: Tween
 var _rebote: Tween
@@ -96,6 +98,52 @@ func voltear(dir: Vector2i, nuevo: Array) -> void:
 func _rodar(angulo: float, inicio: Transform3D, pivote: Vector3, eje: Vector3) -> void:
 	var giro := Transform3D(Basis(eje, angulo), Vector3.ZERO)
 	transform = Transform3D(Basis(), pivote) * giro * Transform3D(Basis(), -pivote) * inicio
+
+# ---------- PRUEBAS IAN ----------
+
+# EN HIELO RESBALOSO SE DESLIZA UNA CASILLA SIN VOLTEARSE
+func deslizar(dir: Vector2i) -> void:
+	moviendo = true
+	var tw := create_tween()
+	tw.tween_property(self, "position", position + Vector3(dir.x, 0, dir.y), 0.09)
+	await tw.finished
+	colocar(bx + dir.x, bz + dir.y, o)
+	moviendo = false
+
+# PORTAL: SE ENCOGE, APARECE EN LA OTRA PUNTA Y CRECE OTRA VEZ (SIEMPRE PARADO)
+func teletransportar(x: int, z: int) -> void:
+	moviendo = true
+	var tw := create_tween()
+	tw.tween_property(self, "scale", Vector3(0.05, 0.05, 0.05), 0.15).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+	await tw.finished
+	colocar(x, z, "S")
+	scale = Vector3(0.05, 0.05, 0.05)
+	var crece := create_tween()
+	crece.tween_property(self, "scale", Vector3.ONE, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	await crece.finished
+	moviendo = false
+
+# UNA FRANJA DEL COLOR ALREDEDOR DEL BLOQUE. "" LA QUITA
+func pintar(nombre: String) -> void:
+	color = nombre
+	if _franja == null:
+		_franja = MeshInstance3D.new()
+		var caja := BoxMesh.new()
+		caja.size = Vector3(1.04, 0.3, 1.04)
+		_franja.mesh = caja
+		$Malla.add_child(_franja)
+	if nombre == "":
+		_franja.visible = false
+		return
+	var c: Color = Casilla.COLORES.get(nombre, Color.WHITE)
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = c
+	mat.emission_enabled = true
+	mat.emission = c
+	mat.emission_energy_multiplier = 0.5
+	_franja.material_override = mat
+	_franja.visible = true
+	Casilla.al_tablero(_franja)
 
 # ---------- CAÍDA AL AGUA ----------
 # LA CAÍDA ES FÍSICA (caida.gd): SE VUELCA SOBRE EL BORDE, VUELA CON EL IMPULSO QUE TRAÍA Y SE HUNDE
