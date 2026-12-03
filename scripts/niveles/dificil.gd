@@ -392,17 +392,20 @@ const LISTA := [
 	},
 	{
 		"nombre": "Sin margen",
-		"par": 34,
+		"par": 40,
 		"filas": [
 			".......NHNN....",
 			".......HGGNGNHG",
 			"NHGGHHGHN....NM",
 			"HH..G........GH",
-			"HNN.NH.......GH",
-			"HHG.NN......GGN",
-			".HGGIN......HHN",
+			"HNN.NH.......BH",
+			"HHG.NN......GBN",
+			".HGGIO......HHN",
 			".NNGNN......GHN",
 		],
+		"interruptores": {
+			Vector2i(5, 6): [Vector2i(13, 4), Vector2i(13, 5)],
+		},
 	},
 	{
 		"nombre": "Rompehielos",
@@ -422,19 +425,22 @@ const LISTA := [
 	},
 	{
 		"nombre": "Todo o nada",
-		"par": 35,
+		"par": 41,
 		"filas": [
 			"NNNGNHGNGNNI..",
-			"NNNG....NNNN..",
+			"NNNG....NNNX..",
 			"...H....GNGH..",
 			"...H....NNNN..",
 			"..GG..........",
 			"..GH..........",
 			"..H.....NGHNHG",
-			"HHHNHNHGNH...H",
+			"HHHNHNHBBB...H",
 			"NMNNNN.......G",
 			"NN..NGHNHGGNHN",
 		],
+		"interruptores": {
+			Vector2i(11, 1): [Vector2i(7, 7), Vector2i(8, 7), Vector2i(9, 7)],
+		},
 	},
 	{
 		"nombre": "El final",
