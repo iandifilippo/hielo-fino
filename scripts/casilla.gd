@@ -35,6 +35,7 @@ const COLORES := {
 @onready var malla: MeshInstance3D = $Malla
 @onready var grieta: Node3D = $Grieta
 var _latido: Tween
+var _cede: Tween
  
 func configurar(t: String) -> void:
 	tipo = t
@@ -86,12 +87,33 @@ func restantes() -> int:
 func aterrizar() -> void:
 	golpes += 1
 	actualizar()
+	_ceder()
+
+# LA CASILLA CEDE UN POQUITO CON EL PESO DEL BLOQUE Y VUELVE A SUBIR (LOS PUENTES Y LAS PAREDES NO)
+func _ceder() -> void:
+	if tipo == "B" or tipo == "A" or tipo == "P" or roto:
+		return
+	if _cede and _cede.is_valid():
+		_cede.kill()
+	_cede = create_tween()
+	_cede.tween_property(self, "position:y", _y - 0.06, 0.05)
+	_cede.tween_property(self, "position:y", _y, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
  
 # Se llama cuando el bloque se va de esta casilla
 func al_salir() -> void:
-	if golpes >= capacidad():
+	if golpes >= capacidad() and not roto:
 		roto = true
-		actualizar()
+		_hundirse_rota()
+
+# EL HIELO ROTO NO DESAPARECE DE GOLPE: SE LADEA Y SE VA AL AGUA
+func _hundirse_rota() -> void:
+	if _cede and _cede.is_valid():
+		_cede.kill()
+	var tw := create_tween().set_parallel()
+	tw.tween_property(self, "position:y", Caida.AGUA - 0.6, 0.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_property(self, "rotation:x", randf_range(-0.5, 0.5), 0.6)
+	tw.tween_property(self, "rotation:z", randf_range(-0.5, 0.5), 0.6)
+	tw.chain().tween_callback(hide)
  
 # EL BLOQUE SE PUEDE PARAR ENCIMA: NO ESTÁ ROTA Y, SI ES PUENTE, ESTÁ ABIERTO
 func sostiene() -> bool:
