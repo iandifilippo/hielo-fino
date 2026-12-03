@@ -59,6 +59,9 @@ func _boton(texto: String, accion: Callable) -> Button:
 
 func abrir() -> void:
 	visible = true
+	# APARECE SUAVE EN VEZ DE SALIR DE GOLPE
+	modulate.a = 0.0
+	create_tween().tween_property(self, "modulate:a", 1.0, 0.18).set_trans(Tween.TRANS_SINE)
 	get_tree().paused = true
 	_continuar.grab_focus()
 
