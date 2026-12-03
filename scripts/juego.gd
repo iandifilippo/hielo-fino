@@ -31,7 +31,7 @@ func _ready() -> void:
 	# EMPIEZA OSCURO Y SE ACLARA CUANDO EL NIVEL YA ESTÁ LISTO
 	pausa = Pausa.new()
 	$HUD.add_child(pausa)
-	pausa.reiniciar.connect(cargar_nivel)
+	pausa.reiniciar.connect(_reiniciar)
 	pausa.salir.connect(_ir_al_menu)
 	fundido = Fundido.new()
 	$HUD.add_child(fundido)
@@ -597,12 +597,18 @@ func _ganar() -> void:
 	hud.victoria.mostrar(estrellas)
 
 func siguiente_nivel() -> void:
+	if _reiniciando:
+		return
 	Niveles.actual += 1
 	if Niveles.actual >= Niveles.cantidad():
 		Niveles.actual = 0
 		_ir_al_menu()
 	else:
+		# PASA AL SIGUIENTE CON EL MISMO OSCURECER SUAVE DEL REINICIO
+		_reiniciando = true
+		await fundido.oscurecer()
 		cargar_nivel()
+		_reiniciando = false
 
 func _ir_al_menu() -> void:
 	estado = "saliendo"
