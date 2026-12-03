@@ -70,8 +70,8 @@ func _volcar(delta: float) -> void:
 	if r.y <= 0.0:
 		volcando = false
 		# SOLO SE QUEDA CON PARTE DE ESA VELOCIDAD: SI NO, PARECE QUE EL BLOQUE SALTA LEJOS DEL BORDE
-		vel = (eje * giro).cross(r) * 0.5
-		giro *= 0.7
+		vel = (eje * giro).cross(r) * 0.6
+		giro *= 0.4
 
 # EN EL AIRE: CAE CON GRAVEDAD Y SIGUE GIRANDO. EN EL AGUA EL GIRO Y LA VELOCIDAD SE FRENAN
 func _volar(delta: float) -> void:
@@ -110,8 +110,8 @@ func _no_traspasar() -> void:
 		var metiendo := vel.dot(-afuera)
 		if metiendo > 0.0:
 			vel += afuera * metiendo
-		giro *= 0.6
-		_enderezar(0.25)
+		giro *= 0.7
+		_enderezar(0.15)
 
 # GIRA EL CUERPO UN POCO HACIA LA POSICIÓN DERECHA (ALINEADA CON EL TABLERO) MÁS CERCANA
 func _enderezar(cuanto: float) -> void:

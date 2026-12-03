@@ -162,7 +162,8 @@ func volcar(pivote: Vector3, hacia: Vector3, empuje: float) -> void:
 # impulso = 0 CAE DERECHO Y SIN GIRAR (UN PUENTE QUE SE HUNDE, O UN HUECO CON HIELO DEL OTRO LADO)
 func caer_recto(hacia: Vector3, impulso := 1.0) -> void:
 	_fisica = Caida.new(self, Vector3(0.5, 1.0, 0.5))
-	_fisica.en_el_aire(hacia, 0.8 * impulso, 2.7 * impulso)
+	# SE ALEJA UN POCO DEL BORDE MIENTRAS GIRA DESPACIO: ASÍ NO ROZA LA CASILLA DE LA QUE SALIÓ
+	_fisica.en_el_aire(hacia, 1.4 * impulso, 1.4 * impulso)
 	_empezar_caida()
 
 func _empezar_caida() -> void:
