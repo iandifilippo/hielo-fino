@@ -4,6 +4,9 @@ extends RefCounted
 # AQUÍ APARECE EL HIELO, PERO SIEMPRE QUEDA NIEVE DONDE APOYARSE.
 # LAS GRIETAS SON POCAS Y LLEGAN DESPUÉS DE CONOCER EL HIELO.
 # VAN DE MÁS FÁCIL A MÁS DIFÍCIL; EL PAR SALE DEL BUSCADOR DE CAMINO MÁS CORTO
+# DESDE CIERTO NIVEL APARECEN INTERRUPTORES Y PUENTES (SIN EL PARTIDOR):
+# O = INTERRUPTOR REDONDO (CUALQUIER PARTE DEL BLOQUE),  X = DE CRUZ (SOLO PARADO),  B = PUENTE QUE EMPIEZA CERRADO
+# "interruptores" DICE QUÉ PUENTES MUEVE CADA UNO (x, z)
 
 const LISTA := [
 	{
@@ -70,18 +73,21 @@ const LISTA := [
 	},
 	{
 		"nombre": "Patinaje",
-		"par": 16,
+		"par": 21,
 		"filas": [
 			"....NNNN",
 			"HHNNHNNN",
-			"NNHNNNNN",
-			"NNN...N.",
+			"NBHNNNNN",
+			"ONN...N.",
 			"NN....H.",
 			"N...NHNN",
 			"N...INNN",
 			"NN..NNNN",
 			"MN..NNNN",
 		],
+		"interruptores": {
+			Vector2i(0, 3): [Vector2i(1, 2)],
+		},
 	},
 	{
 		"nombre": "Charco congelado",
@@ -110,7 +116,7 @@ const LISTA := [
 	},
 	{
 		"nombre": "Témpano",
-		"par": 18,
+		"par": 24,
 		"filas": [
 			"......NNN..NN.",
 			"NNNNNNNNNNNHMN",
@@ -118,9 +124,12 @@ const LISTA := [
 			"......NNN....N",
 			".......NN..NNN",
 			"NNN....NNHNNNN",
-			"NNNN....H.....",
-			"INNHNNHHN.....",
+			"NNNO....H.....",
+			"INNHNNHBB.....",
 		],
+		"interruptores": {
+			Vector2i(3, 6): [Vector2i(7, 7), Vector2i(8, 7)],
+		},
 	},
 	{
 		"nombre": "Camino que se gasta",
@@ -137,17 +146,20 @@ const LISTA := [
 	},
 	{
 		"nombre": "Elegir ruta",
-		"par": 18,
+		"par": 21,
 		"filas": [
-			"NNNN........",
+			"NNON........",
 			"NINNHHGHH...",
-			"NNNN....HH..",
+			"NBBN....HH..",
 			"NN......GH..",
 			"NHH.....HHN.",
 			"NHHHH....NNN",
 			"NNNNHHHH.NMN",
 			"....NNNHHNNN",
 		],
+		"interruptores": {
+			Vector2i(2, 0): [Vector2i(1, 2), Vector2i(2, 2)],
+		},
 	},
 	{
 		"nombre": "Puente de hielo",
