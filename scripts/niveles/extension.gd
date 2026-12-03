@@ -190,4 +190,87 @@ const LISTA := [
 			"NNNNNNNN",
 		],
 	},
+	{
+		"nombre": "Peso justo",
+		"par": 25,
+		"filas": [
+			"NNNNINNN",
+			"XNNNN.NN",
+			"NNNN...B",
+			"N......N",
+			"....NNNN",
+			"NN.NNNNN",
+			"NNNMNNNN",
+		],
+		"interruptores": {
+			Vector2i(0, 1): [Vector2i(7, 2)],
+		},
+	},
+	{
+		"nombre": "Uno abre, otro pasa",
+		"par": 17,
+		"filas": [
+			"NNNNNNNN",
+			"NIN..NNN",
+			"NN....NN",
+			"NN....NN",
+			"NNN..NMN",
+			"NNNTNNNN",
+		],
+		"partir": {
+			Vector2i(3, 5): [Vector2i(2, 1), Vector2i(0, 0)],
+		},
+	},
+	{
+		"nombre": "Cruce de puentes",
+		"par": 26,
+		"filas": [
+			"NNNNNNNNN....",
+			".NNN.NMNNN...",
+			".NNN...NNNN..",
+			"NNNBN..NN.N..",
+			"..N.NN..N.NNN",
+			"..NNNN...NNN.",
+			"...NNNIN.NNN.",
+			"....NNXNNNNNN",
+		],
+		"interruptores": {
+			Vector2i(6, 7): [Vector2i(3, 3)],
+		},
+	},
+	{
+		"nombre": "Dos botones",
+		"par": 28,
+		"filas": [
+			"...NBNNNN",
+			"ONNNNNMNN",
+			".NNNNN..N",
+			".N....NNN",
+			".NNNNN..N",
+			"NNNNNOINN",
+			"...NBNNNN",
+		],
+		"interruptores": {
+			Vector2i(0, 1): [Vector2i(4, 0)],
+			Vector2i(5, 5): [Vector2i(4, 6)],
+		},
+	},
+	{
+		"nombre": "La compuerta",
+		"par": 27,
+		"filas": [
+			"NNNBBNNN",
+			"NNO..NNN",
+			".NN..NN.",
+			".NNBBNN.",
+			"NNN..NNN",
+			"NNN..ONN",
+			"N.NNNN.N",
+			"I.N..N.M",
+		],
+		"interruptores": {
+			Vector2i(2, 1): [Vector2i(3, 0), Vector2i(4, 0)],
+			Vector2i(5, 5): [Vector2i(3, 3), Vector2i(4, 3)],
+		},
+	},
 ]
