@@ -178,7 +178,7 @@ const LISTA := [
 	},
 	{
 		"nombre": "Sin red",
-		"par": 21,
+		"par": 30,
 		"filas": [
 			"NNNN.......",
 			"NINNHHGHH..",
@@ -186,10 +186,13 @@ const LISTA := [
 			".......GHNN",
 			".......HHN.",
 			".....HHHN..",
-			".....HHGNNN",
-			".....NNNNMN",
+			".....HHGNON",
+			".....NNNBMN",
 			".......NNNN",
 		],
+		"interruptores": {
+			Vector2i(9, 6): [Vector2i(8, 7)],
+		},
 	},
 	{
 		"nombre": "Sin repetir",
@@ -207,9 +210,10 @@ const LISTA := [
 	},
 	{
 		"nombre": "Cuenta los pasos",
-		"par": 20,
+		"par": 27,
+		"mensaje": "msg_pesado",
 		"filas": [
-			"....NNN",
+			"....XNN",
 			"IHNHNNH",
 			"HNNNNNN",
 			"....HNN",
@@ -217,8 +221,11 @@ const LISTA := [
 			".....N.",
 			"NNN..N.",
 			"NNNHNHN",
-			"NHNNNNM",
+			"NHBNNNM",
 		],
+		"interruptores": {
+			Vector2i(4, 0): [Vector2i(2, 8)],
+		},
 	},
 	{
 		"nombre": "Río congelado",
@@ -235,18 +242,21 @@ const LISTA := [
 	},
 	{
 		"nombre": "Glaciar",
-		"par": 21,
+		"par": 27,
 		"filas": [
 			".NNNNNNNN....",
 			"NN..NN..H....",
-			"NN...N..NNNH.",
+			"NN...N..BNNH.",
 			"NN...N..HNNHN",
 			"NN...N...NHNN",
 			"NN...N.....NN",
 			"NN..INNN..NNN",
 			"NNNNHNNN..MNH",
-			"NNNNNHN...NNN",
+			"NONNNHN...NNN",
 		],
+		"interruptores": {
+			Vector2i(1, 8): [Vector2i(8, 2)],
+		},
 	},
 	{
 		"nombre": "Brillo azul",
