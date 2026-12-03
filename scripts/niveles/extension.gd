@@ -435,4 +435,69 @@ const LISTA := [
 			Vector2i(9, 0): [Vector2i(0, 5), Vector2i(6, 5)],
 		},
 	},
+	{
+		"nombre": "El desvío largo",
+		"par": 38,
+		"filas": [
+			"NNNN..NNNN",
+			"NNNN..NNNN",
+			"N.NNNNNN.N",
+			".NNN..NNN.",
+			".NNN..NNN.",
+			"MNN....NNI",
+			".NN....NN.",
+		],
+	},
+	{
+		"nombre": "Abre y pasa",
+		"par": 29,
+		"filas": [
+			".NNNMN...N..",
+			".NN.NNNNONNN",
+			"NNNN.N.NNN..",
+			"NN.N.NBBNNN.",
+			"NN.N.N..NNN.",
+			"NNNN.N.NNN..",
+			".NN.NNNNNNNN",
+			".NNNIN...N..",
+		],
+		"interruptores": {
+			Vector2i(8, 1): [Vector2i(6, 3), Vector2i(7, 3)],
+		},
+	},
+	{
+		"nombre": "Mitad y mitad",
+		"par": 33,
+		"filas": [
+			".NN..NN.",
+			"NNNNNNNM",
+			".TNNNNN.",
+			"...B..B.",
+			".NNONXN.",
+			"INNNNNNN",
+			".NN..NN.",
+		],
+		"interruptores": {
+			Vector2i(3, 4): [Vector2i(3, 3)],
+			Vector2i(5, 4): [Vector2i(6, 3)],
+		},
+		"partir": {
+			Vector2i(1, 2): [Vector2i(4, 4), Vector2i(1, 5)],
+		},
+	},
+	{
+		"nombre": "Tres llaves",
+		"par": 40,
+		"filas": [
+			"NNNNN..NNNNNN",
+			"N.NNNNNBNNNNN",
+			"NNNNN....I..N",
+			"N..M....NNNNN",
+			"NNNNN.NNNNN.N",
+			"NNNNNN..NNNNX",
+		],
+		"interruptores": {
+			Vector2i(12, 5): [Vector2i(7, 1)],
+		},
+	},
 ]
