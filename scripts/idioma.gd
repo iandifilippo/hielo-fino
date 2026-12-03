@@ -140,6 +140,14 @@ const NIVELES_EN := {
 	"Interruptor doble": "Double switch", "Reencuentro": "Reunion",
 	"El desvío largo": "The long detour", "Abre y pasa": "Open and go",
 	"Mitad y mitad": "Half and half", "Tres llaves": "Three keys",
+	"No confíes": "Don't trust it", "Casi": "Almost", "Te lo advertí": "I warned you",
+	"Suelo traicionero": "Treacherous floor", "Sonrisa falsa": "Fake smile", "La trampa": "The trap",
+	"Sin salida": "Dead end", "Pisa con cuidado": "Watch your step", "Naranja amarga": "Bitter orange",
+	"Engaño": "Deception", "Callejón": "Alley", "Error fatal": "Fatal error",
+	"¿Seguro?": "Are you sure?", "Ni lo pienses": "Don't even think about it", "Paciencia": "Patience",
+	"Laberinto naranja": "Orange maze", "Doble filo": "Double-edged", "Hielo mentiroso": "Lying ice",
+	"Último error": "Last mistake", "Imposible": "Impossible", "Casi imposible": "Almost impossible",
+	"Tú puedes": "You can do it", "Sin piedad": "No mercy", "El jefe final": "The final boss",
 }
 
 static func t(clave: String) -> String:
