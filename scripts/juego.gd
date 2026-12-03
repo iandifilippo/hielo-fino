@@ -156,6 +156,7 @@ func cargar_nivel() -> void:
 	for c in colores:
 		casillas[c].poner_color(colores[c])
 	bloque.pintar("")
+	bloque.largo = int(datos.get("largo", 2))   # CASI SIEMPRE 2; ALGUNOS NIVELES EMPIEZAN CON OTRO TAMAÑO
 	bloque.colocar(inicio.x, inicio.y, "S")
 	var ultima: float = (filas[0].length() + filas.size()) * 0.035
 	bloque.aparecer(ultima + 0.2)
@@ -182,6 +183,7 @@ func cargar_nivel() -> void:
 	if datos.has("mensaje"):
 		hud.mensaje(Idioma.t(datos["mensaje"]))
 	_contar_hielo()
+	_mostrar_tamano()
 	# MODO RETO: TIEMPO LÍMITE DEL NIVEL
 	hud.reloj.limite = float(datos.get("tiempo", 0))
 	if hud.reloj.limite > 0.0:
@@ -260,8 +262,8 @@ func mover(dir: Vector2i) -> void:
 	if partido:
 		mover_cubo(dir)
 		return
-	var sig := Bloque.siguiente(bloque.bx, bloque.bz, bloque.o, dir)
-	var nuevas := Bloque.celdas_de(sig[0], sig[1], sig[2])
+	var sig := Bloque.siguiente(bloque.bx, bloque.bz, bloque.o, dir, bloque.largo)
+	var nuevas := Bloque.celdas_de(sig[0], sig[1], sig[2], bloque.largo)
 	# LAS PAREDES (Y LAS PUERTAS DE OTRO COLOR) NO DEJAN PASAR: SOLO UN TOPE
 	for c in nuevas:
 		if _tapa(c):
@@ -302,6 +304,10 @@ func mover(dir: Vector2i) -> void:
 	var se_agrieto := false
 	for c in nuevas:
 		var k: Casilla = casillas[c]
+		# EL CUBO (LARGO 1) ES LIVIANO: NO GASTA EL HIELO
+		if bloque.largo == 1 and (k.tipo == "H" or k.tipo == "G"):
+			k._ceder()
+			continue
 		k.aterrizar()
 		if (k.tipo == "H" or k.tipo == "G") and k.restantes() <= 1:
 			se_agrieto = true
@@ -315,7 +321,8 @@ func mover(dir: Vector2i) -> void:
 		sonidos.tocar("golpe", randf_range(0.9, 1.1))
 
 	# INTERRUPTORES: PUEDEN ABRIR O CERRAR PUENTES, INCLUSO EL QUE ESTÁ DEBAJO
-	_pisar_interruptores(nuevas, sig[2] == "S")
+	# EL INTERRUPTOR DE CRUZ NECESITA PESO: EL CUBO NO LO ACTIVA
+	_pisar_interruptores(nuevas, sig[2] == "S" and bloque.largo >= 2)
 	for c in nuevas:
 		if not _firme(c):
 			estado = "caido"
@@ -325,6 +332,8 @@ func mover(dir: Vector2i) -> void:
 	# HIELO RESBALOSO: SIGUE DERECHO HASTA SALIR DE ÉL O CHOCAR
 	if not await _resbalar(dir):
 		return
+	# BRASA O ESCARCHA: PARADO ENCIMA, EL BLOQUE CAMBIA DE TAMAÑO
+	await _cambiar_tamano()
 	# PORTAL: PARADO ENCIMA, SALE PARADO POR SU PAREJA
 	var donde := Vector2i(bloque.bx, bloque.bz)
 	if bloque.o == "S" and portales.has(donde):
@@ -335,10 +344,17 @@ func mover(dir: Vector2i) -> void:
 		bloque.aplastar()
 	_actualizar_puertas()
 	_contar_hielo()
+	_mostrar_tamano()
 
 	if bloque.o == "S" and donde == meta and _todo_derretido():
-		_ganar()
-	elif bloque.o == "S" and partir.has(donde):
+		if _cabe_en_meta():
+			_ganar()
+		else:
+			# EL HOYO PIDE OTRO TAMAÑO: NO ENTRA, PERO PUEDE SEGUIR JUGANDO
+			hud.ayuda(Idioma.t("no_cabe"))
+			sonidos.tocar("golpe", 0.5)
+			camara.sacudir(0.03)
+	elif bloque.o == "S" and bloque.largo == 2 and partir.has(donde):
 		_partir(donde)
 	elif not datos.get("derretir_todo", false):
 		_avisar_grietas()
@@ -483,6 +499,30 @@ func _acciones(c: Vector2i) -> Array:
 
 # ---------- PRUEBAS IAN: RESBALOSO, PORTALES, COLORES Y DERRETIR TODO ----------
 
+# PARADO SOBRE LA BRASA PIERDE UNA CASILLA DE LARGO (HASTA 1); SOBRE LA ESCARCHA GANA UNA (HASTA 3)
+func _cambiar_tamano() -> void:
+	if bloque.o != "S":
+		return
+	var k: Casilla = casillas[Vector2i(bloque.bx, bloque.bz)]
+	var nuevo := bloque.largo
+	if k.tipo == "D":
+		nuevo = maxi(1, bloque.largo - 1)
+	elif k.tipo == "E":
+		nuevo = mini(3, bloque.largo + 1)
+	if nuevo == bloque.largo:
+		return
+	sonidos.tocar("interruptor", 0.6 if nuevo < bloque.largo else 1.5)
+	camara.sacudir(0.03)
+	await bloque.cambiar_largo(nuevo)
+
+# EL HOYO PUEDE PEDIR UN TAMAÑO ("meta_largo"). SI EL NIVEL NO LO DICE, ENTRA CUALQUIERA
+func _cabe_en_meta() -> bool:
+	return bloque.largo == int(datos.get("meta_largo", bloque.largo))
+
+func _mostrar_tamano() -> void:
+	if datos.has("meta_largo"):
+		hud.ayuda(Idioma.t("tamano") % [bloque.largo, int(datos["meta_largo"])])
+
 # UNA PARED O UNA PUERTA DE OTRO COLOR NO DEJAN PASAR
 func _tapa(c: Vector2i) -> bool:
 	if not casillas.has(c):
@@ -502,7 +542,7 @@ func _todo_resbaloso() -> bool:
 # DEVUELVE false SI SE CAYÓ AL AGUA RESBALANDO
 func _resbalar(dir: Vector2i) -> bool:
 	while _todo_resbaloso():
-		var nuevas := Bloque.celdas_de(bloque.bx + dir.x, bloque.bz + dir.y, bloque.o)
+		var nuevas := Bloque.celdas_de(bloque.bx + dir.x, bloque.bz + dir.y, bloque.o, bloque.largo)
 		for c in nuevas:
 			if _tapa(c):
 				camara.sacudir(0.02)
@@ -556,14 +596,32 @@ func _contar_hielo() -> void:
 # SI MEDIO BLOQUE SIGUE SOBRE EL HIELO, SE VUELCA SOBRE ESE BORDE. SI NO, CAE DERECHO
 func _hacer_caer(nuevas: Array[Vector2i], dir: Vector2i) -> void:
 	var hacia := Vector3(dir.x, 0, dir.y)
-	if nuevas.size() == 2 and _firme(nuevas[0]) != _firme(nuevas[1]):
-		var apoyo: Vector2i = nuevas[0] if _firme(nuevas[0]) else nuevas[1]
-		var hueco: Vector2i = nuevas[1] if _firme(nuevas[0]) else nuevas[0]
+	# BUSCA UN BORDE: UNA CASILLA FIRME PEGADA A UNA QUE NO LO ES (SOLO SI EL RESTO DEL LADO DEL HUECO ESTÁ VACÍO)
+	var apoyo := Vector2i.ZERO
+	var hueco := Vector2i.ZERO
+	var hay_borde := false
+	var firmes := 0
+	for c in nuevas:
+		if _firme(c):
+			firmes += 1
+	if nuevas.size() >= 2 and firmes > 0 and firmes < nuevas.size():
+		var primero_firme := _firme(nuevas[0])
+		var cambios := 0
+		for i in range(1, nuevas.size()):
+			if _firme(nuevas[i]) != _firme(nuevas[i - 1]):
+				cambios += 1
+				apoyo = nuevas[i - 1] if _firme(nuevas[i - 1]) else nuevas[i]
+				hueco = nuevas[i] if _firme(nuevas[i - 1]) else nuevas[i - 1]
+		hay_borde = cambios == 1   # FIRME DE UN LADO Y VACÍO DEL OTRO (NO UN HUECO EN EL MEDIO)
+	if hay_borde:
 		var lado := Vector3(hueco.x - apoyo.x, 0, hueco.y - apoyo.y)
 		# EL BORDE ENTRE LA CASILLA FIRME Y EL HUECO, A LA ALTURA DEL HIELO
 		var pivote := Vector3(apoyo.x + 0.5, 0.0, apoyo.y + 0.5) + lado * 0.5
 		# SI VENÍA RODANDO HACIA EL HUECO, SIGUE CON ESE IMPULSO
 		var empuje := 0.5 if lado == hacia else 0.15
+		# SI LA MAYOR PARTE DEL BLOQUE QUEDÓ SOBRE EL HIELO, NECESITA MÁS IMPULSO PARA TERMINAR DE VOLCARSE
+		if firmes * 2 > nuevas.size():
+			empuje = 1.2
 		bloque.volcar(pivote, lado, empuje)
 		# MEDIO BLOQUE GOLPEA EL BORDE ANTES DE IRSE AL AGUA
 		sonidos.tocar("golpe", 0.8)
@@ -586,8 +644,8 @@ func _hielo_enfrente(nuevas: Array[Vector2i], dir: Vector2i) -> bool:
 func _avisar_grietas() -> void:
 	var avisadas := {}
 	for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
-		var s := Bloque.siguiente(bloque.bx, bloque.bz, bloque.o, d)
-		for c in Bloque.celdas_de(s[0], s[1], s[2]):
+		var s := Bloque.siguiente(bloque.bx, bloque.bz, bloque.o, d, bloque.largo)
+		for c in Bloque.celdas_de(s[0], s[1], s[2], bloque.largo):
 			if not casillas.has(c) or avisadas.has(c):
 				continue
 			var k: Casilla = casillas[c]
