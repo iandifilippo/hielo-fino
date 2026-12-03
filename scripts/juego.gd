@@ -13,6 +13,7 @@ var casillas := {}            # Vector2i -> Casilla
 var meta := Vector2i.ZERO
 var enlaces := {}             # INTERRUPTOR (Vector2i) -> PUENTES QUE ABRE O CIERRA
 var partir := {}              # CASILLA T (Vector2i) -> LAS DOS CASILLAS DONDE CAEN LOS CUBOS
+var portales := {}            # PORTAL (Vector2i) -> SU PAREJA (Vector2i), EN LOS DOS SENTIDOS
 var cubos: Array[Cubo] = []   # LAS DOS MITADES CUANDO EL BLOQUE SE PARTE
 var partido := false
 var activo := 0               # CUÁL CUBO SE MUEVE (ESPACIO CAMBIA)
@@ -81,6 +82,10 @@ func cargar_nivel() -> void:
 	datos = Niveles.nivel()
 	enlaces = datos.get("interruptores", {})
 	partir = datos.get("partir", {})
+	portales.clear()
+	for pareja in datos.get("portales", []):
+		portales[pareja[0]] = pareja[1]
+		portales[pareja[1]] = pareja[0]
 	partido = false
 	for cubo in cubos:
 		cubo.ocultar()
@@ -106,6 +111,11 @@ func cargar_nivel() -> void:
 				inicio = Vector2i(x, z)
 			elif letra == "M":
 				meta = Vector2i(x, z)
+	# PINTURAS Y PUERTAS DE COLOR; EL BLOQUE EMPIEZA SIN COLOR
+	var colores: Dictionary = datos.get("colores", {})
+	for c in colores:
+		casillas[c].poner_color(colores[c])
+	bloque.pintar("")
 	bloque.colocar(inicio.x, inicio.y, "S")
 	var ultima: float = (filas[0].length() + filas.size()) * 0.035
 	bloque.aparecer(ultima + 0.2)
@@ -128,6 +138,10 @@ func cargar_nivel() -> void:
 	ayuda_puesta = false
 	if datos.get("sin_caida", false):
 		hud.mensaje(Idioma.t("llevar_parado"))
+	# PRUEBAS IAN: EL PRIMER NIVEL DE CADA MECÁNICA LA EXPLICA
+	if datos.has("mensaje"):
+		hud.mensaje(Idioma.t(datos["mensaje"]))
+	_contar_hielo()
 	# MODO RETO: TIEMPO LÍMITE DEL NIVEL
 	hud.reloj.limite = float(datos.get("tiempo", 0))
 	if hud.reloj.limite > 0.0:
@@ -203,9 +217,9 @@ func mover(dir: Vector2i) -> void:
 		return
 	var sig := Bloque.siguiente(bloque.bx, bloque.bz, bloque.o, dir)
 	var nuevas := Bloque.celdas_de(sig[0], sig[1], sig[2])
-	# LAS PAREDES NO DEJAN PASAR: SOLO UN TOPE
+	# LAS PAREDES (Y LAS PUERTAS DE OTRO COLOR) NO DEJAN PASAR: SOLO UN TOPE
 	for c in nuevas:
-		if casillas.has(c) and casillas[c].tipo == "P":
+		if _tapa(c):
 			camara.sacudir(0.02)
 			sonidos.tocar("golpe", 0.6)
 			return
@@ -245,6 +259,7 @@ func mover(dir: Vector2i) -> void:
 		k.aterrizar()
 		if (k.tipo == "H" or k.tipo == "G") and k.restantes() <= 1:
 			se_agrieto = true
+	_pintar(nuevas)
 	# GOLPE: EL BLOQUE SE APLASTA Y LA CÁMARA TIEMBLA POQUITO
 	bloque.aplastar()
 	camara.sacudir(0.03)
@@ -261,11 +276,25 @@ func mover(dir: Vector2i) -> void:
 			bloque.caer_recto(Vector3.RIGHT, 0.0)
 			return
 
-	if sig[2] == "S" and Vector2i(sig[0], sig[1]) == meta:
+	# HIELO RESBALOSO: SIGUE DERECHO HASTA SALIR DE ÉL O CHOCAR
+	if not await _resbalar(dir):
+		return
+	# PORTAL: PARADO ENCIMA, SALE PARADO POR SU PAREJA
+	var donde := Vector2i(bloque.bx, bloque.bz)
+	if bloque.o == "S" and portales.has(donde):
+		donde = portales[donde]
+		sonidos.tocar("interruptor", 0.7)
+		await bloque.teletransportar(donde.x, donde.y)
+		casillas[donde].aterrizar()
+		bloque.aplastar()
+	_actualizar_puertas()
+	_contar_hielo()
+
+	if bloque.o == "S" and donde == meta and _todo_derretido():
 		_ganar()
-	elif sig[2] == "S" and partir.has(Vector2i(sig[0], sig[1])):
-		_partir(Vector2i(sig[0], sig[1]))
-	else:
+	elif bloque.o == "S" and partir.has(donde):
+		_partir(donde)
+	elif not datos.get("derretir_todo", false):
 		_avisar_grietas()
 
 # SE ROMPEN AL SALIR SI YA NO AGUANTAN MÁS
@@ -404,6 +433,78 @@ func _acciones(c: Vector2i) -> Array:
 		for p in e:
 			lista.append([p, "cambia"])
 	return lista
+
+# ---------- PRUEBAS IAN: RESBALOSO, PORTALES, COLORES Y DERRETIR TODO ----------
+
+# UNA PARED O UNA PUERTA DE OTRO COLOR NO DEJAN PASAR
+func _tapa(c: Vector2i) -> bool:
+	if not casillas.has(c):
+		return false
+	var k: Casilla = casillas[c]
+	if k.tipo == "P":
+		return true
+	return k.tipo == "K" and k.color != bloque.color
+
+func _todo_resbaloso() -> bool:
+	for c in bloque.celdas():
+		if not casillas.has(c) or casillas[c].tipo != "R":
+			return false
+	return true
+
+# MIENTRAS TODO LO DE ABAJO SEA RESBALOSO, SE DESLIZA (SIN VOLTEARSE) HASTA CHOCAR O SALIR.
+# DEVUELVE false SI SE CAYÓ AL AGUA RESBALANDO
+func _resbalar(dir: Vector2i) -> bool:
+	while _todo_resbaloso():
+		var nuevas := Bloque.celdas_de(bloque.bx + dir.x, bloque.bz + dir.y, bloque.o)
+		for c in nuevas:
+			if _tapa(c):
+				camara.sacudir(0.02)
+				sonidos.tocar("golpe", 0.6)
+				return true
+		var viejas := bloque.celdas()
+		sonidos.tocar("volteo", randf_range(1.6, 1.8))
+		await bloque.deslizar(dir)
+		_soltar(viejas)
+		for c in nuevas:
+			if not _firme(c):
+				estado = "caido"
+				_hacer_caer(nuevas, dir)
+				return false
+		for c in nuevas:
+			casillas[c].aterrizar()
+		_pintar(nuevas)
+	return true
+
+# PISAR UNA PINTURA TIÑE EL BLOQUE DE ESE COLOR
+func _pintar(celdas: Array[Vector2i]) -> void:
+	for c in celdas:
+		var k: Casilla = casillas[c]
+		if k.tipo == "C" and k.color != bloque.color:
+			bloque.pintar(k.color)
+			sonidos.tocar("interruptor", 1.2)
+
+# LAS PUERTAS DEL COLOR DEL BLOQUE SE HUNDEN. SI EL BLOQUE ESTÁ ENCIMA DE UNA, ESA NO SE CIERRA
+func _actualizar_puertas() -> void:
+	var encima := bloque.celdas()
+	for c in casillas:
+		var k: Casilla = casillas[c]
+		if k.tipo == "K":
+			k.abrir_puerta(k.color == bloque.color or encima.has(c))
+
+# DERRETIR TODO: LA META SOLO CUENTA CUANDO YA NO QUEDA HIELO
+func _todo_derretido() -> bool:
+	return not datos.get("derretir_todo", false) or _hielo_que_falta() == 0
+
+func _hielo_que_falta() -> int:
+	var n := 0
+	for k in casillas.values():
+		if (k.tipo == "H" or k.tipo == "G") and not k.roto:
+			n += 1
+	return n
+
+func _contar_hielo() -> void:
+	if datos.get("derretir_todo", false):
+		hud.ayuda(Idioma.t("faltan") % _hielo_que_falta())
 
 # SI MEDIO BLOQUE SIGUE SOBRE EL HIELO, SE VUELCA SOBRE ESE BORDE. SI NO, CAE DERECHO
 func _hacer_caer(nuevas: Array[Vector2i], dir: Vector2i) -> void:
