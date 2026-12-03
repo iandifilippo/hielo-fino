@@ -16,7 +16,10 @@ const TROLL := preload("res://scripts/niveles/troll.gd")
 const PRUEBAS := preload("res://scripts/niveles/pruebas.gd")
 
 static func lista() -> Array:
-	match pack:
+	return lista_de(pack)
+
+static func lista_de(cual: String) -> Array:
+	match cual:
 		"facil":
 			return FACIL.LISTA
 		"intermedio":
