@@ -130,6 +130,16 @@ const NIVELES_EN := {
 	"Segundos contados": "Counted seconds", "Al límite": "On the edge", "Sin respiro": "No breather",
 	"Meta volante": "Flying finish", "Relevos": "Relay", "Fotofinish": "Photo finish",
 	"Tiempo extra": "Overtime", "Muerte súbita": "Sudden death", "La última vuelta": "The last lap",
+	"Doble puente": "Double bridge", "El botón escondido": "The hidden button",
+	"Paso cerrado": "Closed path", "Separados": "Apart", "Interruptor lejano": "Distant switch",
+	"Peso justo": "Just the right weight", "Uno abre, otro pasa": "One opens, one crosses",
+	"Cruce de puentes": "Bridge crossing", "Dos botones": "Two buttons",
+	"La compuerta": "The floodgate", "Trabajo en equipo": "Teamwork", "Puente levadizo": "Drawbridge",
+	"Circuito": "Circuit", "Por partes": "Piece by piece", "Cadena": "Chain",
+	"Contrapeso": "Counterweight", "Cada uno por su lado": "Each on its own", "Palanca": "Lever",
+	"Interruptor doble": "Double switch", "Reencuentro": "Reunion",
+	"El desvío largo": "The long detour", "Abre y pasa": "Open and go",
+	"Mitad y mitad": "Half and half", "Tres llaves": "Three keys",
 }
 
 static func t(clave: String) -> String:
