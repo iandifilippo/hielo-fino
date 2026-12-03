@@ -18,6 +18,7 @@ const AGUA := Caida.AGUA     # ALTURA DEL AGUA (EL NODO Agua DE juego.tscn LA TO
 var bx := 0
 var bz := 0
 var o := "S"
+var largo := 2           # CUÁNTAS CASILLAS MIDE: 1 (CUBO), 2 (NORMAL) O 3 (LARGO). CAMBIA AL DERRETIRSE O CONGELARSE
 var moviendo := false
 var color := ""          # PRUEBAS IAN: EL COLOR CON QUE LO PINTÓ LA ÚLTIMA PINTURA
 var _franja: MeshInstance3D
@@ -40,41 +41,48 @@ func colocar(x: int, z: int, ori: String) -> void:
 	_fisica = null
 	_avisado = false
 	_forma(1.0)
-	transform = transform_de(x, z, ori)
+	transform = transform_de(x, z, ori, largo)
 	visible = true
  
 func celdas() -> Array[Vector2i]:
-	return celdas_de(bx, bz, o)
+	return celdas_de(bx, bz, o, largo)
  
-static func celdas_de(x: int, z: int, ori: String) -> Array[Vector2i]:
-	if ori == "S":
-		return [Vector2i(x, z)]
-	if ori == "X":
-		return [Vector2i(x, z), Vector2i(x + 1, z)]
-	return [Vector2i(x, z), Vector2i(x, z + 1)]
+# n ES EL LARGO DEL BLOQUE (2 SI NO SE DICE). ACOSTADO OCUPA n CASILLAS EN FILA
+static func celdas_de(x: int, z: int, ori: String, n := 2) -> Array[Vector2i]:
+	var lista: Array[Vector2i] = []
+	if ori == "S" or n == 1:
+		lista.append(Vector2i(x, z))
+		return lista
+	for i in n:
+		lista.append(Vector2i(x + i, z) if ori == "X" else Vector2i(x, z + i))
+	return lista
  
 # A dónde queda el bloque si se voltea hacia dir (x a la derecha, y hacia la cámara)
-static func siguiente(x: int, z: int, ori: String, dir: Vector2i) -> Array:
+static func siguiente(x: int, z: int, ori: String, dir: Vector2i, n := 2) -> Array:
+	# EL CUBO (LARGO 1) SIEMPRE ESTÁ "PARADO" Y AVANZA DE A UNA CASILLA
+	if n == 1:
+		return [x + dir.x, z + dir.y, "S"]
 	if ori == "S":
 		if dir.x == 1: return [x + 1, z, "X"]
-		if dir.x == -1: return [x - 2, z, "X"]
+		if dir.x == -1: return [x - n, z, "X"]
 		if dir.y == 1: return [x, z + 1, "Z"]
-		return [x, z - 2, "Z"]
+		return [x, z - n, "Z"]
 	if ori == "X":
-		if dir.x == 1: return [x + 2, z, "S"]
+		if dir.x == 1: return [x + n, z, "S"]
 		if dir.x == -1: return [x - 1, z, "S"]
 		return [x, z + dir.y, "X"]
 	# ori == "Z"
-	if dir.y == 1: return [x, z + 2, "S"]
+	if dir.y == 1: return [x, z + n, "S"]
 	if dir.y == -1: return [x, z - 1, "S"]
 	return [x + dir.x, z, "Z"]
  
-static func transform_de(x: int, z: int, ori: String) -> Transform3D:
-	if ori == "S":
-		return Transform3D(Basis(), Vector3(x + 0.5, 1.0, z + 0.5))
+static func transform_de(x: int, z: int, ori: String, n := 2) -> Transform3D:
+	var medio := n / 2.0
+	if ori == "S" or n == 1:
+		return Transform3D(Basis(), Vector3(x + 0.5, medio, z + 0.5))
 	if ori == "X":
-		return Transform3D(Basis(Vector3(0, 0, 1), PI / 2), Vector3(x + 1.0, 0.5, z + 0.5))
-	return Transform3D(Basis(Vector3(1, 0, 0), PI / 2), Vector3(x + 0.5, 0.5, z + 1.0))
+		return Transform3D(Basis(Vector3(0, 0, 1), PI / 2), Vector3(x + medio, 0.5, z + 0.5))
+	return Transform3D(Basis(Vector3(1, 0, 0), PI / 2), Vector3(x + 0.5, 0.5, z + medio))
  
 func voltear(dir: Vector2i, nuevo: Array) -> void:
 	moviendo = true
@@ -86,7 +94,7 @@ func voltear(dir: Vector2i, nuevo: Array) -> void:
 	centro /= celdas().size()
 	var mitad := 0.5
 	if (o == "X" and dir.x != 0) or (o == "Z" and dir.y != 0):
-		mitad = 1.0
+		mitad = largo / 2.0
 	var pivote := centro + d3 * mitad
 	var eje := Vector3.UP.cross(d3)
 	var inicio := transform
@@ -103,6 +111,19 @@ func _rodar(angulo: float, inicio: Transform3D, pivote: Vector3, eje: Vector3) -
 	transform = Transform3D(Basis(), pivote) * giro * Transform3D(Basis(), -pivote) * inicio
 
 # ---------- PRUEBAS IAN ----------
+
+# SE DERRITE O SE CONGELA: CAMBIA DE LARGO ESTANDO PARADO. SE VE CRECER O ENCOGERSE CON UN REBOTE
+func cambiar_largo(nuevo: int) -> void:
+	moviendo = true
+	var antes := largo
+	largo = nuevo
+	o = "S"
+	transform = transform_de(bx, bz, "S", largo)
+	var tw := create_tween()
+	tw.tween_method(_forma, float(antes) / float(nuevo), 1.0, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	await tw.finished
+	_forma(1.0)
+	moviendo = false
 
 # CONTRA UNA PARED: SE INCLINA UN POQUITO HACIA ELLA Y VUELVE (SE SIENTE EL TOPE)
 func topar(dir: Vector2i) -> void:
@@ -169,14 +190,14 @@ var solido: Callable   # LO PONE EL JUEGO: QUÉ CASILLAS SIGUEN EN PIE, PARA QUE
 # MEDIO BLOQUE SIGUE SOBRE EL HIELO: SE VUELCA SOBRE ESE BORDE
 # empuje: SI VENÍA RODANDO HACIA ESE LADO, ARRANCA YA GIRANDO RÁPIDO
 func volcar(pivote: Vector3, hacia: Vector3, empuje: float) -> void:
-	_fisica = Caida.new(self, Vector3(0.5, 1.0, 0.5))
+	_fisica = Caida.new(self, Vector3(0.5, largo / 2.0, 0.5))
 	_fisica.desde_borde(pivote, hacia, 1.0 + 3.0 * empuje)
 	_empezar_caida()
 
 # NO HAY NADA DEBAJO: SE CAE CASI EN SU SITIO, CON UN POCO DEL IMPULSO QUE TRAÍA (SIN SALIR DISPARADO).
 # impulso = 0 CAE DERECHO Y SIN GIRAR (UN PUENTE QUE SE HUNDE, O UN HUECO CON HIELO DEL OTRO LADO)
 func caer_recto(hacia: Vector3, impulso := 1.0) -> void:
-	_fisica = Caida.new(self, Vector3(0.5, 1.0, 0.5))
+	_fisica = Caida.new(self, Vector3(0.5, largo / 2.0, 0.5))
 	# SE ALEJA UN POCO DEL BORDE MIENTRAS GIRA DESPACIO: ASÍ NO ROZA LA CASILLA DE LA QUE SALIÓ
 	_fisica.en_el_aire(hacia, 1.4 * impulso, 1.4 * impulso)
 	_empezar_caida()
@@ -228,12 +249,15 @@ func _al_aparecer() -> void:
 func _forma(alto: float) -> void:
 	var m: Node3D = $Malla
 	var ancho := 1.0 / sqrt(alto)
-	m.scale = Vector3(ancho, alto, ancho)
-	m.position = Vector3(0, alto - 1.0, 0)
+	# LA MALLA MIDE 2 DE ALTO: SE ESCALA SEGÚN EL LARGO QUE TENGA AHORA EL BLOQUE
+	var medio := largo / 2.0
+	m.scale = Vector3(ancho, alto * medio, ancho)
+	m.position = Vector3(0, (alto - 1.0) * medio, 0)
 
 # SE APLASTA UN POQUITO AL CAER
 func aplastar() -> void:
 	var m: Node3D = $Malla
 	var tw := create_tween()
-	tw.tween_property(m, "scale", Vector3(1.08, 0.9, 1.08), 0.06)
-	tw.tween_property(m, "scale", Vector3.ONE, 0.12)
+	var medio := largo / 2.0
+	tw.tween_property(m, "scale", Vector3(1.08, 0.9 * medio, 1.08), 0.06)
+	tw.tween_property(m, "scale", Vector3(1.0, medio, 1.0), 0.12)
