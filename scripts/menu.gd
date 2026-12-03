@@ -116,7 +116,7 @@ func _pantalla_niveles() -> Control:
 	_titulo_niveles = _texto("", 34)
 	v.add_child(_titulo_niveles)
 	_rejilla_niveles = GridContainer.new()
-	_rejilla_niveles.columns = 6
+	_rejilla_niveles.columns = 10   # 10 POR FILA PARA QUE QUEPAN LOS 30 NIVELES
 	_rejilla_niveles.add_theme_constant_override("h_separation", 14)
 	_rejilla_niveles.add_theme_constant_override("v_separation", 14)
 	v.add_child(_rejilla_niveles)
