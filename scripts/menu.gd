@@ -116,9 +116,8 @@ func _pantalla_niveles() -> Control:
 	_titulo_niveles = _texto("", 34)
 	v.add_child(_titulo_niveles)
 	_rejilla_niveles = GridContainer.new()
-	_rejilla_niveles.columns = 10   # 10 POR FILA PARA QUE QUEPAN LOS 30 NIVELES
-	_rejilla_niveles.add_theme_constant_override("h_separation", 14)
-	_rejilla_niveles.add_theme_constant_override("v_separation", 14)
+	_rejilla_niveles.add_theme_constant_override("h_separation", 10)
+	_rejilla_niveles.add_theme_constant_override("v_separation", 10)
 	v.add_child(_rejilla_niveles)
 	_nombre_nivel = _texto(" ", 22)
 	_nombre_nivel.add_theme_color_override("font_color", Color(0.75, 0.88, 1.0))
@@ -133,20 +132,22 @@ func _llenar_niveles() -> void:
 	_titulo_niveles.text = Idioma.t(Niveles.pack)
 	_nombre_nivel.text = " "
 	var lista := _lista_de(Niveles.pack)
+	# CON 30 NIVELES VAN 10 POR FILA (3 FILAS); CON MENOS, 6 POR FILA
+	_rejilla_niveles.columns = 10 if lista.size() > 18 else 6
 	for i in lista.size():
 		var datos: Dictionary = lista[i]
-		var b := _boton("", _jugar_nivel.bind(i), Vector2(110, 110))
+		var b := _boton("", _jugar_nivel.bind(i), Vector2(84, 84))
 		var dentro := _columna(0)
 		dentro.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		dentro.alignment = BoxContainer.ALIGNMENT_CENTER
 		dentro.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		dentro.add_child(_texto(str(i + 1), 40))
+		dentro.add_child(_texto(str(i + 1), 30))
 		var fila := HBoxContainer.new()
 		fila.alignment = BoxContainer.ALIGNMENT_CENTER
 		fila.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var ganadas := Progreso.estrellas(Niveles.pack, i)
 		for e in 3:
-			var est := _texto("★", 18)
+			var est := _texto("★", 14)
 			est.add_theme_color_override("font_color", Color(1.0, 0.85, 0.25) if e < ganadas else Color(0.3, 0.4, 0.6))
 			fila.add_child(est)
 		dentro.add_child(fila)
