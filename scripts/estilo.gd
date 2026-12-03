@@ -32,6 +32,12 @@ static func boton(b: Button, tam := 26) -> void:
 	b.focus_exited.connect(_escalar.bind(b, 1.0))
 	b.button_down.connect(_escalar.bind(b, 0.96))
 	b.button_up.connect(_escalar.bind(b, 1.05))
+	# SI EL MENÚ LE CAMBIA EL TAMAÑO, EL CENTRO SE VUELVE A CALCULAR (SI NO, EL BOTÓN QUEDA CORRIDO)
+	b.resized.connect(_centrar.bind(b))
+
+static func _centrar(b: Button) -> void:
+	if is_instance_valid(b):
+		b.pivot_offset = b.size / 2.0
 
 static func _escalar(b: Button, cuanto: float) -> void:
 	if not is_instance_valid(b) or not b.is_inside_tree():
