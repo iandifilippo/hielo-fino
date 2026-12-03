@@ -21,6 +21,7 @@ Juego de puzzle en Godot 4, en inglés y español: lleva el bloque de hielo **pa
 |---|---|
 | W A S D o flechas | Voltear el bloque (la cámara es fija) |
 | R | Reiniciar el nivel |
+| F11 | Pantalla completa |
 | Espacio | Cambiar de cubo (bloque partido) / siguiente nivel |
 | Enter | Siguiente nivel |
 | Esc | Pausa (Esc otra vez: menú principal) |
@@ -96,6 +97,8 @@ Cada integrante trabaja en su rama y todo se fusiona en `main`.
 - [x] Pack Pruebas Ian: derretir todo, hielo resbaloso, portales y colores
 - [ ] Probar el pack Pruebas Ian jugándolo
 - [x] Interruptores y puentes en Fácil, Intermedio y Difícil
+- [x] Mando, pantalla completa y progreso guardado por nombre de nivel
+- [x] El bloque cambia de tamaño (brasa y escarcha)
 - [x] Caída con física, hielo que flota, zoom de la muerte y aviso de Atascado
 
 ### Coba
