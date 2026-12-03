@@ -2,6 +2,9 @@ extends RefCounted
 
 # PAQUETE DIFÍCIL: HIELO Y GRIETAS DESDE EL PRIMER NIVEL.
 # VAN DE MÁS FÁCIL A MÁS DIFÍCIL; EL PAR SALE DEL BUSCADOR DE CAMINO MÁS CORTO
+# DESDE CIERTO NIVEL APARECEN INTERRUPTORES Y PUENTES (SIN EL PARTIDOR):
+# O = INTERRUPTOR REDONDO (CUALQUIER PARTE DEL BLOQUE),  X = DE CRUZ (SOLO PARADO),  B = PUENTE QUE EMPIEZA CERRADO
+# "interruptores" DICE QUÉ PUENTES MUEVE CADA UNO (x, z)
 
 const LISTA := [
 	{
@@ -48,16 +51,19 @@ const LISTA := [
 	},
 	{
 		"nombre": "Telaraña",
-		"par": 22,
+		"par": 28,
 		"filas": [
 			"HGMN.....NNH",
-			"HNGNNHNHNGGN",
+			"HNGNNHNHNBBN",
 			"..NNGNGNNN.N",
 			"...........H",
 			"........NG.H",
 			".....NNNGIHH",
-			"...NNNNNNHNH",
+			"...NONNNNHNH",
 		],
+		"interruptores": {
+			Vector2i(4, 6): [Vector2i(9, 1), Vector2i(10, 1)],
+		},
 	},
 	{
 		"nombre": "Un solo camino",
@@ -75,18 +81,21 @@ const LISTA := [
 	},
 	{
 		"nombre": "Vidrio roto",
-		"par": 24,
+		"par": 32,
 		"filas": [
 			"..NNNNNNGHM.",
-			"..HGHHNHNGNN",
-			"..NH......N.",
+			"..HBHHNHNGNN",
+			"..NB......N.",
 			".NHNNNNN..N.",
 			".GNHNNNN..N.",
 			".GH...IN..N.",
 			"NGH.........",
-			"NNNNNNNNNNNN",
+			"NNNNNNNNONNN",
 			"NNN.......NN",
 		],
+		"interruptores": {
+			Vector2i(8, 7): [Vector2i(3, 1), Vector2i(3, 2)],
+		},
 	},
 	{
 		"nombre": "Un solo intento",
@@ -103,7 +112,7 @@ const LISTA := [
 	},
 	{
 		"nombre": "Grietas viejas",
-		"par": 25,
+		"par": 34,
 		"filas": [
 			"......HH.HHHGGH",
 			".....GHHH.GHHHH",
@@ -111,10 +120,13 @@ const LISTA := [
 			".....H.H.G.H..H",
 			"...G.H.HHHHH..G",
 			"GGHHGH.GGGHH...",
-			"NNGHHH.GG.GG...",
-			"NIHHHH.........",
-			"NNG............",
+			"NNGHBH.GG.GG...",
+			"NIHHBH.........",
+			"NXG............",
 		],
+		"interruptores": {
+			Vector2i(1, 8): [Vector2i(4, 6), Vector2i(4, 7)],
+		},
 	},
 	{
 		"nombre": "Fisuras",
