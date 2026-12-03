@@ -84,6 +84,19 @@ const LISTA := [
 		],
 	},
 	{
+		"nombre": "Charco congelado",
+		"par": 17,
+		"filas": [
+			".......NNN.",
+			"...NNNHHNM.",
+			"...N.......",
+			"NNNNNNHNNNH",
+			"NNNNNNHNINN",
+			"NNHN...N.NN",
+			"......NNNNN",
+		],
+	},
+	{
 		"nombre": "La primera grieta",
 		"par": 17,
 		"filas": [
@@ -93,6 +106,20 @@ const LISTA := [
 			".......GHNNN",
 			".......HHNMN",
 			".........NNN",
+		],
+	},
+	{
+		"nombre": "Témpano",
+		"par": 18,
+		"filas": [
+			"......NNN..NN.",
+			"NNNNNNNNNNNHMN",
+			"......NNN....N",
+			"......NNN....N",
+			".......NN..NNN",
+			"NNN....NNHNNNN",
+			"NNNN....H.....",
+			"INNHNNHHN.....",
 		],
 	},
 	{
@@ -123,6 +150,21 @@ const LISTA := [
 		],
 	},
 	{
+		"nombre": "Puente de hielo",
+		"par": 19,
+		"filas": [
+			".........NN..",
+			"....NNHNNNNN.",
+			"....NNHNNNHH.",
+			"MNNHNNHNNNNN.",
+			".........N.N.",
+			".........N.N.",
+			".........N.N.",
+			"....NN...N.NN",
+			"....NINNNHNNN",
+		],
+	},
+	{
 		"nombre": "Sin red",
 		"par": 21,
 		"filas": [
@@ -135,6 +177,35 @@ const LISTA := [
 			".....HHGNNN",
 			".....NNNNMN",
 			".......NNNN",
+		],
+	},
+	{
+		"nombre": "Sin repetir",
+		"par": 19,
+		"filas": [
+			".NNNNNNNNHNN",
+			".N......NNNH",
+			"HNN.....NNNN",
+			"NNI.....NN.N",
+			".NN.......NH",
+			"HHN.......NN",
+			"......NNNNNN",
+			"......NNMNNH",
+		],
+	},
+	{
+		"nombre": "Cuenta los pasos",
+		"par": 20,
+		"filas": [
+			"....NNN",
+			"IHNHNNH",
+			"HNNNNNN",
+			"....HNN",
+			".....N.",
+			".....N.",
+			"NNN..N.",
+			"NNNHNHN",
+			"NHNNNNM",
 		],
 	},
 ]
