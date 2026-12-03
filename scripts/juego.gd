@@ -222,15 +222,60 @@ func _process(delta: float) -> void:
 
 # ---------- TECLAS ----------
 
-func _unhandled_input(event: InputEvent) -> void:
+# EL MANDO HACE LO MISMO QUE EL TECLADO: CRUCETA O PALANCA MUEVEN, A = ESPACIO,
+# X = REINICIAR, START = PAUSA. CADA BOTÓN SE CONVIERTE EN SU TECLA
+const BOTONES := {
+	JOY_BUTTON_DPAD_RIGHT: KEY_RIGHT, JOY_BUTTON_DPAD_LEFT: KEY_LEFT,
+	JOY_BUTTON_DPAD_UP: KEY_UP, JOY_BUTTON_DPAD_DOWN: KEY_DOWN,
+	JOY_BUTTON_A: KEY_SPACE, JOY_BUTTON_X: KEY_R, JOY_BUTTON_START: KEY_ESCAPE,
+}
+var _palanca := Vector2.ZERO      # DÓNDE ESTÁ LA PALANCA IZQUIERDA
+var _palanca_dir := Vector2i.ZERO # LA DIRECCIÓN QUE YA SE CONTÓ (PARA NO REPETIR MIENTRAS SIGUE INCLINADA)
+
+# DEVUELVE LA TECLA QUE EQUIVALE A ESTE EVENTO, O KEY_NONE
+func _tecla_de(event: InputEvent) -> Key:
 	var tecla := event as InputEventKey
-	if tecla == null or not tecla.pressed or tecla.echo:
+	if tecla != null:
+		return tecla.keycode if tecla.pressed and not tecla.echo else KEY_NONE
+	var boton := event as InputEventJoypadButton
+	if boton != null:
+		if not boton.pressed or not BOTONES.has(boton.button_index):
+			return KEY_NONE
+		var equivale: Key = BOTONES[boton.button_index]
+		return equivale
+	var eje := event as InputEventJoypadMotion
+	if eje != null and (eje.axis == JOY_AXIS_LEFT_X or eje.axis == JOY_AXIS_LEFT_Y):
+		if eje.axis == JOY_AXIS_LEFT_X:
+			_palanca.x = eje.axis_value
+		else:
+			_palanca.y = eje.axis_value
+		var dir := Vector2i.ZERO
+		if _palanca.length() > 0.6:
+			dir = Vector2i(signi(roundi(_palanca.x)), 0) if absf(_palanca.x) > absf(_palanca.y) else Vector2i(0, signi(roundi(_palanca.y)))
+		elif _palanca.length() > 0.3:
+			return KEY_NONE   # NI INCLINADA NI SUELTA: NO CAMBIA NADA
+		if dir == _palanca_dir:
+			return KEY_NONE
+		_palanca_dir = dir
+		if dir.x > 0:
+			return KEY_RIGHT
+		if dir.x < 0:
+			return KEY_LEFT
+		if dir.y < 0:
+			return KEY_UP
+		if dir.y > 0:
+			return KEY_DOWN
+	return KEY_NONE
+
+func _unhandled_input(event: InputEvent) -> void:
+	var codigo := _tecla_de(event)
+	if codigo == KEY_NONE:
 		return
 	quieto = 0.0
 	# MIENTRAS ALGO RUEDA NO SE ACEPTAN TECLAS (NI SIQUIERA R): ASÍ NINGÚN MOVIMIENTO QUEDA A MEDIAS
 	if bloque.moviendo or cubos[0].moviendo or cubos[1].moviendo:
 		return
-	match tecla.keycode:
+	match codigo:
 		KEY_R:
 			_reiniciar()
 		KEY_ESCAPE:
