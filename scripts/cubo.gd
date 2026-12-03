@@ -7,7 +7,7 @@ extends Node3D
 signal toco_agua(donde: Vector3)
 signal se_hundio
 
-const AGUA := -0.8
+const AGUA := Caida.AGUA
 
 var celda := Vector2i.ZERO
 var moviendo := false
@@ -51,6 +51,7 @@ func colocar(c: Vector2i) -> void:
 	if _anim and _anim.is_valid():
 		_anim.kill()
 	_fisica = null
+	_avisado = false
 	transform = Transform3D(Basis(), Vector3(c.x + 0.5, 0.5, c.y + 0.5))
 	moviendo = false
 	visible = true
@@ -59,6 +60,7 @@ func ocultar() -> void:
 	if _anim and _anim.is_valid():
 		_anim.kill()
 	_fisica = null
+	_avisado = false
 	moviendo = false
 	visible = false
 
@@ -82,7 +84,7 @@ func rodar(dir: Vector2i) -> void:
 	var pivote := Vector3(celda.x + 0.5, 0, celda.y + 0.5) + d3 * 0.5
 	var eje := Vector3.UP.cross(d3)
 	_anim = create_tween()
-	_anim.tween_method(_girar.bind(transform, pivote, eje), 0.0, PI / 2, 0.16)
+	_anim.tween_method(_girar.bind(transform, pivote, eje), 0.0, PI / 2, 0.16).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	await _anim.finished
 	colocar(celda + dir)
 	_flecha.visible = true
@@ -94,18 +96,22 @@ func _girar(angulo: float, inicio: Transform3D, pivote: Vector3, eje: Vector3) -
 # CAE AL AGUA CON EL IMPULSO QUE TRAÍA (caida.gd): SALPICA AL TOCAR EL AGUA Y SE HUNDE
 # (NO MARCA moviendo: ASÍ LA R FUNCIONA MIENTRAS SE HUNDE)
 var _fisica: Caida
+var _avisado := false
+var solido: Callable   # LO PONE EL JUEGO, IGUAL QUE EN EL BLOQUE
 
 func caer(hacia := Vector3.ZERO) -> void:
 	_flecha.visible = false
 	_fisica = Caida.new(self, Vector3(0.5, 0.5, 0.5))
 	var impulso := 1.0 if hacia != Vector3.ZERO else 0.0
-	_fisica.en_el_aire(hacia, 0.7 * impulso, 0.4 + 2.4 * impulso)
+	_fisica.en_el_aire(hacia, 1.2 * impulso, 1.6 * impulso)
 	_fisica.al_tocar_agua = func(donde: Vector3) -> void: toco_agua.emit(donde)
+	_fisica.solido = solido
 
 func _process(delta: float) -> void:
 	if _fisica == null:
 		return
-	if not _fisica.paso(delta):
-		_fisica = null
-		hide()
+	# SIGUE FLOTANDO HASTA QUE SE REINICIA EL NIVEL. EL AVISO SALE UNA SOLA VEZ, CUANDO YA SALPICÓ
+	_fisica.paso(delta)
+	if _fisica.listo and not _avisado:
+		_avisado = true
 		se_hundio.emit()

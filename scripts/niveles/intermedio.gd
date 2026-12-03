@@ -4,6 +4,9 @@ extends RefCounted
 # AQUÍ APARECE EL HIELO, PERO SIEMPRE QUEDA NIEVE DONDE APOYARSE.
 # LAS GRIETAS SON POCAS Y LLEGAN DESPUÉS DE CONOCER EL HIELO.
 # VAN DE MÁS FÁCIL A MÁS DIFÍCIL; EL PAR SALE DEL BUSCADOR DE CAMINO MÁS CORTO
+# DESDE CIERTO NIVEL APARECEN INTERRUPTORES Y PUENTES (SIN EL PARTIDOR):
+# O = INTERRUPTOR REDONDO (CUALQUIER PARTE DEL BLOQUE),  X = DE CRUZ (SOLO PARADO),  B = PUENTE QUE EMPIEZA CERRADO
+# "interruptores" DICE QUÉ PUENTES MUEVE CADA UNO (x, z)
 
 const LISTA := [
 	{
@@ -70,18 +73,21 @@ const LISTA := [
 	},
 	{
 		"nombre": "Patinaje",
-		"par": 16,
+		"par": 21,
 		"filas": [
 			"....NNNN",
 			"HHNNHNNN",
-			"NNHNNNNN",
-			"NNN...N.",
+			"NBHNNNNN",
+			"ONN...N.",
 			"NN....H.",
 			"N...NHNN",
 			"N...INNN",
 			"NN..NNNN",
 			"MN..NNNN",
 		],
+		"interruptores": {
+			Vector2i(0, 3): [Vector2i(1, 2)],
+		},
 	},
 	{
 		"nombre": "Charco congelado",
@@ -110,7 +116,7 @@ const LISTA := [
 	},
 	{
 		"nombre": "Témpano",
-		"par": 18,
+		"par": 24,
 		"filas": [
 			"......NNN..NN.",
 			"NNNNNNNNNNNHMN",
@@ -118,9 +124,12 @@ const LISTA := [
 			"......NNN....N",
 			".......NN..NNN",
 			"NNN....NNHNNNN",
-			"NNNN....H.....",
-			"INNHNNHHN.....",
+			"NNNO....H.....",
+			"INNHNNHBB.....",
 		],
+		"interruptores": {
+			Vector2i(3, 6): [Vector2i(7, 7), Vector2i(8, 7)],
+		},
 	},
 	{
 		"nombre": "Camino que se gasta",
@@ -137,17 +146,20 @@ const LISTA := [
 	},
 	{
 		"nombre": "Elegir ruta",
-		"par": 18,
+		"par": 21,
 		"filas": [
-			"NNNN........",
+			"NNON........",
 			"NINNHHGHH...",
-			"NNNN....HH..",
+			"NBBN....HH..",
 			"NN......GH..",
 			"NHH.....HHN.",
 			"NHHHH....NNN",
 			"NNNNHHHH.NMN",
 			"....NNNHHNNN",
 		],
+		"interruptores": {
+			Vector2i(2, 0): [Vector2i(1, 2), Vector2i(2, 2)],
+		},
 	},
 	{
 		"nombre": "Puente de hielo",
@@ -166,7 +178,7 @@ const LISTA := [
 	},
 	{
 		"nombre": "Sin red",
-		"par": 21,
+		"par": 30,
 		"filas": [
 			"NNNN.......",
 			"NINNHHGHH..",
@@ -174,10 +186,13 @@ const LISTA := [
 			".......GHNN",
 			".......HHN.",
 			".....HHHN..",
-			".....HHGNNN",
-			".....NNNNMN",
+			".....HHGNON",
+			".....NNNBMN",
 			".......NNNN",
 		],
+		"interruptores": {
+			Vector2i(9, 6): [Vector2i(8, 7)],
+		},
 	},
 	{
 		"nombre": "Sin repetir",
@@ -195,9 +210,10 @@ const LISTA := [
 	},
 	{
 		"nombre": "Cuenta los pasos",
-		"par": 20,
+		"par": 27,
+		"mensaje": "msg_pesado",
 		"filas": [
-			"....NNN",
+			"....XNN",
 			"IHNHNNH",
 			"HNNNNNN",
 			"....HNN",
@@ -205,8 +221,11 @@ const LISTA := [
 			".....N.",
 			"NNN..N.",
 			"NNNHNHN",
-			"NHNNNNM",
+			"NHBNNNM",
 		],
+		"interruptores": {
+			Vector2i(4, 0): [Vector2i(2, 8)],
+		},
 	},
 	{
 		"nombre": "Río congelado",
@@ -223,18 +242,21 @@ const LISTA := [
 	},
 	{
 		"nombre": "Glaciar",
-		"par": 21,
+		"par": 27,
 		"filas": [
 			".NNNNNNNN....",
 			"NN..NN..H....",
-			"NN...N..NNNH.",
+			"NN...N..BNNH.",
 			"NN...N..HNNHN",
 			"NN...N...NHNN",
 			"NN...N.....NN",
 			"NN..INNN..NNN",
 			"NNNNHNNN..MNH",
-			"NNNNNHN...NNN",
+			"NONNNHN...NNN",
 		],
+		"interruptores": {
+			Vector2i(1, 8): [Vector2i(8, 2)],
+		},
 	},
 	{
 		"nombre": "Brillo azul",
@@ -252,18 +274,21 @@ const LISTA := [
 	},
 	{
 		"nombre": "Aliento frío",
-		"par": 21,
+		"par": 28,
 		"filas": [
 			"NNN.....NNN.",
-			"HHNHNNNHNNN.",
+			"HHNHXNNHNNN.",
 			"NGN.....NNN.",
 			"HGI..NNHNHN.",
 			".....N......",
-			".....H......",
-			"HMHHGHNNNNNN",
+			".....B......",
+			"HMHHGBNNNNNN",
 			"NNN..NNNNNNN",
 			"NNN..NN...NN",
 		],
+		"interruptores": {
+			Vector2i(4, 1): [Vector2i(5, 5), Vector2i(5, 6)],
+		},
 	},
 	{
 		"nombre": "Camino de vidrio",
@@ -280,7 +305,7 @@ const LISTA := [
 	},
 	{
 		"nombre": "Escarcha doble",
-		"par": 21,
+		"par": 23,
 		"filas": [
 			"NH........",
 			"NH........",
@@ -290,8 +315,11 @@ const LISTA := [
 			"N......NH.",
 			"NN.....NN.",
 			"NN..HNHNNN",
-			"NNNGHGNNNN",
+			"NNBGHGNNNO",
 		],
+		"interruptores": {
+			Vector2i(9, 8): [Vector2i(2, 8)],
+		},
 	},
 	{
 		"nombre": "El deshielo",
@@ -310,16 +338,19 @@ const LISTA := [
 	},
 	{
 		"nombre": "La orilla",
-		"par": 20,
+		"par": 25,
 		"filas": [
 			"......NNNN.",
 			"......MNGH.",
 			".........H.",
 			"NNHH.....H.",
-			"NHNN....NHG",
-			"NHHNNGHNNNN",
+			"NHNX....NHG",
+			"NHHNNGHNNBB",
 			"HN.I....NNH",
 		],
+		"interruptores": {
+			Vector2i(3, 4): [Vector2i(9, 5), Vector2i(10, 5)],
+		},
 	},
 	{
 		"nombre": "Iceberg",
@@ -337,7 +368,7 @@ const LISTA := [
 	},
 	{
 		"nombre": "Cristales",
-		"par": 23,
+		"par": 25,
 		"filas": [
 			"NN.NNNNNNNH",
 			"NNNHNNNNNGN",
@@ -345,10 +376,13 @@ const LISTA := [
 			"MNNH....NNN",
 			".........NN",
 			".........HG",
-			"...NN....HN",
+			"...NO....HN",
 			"..IHN....NH",
-			"..NNNNHNNHN",
+			"..NNNBHNNHN",
 		],
+		"interruptores": {
+			Vector2i(4, 6): [Vector2i(5, 8)],
+		},
 	},
 	{
 		"nombre": "Pista resbalosa",
@@ -368,18 +402,21 @@ const LISTA := [
 	},
 	{
 		"nombre": "Invierno largo",
-		"par": 25,
+		"par": 33,
 		"filas": [
 			"....GNN.......",
 			"NNN.INN.......",
 			"NNN.N.H....NNN",
 			"NNH.NHNHGGNNNH",
-			"NNH...N....NNH",
-			"NNN..NHNHNNN.N",
+			"NNH...N....NXH",
+			"NNN..BHNHNNN.N",
 			"NGH..NN.......",
 			"NNMHHNN.......",
 			".H.HNN........",
 		],
+		"interruptores": {
+			Vector2i(12, 4): [Vector2i(5, 5)],
+		},
 	},
 	{
 		"nombre": "Bajo cero",
@@ -398,7 +435,7 @@ const LISTA := [
 	},
 	{
 		"nombre": "Ventanas de hielo",
-		"par": 25,
+		"par": 29,
 		"filas": [
 			"HNGNHNN.....",
 			"NNM..GN.....",
@@ -406,9 +443,12 @@ const LISTA := [
 			".....N...IHN",
 			"...NHNN..HNH",
 			"...NNNN..NNN",
-			"...NHNN....N",
+			"...BBNO....N",
 			"...NNHNHHNNN",
 		],
+		"interruptores": {
+			Vector2i(6, 6): [Vector2i(3, 6), Vector2i(4, 6)],
+		},
 	},
 	{
 		"nombre": "Última capa",

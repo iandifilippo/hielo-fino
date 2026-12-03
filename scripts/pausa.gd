@@ -48,6 +48,12 @@ func _ready() -> void:
 	pista.add_theme_font_size_override("font_size", 18)
 	pista.modulate = Color(0.75, 0.88, 1.0)
 	caja.add_child(pista)
+	var controles := Label.new()
+	controles.text = Idioma.t("controles")
+	controles.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	controles.add_theme_font_size_override("font_size", 16)
+	controles.modulate = Color(0.75, 0.88, 1.0, 0.8)
+	caja.add_child(controles)
 
 func _boton(texto: String, accion: Callable) -> Button:
 	var b := Button.new()
@@ -59,6 +65,9 @@ func _boton(texto: String, accion: Callable) -> Button:
 
 func abrir() -> void:
 	visible = true
+	# APARECE SUAVE EN VEZ DE SALIR DE GOLPE
+	modulate.a = 0.0
+	create_tween().tween_property(self, "modulate:a", 1.0, 0.18).set_trans(Tween.TRANS_SINE)
 	get_tree().paused = true
 	_continuar.grab_focus()
 

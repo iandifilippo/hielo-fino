@@ -5,7 +5,7 @@ extends Control
 
 # EL JUEGO SE CARGA AL ABRIR EL MENÚ Y NO AL HACER CLIC
 const JUEGO := preload("res://escenas/juego.tscn")
-const MODOS := ["facil", "intermedio", "dificil", "reto", "extension", "troll"]
+const MODOS := ["facil", "intermedio", "dificil", "reto", "extension", "troll", "pruebas"]
 const TITULO := "THIN ICE"
 
 static var _abrir_ajustes := false   # AL CAMBIAR DE IDIOMA EL MENÚ SE RECARGA Y VUELVE A AJUSTES
@@ -21,6 +21,7 @@ var _nombre_nivel: Label
 var _vol_musica: Label
 var _vol_efectos: Label
 var _caja: VBoxContainer
+var _boton_pantalla: Button
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -105,6 +106,9 @@ func _pantalla_modos() -> Control:
 		if m == "troll":
 			tarjeta.add_theme_stylebox_override("normal", Estilo.caja(Color(0.22, 0.12, 0.36), Color(0.75, 0.5, 1.0)))
 			tarjeta.add_theme_stylebox_override("hover", Estilo.caja(Color(0.32, 0.18, 0.5), Color(0.9, 0.75, 1.0)))
+		elif m == "pruebas":
+			tarjeta.add_theme_stylebox_override("normal", Estilo.caja(Color(0.08, 0.28, 0.3), Color(0.4, 0.9, 0.85)))
+			tarjeta.add_theme_stylebox_override("hover", Estilo.caja(Color(0.12, 0.4, 0.42), Color(0.7, 1.0, 0.95)))
 		rejilla.add_child(tarjeta)
 		if not _foco.has("modos"):
 			_foco["modos"] = tarjeta
@@ -166,6 +170,9 @@ func _pantalla_ajustes() -> Control:
 	v.add_child(_texto(Idioma.t("ajustes"), 40))
 	var idioma := _boton("%s:  %s" % [Idioma.t("idioma"), Idioma.t("nombre_idioma")], _cambiar_idioma, Vector2(420, 60))
 	v.add_child(idioma)
+	_boton_pantalla = _boton("", _cambiar_pantalla, Vector2(420, 60))
+	v.add_child(_boton_pantalla)
+	_pintar_pantalla()
 	_vol_musica = _texto("", 24)
 	v.add_child(_fila_volumen(Idioma.t("musica"), _vol_musica, _mover_musica))
 	_vol_efectos = _texto("", 24)
@@ -187,6 +194,13 @@ func _fila_volumen(nombre: String, valor: Label, mover: Callable) -> Control:
 	fila.add_child(valor)
 	fila.add_child(_boton("+", mover.bind(0.1), Vector2(60, 52)))
 	return fila
+
+func _cambiar_pantalla() -> void:
+	Pantalla.alternar()
+	_pintar_pantalla()
+
+func _pintar_pantalla() -> void:
+	_boton_pantalla.text = "%s:  %s" % [Idioma.t("pantalla"), Idioma.t("si" if Pantalla.completa() else "no")]
 
 func _mover_musica(cuanto: float) -> void:
 	Musica.poner_volumen_musica(Musica.volumen_musica() + cuanto)

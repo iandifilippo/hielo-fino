@@ -21,6 +21,7 @@ Juego de puzzle en Godot 4, en inglés y español: lleva el bloque de hielo **pa
 |---|---|
 | W A S D o flechas | Voltear el bloque (la cámara es fija) |
 | R | Reiniciar el nivel |
+| F11 | Pantalla completa |
 | Espacio | Cambiar de cubo (bloque partido) / siguiente nivel |
 | Enter | Siguiente nivel |
 | Esc | Pausa (Esc otra vez: menú principal) |
@@ -31,10 +32,12 @@ Juego de puzzle en Godot 4, en inglés y español: lleva el bloque de hielo **pa
 - **Intermedio:** 30 niveles que van presentando el hielo y, más adelante, unas pocas grietas, con nieve donde apoyarse.
 - **Difícil:** 30 niveles con hielo y grietas.
 - En Fácil, Intermedio y Difícil los niveles van de más fácil a más difícil.
+- Los interruptores y los puentes ya salen en esos tres modos (sin el partidor): en Fácil desde el nivel 15, en Intermedio desde el 6 y en Difícil desde el 4, solo en algunos niveles.
 - **Reto:** 5 niveles contra el reloj.
 - **Extensión:** 6 niveles con interruptores, puentes, el partidor y un laberinto con paredes.
 - En el menú se elige el modo y luego el nivel; cada nivel muestra las estrellas ganadas. En **Settings / Ajustes** se cambia el idioma y el volumen.
 - **Troll:** 6 niveles muy difíciles con casillas frágiles, interruptores de una sola vía y trampas.
+- **Pruebas Ian:** 16 niveles para probar mecánicas nuevas: derretir todo el hielo, hielo resbaloso, portales, puertas de color y el bloque que cambia de tamaño (la brasa lo derrite, la escarcha lo hace crecer y el hoyo pide un tamaño).
 
 ## Renderizador y web
 
@@ -91,6 +94,12 @@ Cada integrante trabaja en su rama y todo se fusiona en `main`.
 - [x] Casilla frágil, puente abierto e interruptores que solo abren o solo cierran
 - [x] Niveles Troll (6 en total)
 - [x] Fácil, Intermedio y Difícil con 30 niveles cada uno, con el par verificado
+- [x] Pack Pruebas Ian: derretir todo, hielo resbaloso, portales y colores
+- [ ] Probar el pack Pruebas Ian jugándolo
+- [x] Interruptores y puentes en Fácil, Intermedio y Difícil
+- [x] Mando, pantalla completa y progreso guardado por nombre de nivel
+- [x] El bloque cambia de tamaño (brasa y escarcha)
+- [x] Caída con física, hielo que flota, zoom de la muerte y aviso de Atascado
 
 ### Coba
 

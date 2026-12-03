@@ -29,6 +29,7 @@ var _etiqueta: Label
 var _anim_etiqueta: Tween
 
 func _ready() -> void:
+	Pantalla.aplicar_guardado()   # ESTE NODO VIVE DESDE QUE ABRE EL JUEGO: BUEN SITIO PARA ESTO
 	_cargar_ajustes()
 	_aplicar("Musica", _musica)
 	_aplicar("Efectos", _efectos)
@@ -46,6 +47,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if tecla == null or not tecla.pressed or tecla.echo:
 		return
 	match tecla.keycode:
+		KEY_F11:
+			Pantalla.alternar()
 		KEY_MINUS, KEY_KP_SUBTRACT:
 			poner_volumen_musica(snappedf(_musica - PASO, PASO))
 			_mostrar_volumen()

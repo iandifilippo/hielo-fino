@@ -13,9 +13,13 @@ const DIFICIL := preload("res://scripts/niveles/dificil.gd")
 const RETO := preload("res://scripts/niveles/reto.gd")
 const EXTENSION := preload("res://scripts/niveles/extension.gd")
 const TROLL := preload("res://scripts/niveles/troll.gd")
+const PRUEBAS := preload("res://scripts/niveles/pruebas.gd")
 
 static func lista() -> Array:
-	match pack:
+	return lista_de(pack)
+
+static func lista_de(cual: String) -> Array:
+	match cual:
 		"facil":
 			return FACIL.LISTA
 		"intermedio":
@@ -28,6 +32,8 @@ static func lista() -> Array:
 			return EXTENSION.LISTA
 		"troll":
 			return TROLL.LISTA
+		"pruebas":
+			return PRUEBAS.LISTA
 	return []
 
 static func nivel() -> Dictionary:

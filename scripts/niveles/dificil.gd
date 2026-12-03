@@ -2,6 +2,9 @@ extends RefCounted
 
 # PAQUETE DIFÍCIL: HIELO Y GRIETAS DESDE EL PRIMER NIVEL.
 # VAN DE MÁS FÁCIL A MÁS DIFÍCIL; EL PAR SALE DEL BUSCADOR DE CAMINO MÁS CORTO
+# DESDE CIERTO NIVEL APARECEN INTERRUPTORES Y PUENTES (SIN EL PARTIDOR):
+# O = INTERRUPTOR REDONDO (CUALQUIER PARTE DEL BLOQUE),  X = DE CRUZ (SOLO PARADO),  B = PUENTE QUE EMPIEZA CERRADO
+# "interruptores" DICE QUÉ PUENTES MUEVE CADA UNO (x, z)
 
 const LISTA := [
 	{
@@ -48,16 +51,19 @@ const LISTA := [
 	},
 	{
 		"nombre": "Telaraña",
-		"par": 22,
+		"par": 28,
 		"filas": [
 			"HGMN.....NNH",
-			"HNGNNHNHNGGN",
+			"HNGNNHNHNBBN",
 			"..NNGNGNNN.N",
 			"...........H",
 			"........NG.H",
 			".....NNNGIHH",
-			"...NNNNNNHNH",
+			"...NONNNNHNH",
 		],
+		"interruptores": {
+			Vector2i(4, 6): [Vector2i(9, 1), Vector2i(10, 1)],
+		},
 	},
 	{
 		"nombre": "Un solo camino",
@@ -75,18 +81,21 @@ const LISTA := [
 	},
 	{
 		"nombre": "Vidrio roto",
-		"par": 24,
+		"par": 32,
 		"filas": [
 			"..NNNNNNGHM.",
-			"..HGHHNHNGNN",
-			"..NH......N.",
+			"..HBHHNHNGNN",
+			"..NB......N.",
 			".NHNNNNN..N.",
 			".GNHNNNN..N.",
 			".GH...IN..N.",
 			"NGH.........",
-			"NNNNNNNNNNNN",
+			"NNNNNNNNONNN",
 			"NNN.......NN",
 		],
+		"interruptores": {
+			Vector2i(8, 7): [Vector2i(3, 1), Vector2i(3, 2)],
+		},
 	},
 	{
 		"nombre": "Un solo intento",
@@ -103,7 +112,7 @@ const LISTA := [
 	},
 	{
 		"nombre": "Grietas viejas",
-		"par": 25,
+		"par": 34,
 		"filas": [
 			"......HH.HHHGGH",
 			".....GHHH.GHHHH",
@@ -111,10 +120,13 @@ const LISTA := [
 			".....H.H.G.H..H",
 			"...G.H.HHHHH..G",
 			"GGHHGH.GGGHH...",
-			"NNGHHH.GG.GG...",
-			"NIHHHH.........",
-			"NNG............",
+			"NNGHBH.GG.GG...",
+			"NIHHBH.........",
+			"NXG............",
 		],
+		"interruptores": {
+			Vector2i(1, 8): [Vector2i(4, 6), Vector2i(4, 7)],
+		},
 	},
 	{
 		"nombre": "Fisuras",
@@ -131,18 +143,21 @@ const LISTA := [
 	},
 	{
 		"nombre": "Suelo frágil",
-		"par": 27,
+		"par": 31,
 		"filas": [
-			"NNN........GHG",
+			"NBN........GHG",
 			"HNNHHHNNGNNHHH",
 			"..N........HNI",
 			"..N...........",
-			"..N.........N.",
+			"..O.........N.",
 			"..GNN......NN.",
 			"..GHHNNNNNNNN.",
 			"..N....NMGNNN.",
 			"..N.....NNNHN.",
 		],
+		"interruptores": {
+			Vector2i(2, 4): [Vector2i(1, 0)],
+		},
 	},
 	{
 		"nombre": "Mil grietas",
@@ -199,10 +214,10 @@ const LISTA := [
 	},
 	{
 		"nombre": "Mosaico",
-		"par": 28,
+		"par": 32,
 		"filas": [
-			".....GHGN",
-			"HGN..NHHN",
+			".....GHGO",
+			"HGN..NBHN",
 			"NHG..IHNH",
 			"GHHGGGN..",
 			".G.......",
@@ -210,6 +225,9 @@ const LISTA := [
 			"NH....GHN",
 			"MNNHHNHNN",
 		],
+		"interruptores": {
+			Vector2i(8, 0): [Vector2i(6, 1)],
+		},
 	},
 	{
 		"nombre": "A la deriva",
@@ -315,17 +333,20 @@ const LISTA := [
 	},
 	{
 		"nombre": "Polo norte",
-		"par": 34,
+		"par": 42,
 		"filas": [
 			".......NNNN....",
 			".......HHGGHGGN",
 			"NNGNHNNGN....HM",
-			"HN..N........GN",
+			"HN..N........BB",
 			"HNH.NH.......GN",
 			"GHG.HN......GNN",
 			".NHHIH......HGH",
-			".NGNNN......HNG",
+			".NGNNO......HNG",
 		],
+		"interruptores": {
+			Vector2i(5, 7): [Vector2i(13, 3), Vector2i(14, 3)],
+		},
 	},
 	{
 		"nombre": "Pasos contados",
@@ -371,17 +392,20 @@ const LISTA := [
 	},
 	{
 		"nombre": "Sin margen",
-		"par": 34,
+		"par": 40,
 		"filas": [
 			".......NHNN....",
 			".......HGGNGNHG",
 			"NHGGHHGHN....NM",
 			"HH..G........GH",
-			"HNN.NH.......GH",
-			"HHG.NN......GGN",
-			".HGGIN......HHN",
+			"HNN.NH.......BH",
+			"HHG.NN......GBN",
+			".HGGIO......HHN",
 			".NNGNN......GHN",
 		],
+		"interruptores": {
+			Vector2i(5, 6): [Vector2i(13, 4), Vector2i(13, 5)],
+		},
 	},
 	{
 		"nombre": "Rompehielos",
@@ -401,19 +425,22 @@ const LISTA := [
 	},
 	{
 		"nombre": "Todo o nada",
-		"par": 35,
+		"par": 41,
 		"filas": [
 			"NNNGNHGNGNNI..",
-			"NNNG....NNNN..",
+			"NNNG....NNNX..",
 			"...H....GNGH..",
 			"...H....NNNN..",
 			"..GG..........",
 			"..GH..........",
 			"..H.....NGHNHG",
-			"HHHNHNHGNH...H",
+			"HHHNHNHBBB...H",
 			"NMNNNN.......G",
 			"NN..NGHNHGGNHN",
 		],
+		"interruptores": {
+			Vector2i(11, 1): [Vector2i(7, 7), Vector2i(8, 7), Vector2i(9, 7)],
+		},
 	},
 	{
 		"nombre": "El final",
