@@ -82,4 +82,55 @@ const LISTA := [
 			"....NMN",
 		],
 	},
+	{
+		"nombre": "Del otro lado",
+		"par": 9,
+		"mensaje": "msg_portal",
+		"filas": [
+			"WNW...NNNN",
+			"NNN...MNNW",
+			"NNN...NNNN",
+			"..........",
+			"....NNNW..",
+			"....INNN..",
+			"....NNNN..",
+		],
+		"portales": [
+			[Vector2i(7, 4), Vector2i(0, 0)],
+			[Vector2i(2, 0), Vector2i(9, 1)],
+		],
+	},
+	{
+		"nombre": "Salto doble",
+		"par": 14,
+		"filas": [
+			"NNN......NNNN",
+			"NNM.NNNN.WNNW",
+			"NWN.NINN.NNNN",
+			"....NNWN.....",
+		],
+		"portales": [
+			[Vector2i(6, 3), Vector2i(9, 1)],
+			[Vector2i(12, 1), Vector2i(1, 2)],
+		],
+	},
+	{
+		"nombre": "Tres portales",
+		"par": 20,
+		"filas": [
+			"NNNN.....",
+			"NWNI.NNWN",
+			"NNNN.NNNW",
+			".....NNWN",
+			".........",
+			"....WNNW.",
+			"....NNNN.",
+			"....NMNN.",
+		],
+		"portales": [
+			[Vector2i(1, 1), Vector2i(7, 1)],
+			[Vector2i(8, 2), Vector2i(7, 5)],
+			[Vector2i(4, 5), Vector2i(7, 3)],
+		],
+	},
 ]
