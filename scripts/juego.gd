@@ -39,6 +39,8 @@ func _ready() -> void:
 	bloque.toco_agua.connect(_al_tocar_agua)
 	bloque.se_hundio.connect(_al_hundirse)
 	bloque.solido = _firme
+	# EL AGUA VA A LA ALTURA QUE USA LA CAÍDA (UN SOLO NÚMERO PARA LAS DOS COSAS)
+	($Agua as Node3D).position.y = Caida.AGUA
 	hud.victoria.estrella_mostrada.connect(_al_mostrar_estrella)
 	# LOS DOS CUBOS SE CREAN UNA VEZ CON EL MISMO HIELO DEL BLOQUE
 	var hielo: Material = (bloque.get_node("Malla") as MeshInstance3D).mesh.surface_get_material(0)

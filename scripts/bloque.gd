@@ -10,7 +10,7 @@ signal aparecio
 signal toco_agua(donde: Vector3)
 signal se_hundio
 
-const AGUA := -0.8           # ALTURA DEL AGUA (NODO Agua EN juego.tscn)
+const AGUA := Caida.AGUA     # ALTURA DEL AGUA (EL NODO Agua DE juego.tscn LA TOMA AL EMPEZAR)
  
 @export var duracion := 0.2   # segundos por volteo
  

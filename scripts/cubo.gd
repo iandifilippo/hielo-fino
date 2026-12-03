@@ -7,7 +7,7 @@ extends Node3D
 signal toco_agua(donde: Vector3)
 signal se_hundio
 
-const AGUA := -0.8
+const AGUA := Caida.AGUA
 
 var celda := Vector2i.ZERO
 var moviendo := false

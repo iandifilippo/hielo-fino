@@ -112,10 +112,10 @@ func temblar() -> void:
 # SUBE DESDE EL AGUA AL EMPEZAR EL NIVEL
 func entrar(retraso: float) -> void:
 	var destino := position.y
-	position.y = destino - 1.5
+	position.y = Caida.AGUA - 0.5
 	var tw := create_tween()
 	tw.tween_interval(retraso)
-	tw.tween_property(self, "position:y", destino, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(self, "position:y", destino, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 # LA META BRILLA Y LATE PARA QUE EL OJO SE VAYA A ELLA.
 # LATE EL BRILLO DEL MATERIAL, SIN LUZ EXTRA: UNA OmniLight3D EN COMPATIBILITY BAJA MUCHO LOS FPS
@@ -154,7 +154,7 @@ func _hacer_fragil() -> void:
 func desplomar() -> void:
 	roto = true
 	var tw := create_tween()
-	tw.tween_property(self, "position:y", _y - 3.2, 0.7).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_property(self, "position:y", Caida.AGUA - 2.0, 0.9).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tw.tween_callback(hide)
 
 # PUENTE: TABLAS MÁS OSCURAS. EMPIEZA CERRADO (ESCONDIDO BAJO EL AGUA)
@@ -236,11 +236,11 @@ func poner_abierto(valor: bool) -> void:
 	abierto = valor
 	var tw := create_tween()
 	if abierto:
-		position.y = _y - 1.2
+		position.y = Caida.AGUA - 0.5
 		visible = true
-		tw.tween_property(self, "position:y", _y, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		tw.tween_property(self, "position:y", _y, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	else:
-		tw.tween_property(self, "position:y", _y - 1.2, 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tw.tween_property(self, "position:y", Caida.AGUA - 0.5, 0.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		tw.tween_callback(hide)
 
 # ---------- PRUEBAS IAN ----------
