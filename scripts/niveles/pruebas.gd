@@ -291,6 +291,103 @@ const LISTA := [
 		],
 	},
 	{
+		"nombre": "Atajo morado",
+		"par": 21,
+		"filas": [
+			".N.....N.",
+			"NN..N..NN",
+			"NNNNNNNNN",
+			"MN.NNN.NI",
+			"NNNN.NNNN",
+			".WNN.NNN.",
+			"..N...W..",
+		],
+		"portales": [
+			[Vector2i(6, 6), Vector2i(1, 5)],
+		],
+	},
+	{
+		"nombre": "Ida sin vuelta",
+		"par": 24,
+		"filas": [
+			"..NMNNNNNN",
+			"NNNN..N.NN",
+			"NNN...N.NW",
+			"NNN...N.NN",
+			"WNNN..N.NN",
+			"..NINNNNNN",
+		],
+		"portales": [
+			[Vector2i(9, 2), Vector2i(0, 4)],
+		],
+	},
+	{
+		"nombre": "Puertas gemelas",
+		"par": 27,
+		"filas": [
+			"NNNNNNNNMW",
+			"N.N....N.N",
+			"NNN....NNN",
+			"NNN....NNN",
+			"NNN....NNN",
+			"NWN....NNN",
+			"N.N....N.N",
+			"NINNNNNNNN",
+		],
+		"portales": [
+			[Vector2i(9, 0), Vector2i(1, 5)],
+		],
+	},
+	{
+		"nombre": "Salto triple",
+		"par": 30,
+		"filas": [
+			"NNIN..NMNN",
+			"NNNN..NNNN",
+			"NN.NNNN.NN",
+			"NN.N..N.NN",
+			"NNN....NNN",
+			"WNNNNNWNNN",
+		],
+		"portales": [
+			[Vector2i(0, 5), Vector2i(6, 5)],
+		],
+	},
+	{
+		"nombre": "Red de portales",
+		"par": 31,
+		"filas": [
+			"NN..NN",
+			"NN..NN",
+			"N.NW.N",
+			"WNNNWN",
+			"NW..NN",
+			"WNNNNN",
+			"MW..NI",
+		],
+		"portales": [
+			[Vector2i(3, 2), Vector2i(4, 3)],
+			[Vector2i(0, 3), Vector2i(1, 6)],
+			[Vector2i(0, 5), Vector2i(1, 4)],
+		],
+	},
+	{
+		"nombre": "Agujero de gusano",
+		"par": 31,
+		"filas": [
+			"NNN.WNIN",
+			"N.WNN.NN",
+			"NNNNNWNN",
+			"WN.WNN.N",
+			"NMNN.NWN",
+		],
+		"portales": [
+			[Vector2i(3, 3), Vector2i(0, 3)],
+			[Vector2i(5, 2), Vector2i(4, 0)],
+			[Vector2i(6, 4), Vector2i(2, 1)],
+		],
+	},
+	{
 		"nombre": "Rojo pasa",
 		"par": 13,
 		"mensaje": "msg_color",
