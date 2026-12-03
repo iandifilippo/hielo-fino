@@ -127,7 +127,9 @@ func _pantalla_niveles() -> Control:
 
 # UN BLOQUE DE HIELO POR NIVEL, CON SU NÚMERO Y SUS ESTRELLAS. AL PASAR POR ENCIMA SALE EL NOMBRE
 func _llenar_niveles() -> void:
+	# SE SACAN YA DE LA REJILLA PARA QUE EL TAMAÑO DEL MENÚ SE CALCULE SIN ELLOS
 	for hijo in _rejilla_niveles.get_children():
+		_rejilla_niveles.remove_child(hijo)
 		hijo.queue_free()
 	_titulo_niveles.text = Idioma.t(Niveles.pack)
 	_nombre_nivel.text = " "
@@ -220,14 +222,14 @@ func _mostrar(nombre: String) -> void:
 		(_foco[nombre] as Control).grab_focus.call_deferred()
 	_ajustar.call_deferred()
 
-# SI LA PANTALLA NO CABE A LO ALTO (VENTANAS BAJITAS), SE ACHICA TODO EL MENÚ HASTA QUE QUEPA
+# SI EL MENÚ NO CABE A LO ALTO O A LO ANCHO, SE ACHICA TODO HASTA QUE QUEPA
 func _ajustar() -> void:
 	if _caja == null:
 		return
-	var alto := _caja.get_combined_minimum_size().y
-	var disponible := get_viewport_rect().size.y * 0.94
-	var escala := minf(1.0, disponible / maxf(alto, 1.0))
-	_caja.pivot_offset = _caja.get_combined_minimum_size() / 2.0
+	var tam := _caja.get_combined_minimum_size()
+	var disponible := get_viewport_rect().size * Vector2(0.94, 0.9)
+	var escala := minf(1.0, minf(disponible.x / maxf(tam.x, 1.0), disponible.y / maxf(tam.y, 1.0)))
+	_caja.pivot_offset = tam / 2.0
 	_caja.scale = Vector2(escala, escala)
 
 func _elegir_modo(pack: String) -> void:
