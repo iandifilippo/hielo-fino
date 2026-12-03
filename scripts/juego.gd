@@ -267,6 +267,7 @@ func mover(dir: Vector2i) -> void:
 		if _tapa(c):
 			camara.sacudir(0.02)
 			sonidos.tocar("golpe", 0.6)
+			bloque.topar(dir)
 			return
 	var cae := false
 	for c in nuevas:

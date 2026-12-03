@@ -104,6 +104,17 @@ func _rodar(angulo: float, inicio: Transform3D, pivote: Vector3, eje: Vector3) -
 
 # ---------- PRUEBAS IAN ----------
 
+# CONTRA UNA PARED: SE INCLINA UN POQUITO HACIA ELLA Y VUELVE (SE SIENTE EL TOPE)
+func topar(dir: Vector2i) -> void:
+	moviendo = true
+	var origen := position
+	var tw := create_tween()
+	tw.tween_property(self, "position", origen + Vector3(dir.x, 0, dir.y) * 0.1, 0.06).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(self, "position", origen, 0.1).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	await tw.finished
+	position = origen
+	moviendo = false
+
 # EN HIELO RESBALOSO SE DESLIZA UNA CASILLA SIN VOLTEARSE
 func deslizar(dir: Vector2i) -> void:
 	moviendo = true
