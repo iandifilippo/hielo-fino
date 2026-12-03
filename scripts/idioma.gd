@@ -51,6 +51,8 @@ const TEXTOS := {
 	"msg_resbaloso": ["Shiny ice: you slide until something stops you", "Hielo brillante: resbalas hasta que algo te frene"],
 	"msg_portal": ["Stand on a portal to come out through its pair", "Párate en un portal para salir por su pareja"],
 	"msg_color": ["Paint the block to open the doors of that color", "Pinta el bloque para abrir las puertas de ese color"],
+	"msg_interruptor": ["Step on the round switch to raise the bridge", "Pisa el interruptor redondo para subir el puente"],
+	"msg_pesado": ["The cross switch only works with the block STANDING on it", "El interruptor de cruz solo funciona con el bloque PARADO encima"],
 	"faltan": ["Ice left: %d", "Hielo que falta: %d"],
 	"ayuda_mover": ["Use W A S D or the arrows to flip the block", "Usa  W A S D  o las flechas para voltear el bloque"],
 	"espacio_cubo": ["Space switches cube", "Espacio cambia de cubo"],
