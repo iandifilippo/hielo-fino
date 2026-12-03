@@ -5,7 +5,7 @@ extends Control
 
 # EL JUEGO SE CARGA AL ABRIR EL MENÚ Y NO AL HACER CLIC
 const JUEGO := preload("res://escenas/juego.tscn")
-const MODOS := ["facil", "intermedio", "dificil", "reto", "extension", "troll"]
+const MODOS := ["facil", "intermedio", "dificil", "reto", "extension", "troll", "pruebas"]
 const TITULO := "THIN ICE"
 
 static var _abrir_ajustes := false   # AL CAMBIAR DE IDIOMA EL MENÚ SE RECARGA Y VUELVE A AJUSTES
@@ -105,6 +105,9 @@ func _pantalla_modos() -> Control:
 		if m == "troll":
 			tarjeta.add_theme_stylebox_override("normal", Estilo.caja(Color(0.22, 0.12, 0.36), Color(0.75, 0.5, 1.0)))
 			tarjeta.add_theme_stylebox_override("hover", Estilo.caja(Color(0.32, 0.18, 0.5), Color(0.9, 0.75, 1.0)))
+		elif m == "pruebas":
+			tarjeta.add_theme_stylebox_override("normal", Estilo.caja(Color(0.08, 0.28, 0.3), Color(0.4, 0.9, 0.85)))
+			tarjeta.add_theme_stylebox_override("hover", Estilo.caja(Color(0.12, 0.4, 0.42), Color(0.7, 1.0, 0.95)))
 		rejilla.add_child(tarjeta)
 		if not _foco.has("modos"):
 			_foco["modos"] = tarjeta

@@ -107,6 +107,7 @@ const NIVELES_EN := {
 	"Laberinto de hielo": "Ice maze",
 	"Naranja": "Orange", "El falso atajo": "The fake shortcut", "Islas": "Islands",
 	"El laberinto": "The maze", "La cruz": "The cross",
+	"Derrite todo": "Melt it all", "Sin dejar rastro": "Leave no trace", "Hasta el último": "Every last one",
 }
 
 static func t(clave: String) -> String:

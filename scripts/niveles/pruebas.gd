@@ -1,0 +1,48 @@
+extends RefCounted
+
+# PAQUETE PRUEBAS IAN: MECÁNICAS NUEVAS. TRES NIVELES DE CADA UNA, DE MÁS FÁCIL A MÁS DIFÍCIL.
+# LETRAS NUEVAS (ADEMÁS DE LAS DE SIEMPRE):
+# R = HIELO RESBALOSO: EL BLOQUE SE DESLIZA SIN VOLTEARSE HASTA CHOCAR CON UNA PARED O SALIR DEL HIELO
+# W = PORTAL: PARADO ENCIMA, EL BLOQUE SALE PARADO POR SU PAREJA ("portales")
+# C = PINTURA: TIÑE EL BLOQUE DE SU COLOR,  K = PUERTA: SOLO PASA EL BLOQUE DE SU COLOR ("colores")
+# "derretir_todo": EL HIELO AGUANTA UNA SOLA VEZ Y LA META SOLO CUENTA SI YA NO QUEDA HIELO
+# EL PAR DE CADA NIVEL SE SACÓ CON UN BUSCADOR DE CAMINO MÁS CORTO
+
+const LISTA := [
+	{
+		"nombre": "Derrite todo",
+		"par": 7,
+		"mensaje": "msg_derretir",
+		"derretir_todo": true,
+		"filas": [
+			"GGG.",
+			"GGG.",
+			"GGG.",
+			"IGGM",
+		],
+	},
+	{
+		"nombre": "Sin dejar rastro",
+		"par": 11,
+		"derretir_todo": true,
+		"filas": [
+			"MGGIGG",
+			"GGGGGG",
+			"GGGG..",
+			"GGGG..",
+		],
+	},
+	{
+		"nombre": "Hasta el último",
+		"par": 16,
+		"derretir_todo": true,
+		"filas": [
+			"GGGG..",
+			"GGGG..",
+			"GGGG..",
+			"GGGIGG",
+			"GGGGGG",
+			"GGGM..",
+		],
+	},
+]
