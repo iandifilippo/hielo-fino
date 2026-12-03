@@ -25,6 +25,19 @@ static func boton(b: Button, tam := 26) -> void:
 	b.add_theme_font_size_override("font_size", tam)
 	b.add_theme_color_override("font_color", Color(0.9, 0.96, 1.0))
 	b.add_theme_color_override("font_hover_color", Color(1, 1, 1))
+	# EL BOTÓN CRECE UN POQUITO CUANDO EL RATÓN O EL FOCO ESTÁN ENCIMA
+	b.mouse_entered.connect(_escalar.bind(b, 1.05))
+	b.mouse_exited.connect(_escalar.bind(b, 1.0))
+	b.focus_entered.connect(_escalar.bind(b, 1.05))
+	b.focus_exited.connect(_escalar.bind(b, 1.0))
+	b.button_down.connect(_escalar.bind(b, 0.96))
+	b.button_up.connect(_escalar.bind(b, 1.05))
+
+static func _escalar(b: Button, cuanto: float) -> void:
+	if not is_instance_valid(b) or not b.is_inside_tree():
+		return
+	b.pivot_offset = b.size / 2.0
+	b.create_tween().tween_property(b, "scale", Vector2(cuanto, cuanto), 0.12).set_trans(Tween.TRANS_SINE)
 
 # PANEL OSCURO Y TRANSPARENTE CON ESQUINAS SUAVES: PARA EL HUD, LA PAUSA Y LA VICTORIA.
 # DEJA VER EL JUEGO DETRÁS Y COMBINA CON LOS BOTONES
