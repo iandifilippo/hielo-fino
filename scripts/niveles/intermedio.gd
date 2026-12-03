@@ -2,6 +2,8 @@ extends RefCounted
 
 # PAQUETE INTERMEDIO: EL PUENTE ENTRE FÁCIL Y DIFÍCIL.
 # AQUÍ APARECE EL HIELO, PERO SIEMPRE QUEDA NIEVE DONDE APOYARSE.
+# LAS GRIETAS SON POCAS Y LLEGAN DESPUÉS DE CONOCER EL HIELO.
+# VAN DE MÁS FÁCIL A MÁS DIFÍCIL; EL PAR SALE DEL BUSCADOR DE CAMINO MÁS CORTO
 
 const LISTA := [
 	{
@@ -16,16 +18,69 @@ const LISTA := [
 		],
 	},
 	{
-		"nombre": "Camino que se gasta",
+		"nombre": "Pisa suave",
+		"par": 13,
+		"filas": [
+			"MNNN.NNNNN",
+			"NNNNHNNNNN",
+			"...HNNNNNN",
+			"...NN..NNN",
+			"...HN..NNN",
+			"....N..NNN",
+			"..HNNN.NNN",
+			"..INNN.NNN",
+			"..NNNN..NN",
+		],
+	},
+	{
+		"nombre": "Escarcha",
 		"par": 15,
 		"filas": [
-			"NNNN........",
-			"NINNHHHH....",
-			"NNNN...HH...",
-			".......HHH..",
-			"........HNNN",
-			"........NNMN",
-			"..........NN",
+			"NNNN..NM",
+			"NNNNNNNN",
+			"...NNNNN",
+			"...N..NN",
+			"..NN..NH",
+			".NNN..NN",
+			".NHN..NN",
+			".IHH....",
+		],
+	},
+	{
+		"nombre": "Lago helado",
+		"par": 13,
+		"filas": [
+			"NN...HN..NMN",
+			"NNNNIHNHNNNN",
+			"NN.......NHN",
+			"NN.......NHN",
+		],
+	},
+	{
+		"nombre": "Dos pasadas",
+		"par": 16,
+		"filas": [
+			"NNN.........",
+			"NNN.........",
+			"NHI.....NNNN",
+			"NHN.....HMNN",
+			".H......NNNN",
+			".NNNNNNNNNHN",
+		],
+	},
+	{
+		"nombre": "Patinaje",
+		"par": 16,
+		"filas": [
+			"....NNNN",
+			"HHNNHNNN",
+			"NNHNNNNN",
+			"NNN...N.",
+			"NN....H.",
+			"N...NHNN",
+			"N...INNN",
+			"NN..NNNN",
+			"MN..NNNN",
 		],
 	},
 	{
@@ -38,6 +93,19 @@ const LISTA := [
 			".......GHNNN",
 			".......HHNMN",
 			".........NNN",
+		],
+	},
+	{
+		"nombre": "Camino que se gasta",
+		"par": 15,
+		"filas": [
+			"NNNN........",
+			"NINNHHHH....",
+			"NNNN...HH...",
+			".......HHH..",
+			"........HNNN",
+			"........NNMN",
+			"..........NN",
 		],
 	},
 	{
