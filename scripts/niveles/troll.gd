@@ -152,4 +152,87 @@ const LISTA := [
 			Vector2i(8, 6): {"cierra": [Vector2i(6, 3), Vector2i(7, 3), Vector2i(8, 3), Vector2i(4, 5), Vector2i(5, 5), Vector2i(6, 7), Vector2i(7, 7), Vector2i(8, 7)], "cambia": [Vector2i(9, 5), Vector2i(10, 5)]},
 		},
 	},
+	{
+		"nombre": "No confíes",
+		"par": 28,
+		"filas": [
+			"NN....NN",
+			"INNAANNM",
+			".NF..FN.",
+			"NNN..NON",
+			"FNN..NNF",
+			".NNFFNN.",
+			".FFNNFF.",
+		],
+		"interruptores": {
+			Vector2i(6, 3): {"cierra": [Vector2i(3, 1), Vector2i(4, 1)]},
+		},
+	},
+	{
+		"nombre": "Casi",
+		"par": 30,
+		"filas": [
+			"NNFNNN.",
+			"NNINFFN",
+			"...A.NF",
+			"...A.NF",
+			"NOMNFFN",
+			"NNFNNN.",
+		],
+		"interruptores": {
+			Vector2i(1, 4): {"cierra": [Vector2i(3, 2), Vector2i(3, 3)]},
+		},
+	},
+	{
+		"nombre": "Te lo advertí",
+		"par": 32,
+		"filas": [
+			".....NNN.....",
+			"NFF.NNNNN.FFN",
+			"FNFNNNFNNNFNF",
+			"N.NN.NBN.IX.N",
+			"N.NM.XBN.NN.N",
+			"FNFNNNFNNNFNF",
+			"NFF.NNNNN.FFN",
+			".....NNN.....",
+		],
+		"interruptores": {
+			Vector2i(5, 4): {"cierra": [Vector2i(6, 3), Vector2i(6, 4)]},
+			Vector2i(10, 3): {"abre": [Vector2i(6, 3), Vector2i(6, 4)]},
+		},
+	},
+	{
+		"nombre": "Suelo traicionero",
+		"par": 30,
+		"filas": [
+			".IFFAAFFM.",
+			".FFN..NFF.",
+			"NNNN..NNNN",
+			"N.A.NN...N",
+			"FNNFNNFNNF",
+			"NNONNNNNNN",
+			"ON.N..N.NN",
+		],
+		"interruptores": {
+			Vector2i(2, 5): {"cierra": [Vector2i(2, 3)]},
+			Vector2i(0, 6): {"cierra": [Vector2i(4, 0), Vector2i(5, 0)]},
+		},
+	},
+	{
+		"nombre": "Sonrisa falsa",
+		"par": 36,
+		"filas": [
+			".NNFNNIO...",
+			".NNNNFNFFNN",
+			"....O.B.FFF",
+			"NFNFFNFFNFN",
+			"FFF.A.N....",
+			"NNFFNFNNNN.",
+			"...NMNNFNN.",
+		],
+		"interruptores": {
+			Vector2i(4, 2): {"cierra": [Vector2i(4, 4)]},
+			Vector2i(7, 0): {"abre": [Vector2i(6, 2)]},
+		},
+	},
 ]
