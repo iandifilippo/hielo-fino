@@ -1,11 +1,14 @@
 extends RefCounted
 
-# PAQUETE PRUEBAS IAN: MECÁNICAS NUEVAS. TRES NIVELES DE CADA UNA, DE MÁS FÁCIL A MÁS DIFÍCIL.
+# PAQUETE PRUEBAS IAN: MECÁNICAS NUEVAS. VARIOS NIVELES DE CADA UNA, DE MÁS FÁCIL A MÁS DIFÍCIL.
 # LETRAS NUEVAS (ADEMÁS DE LAS DE SIEMPRE):
 # R = HIELO RESBALOSO: EL BLOQUE SE DESLIZA SIN VOLTEARSE HASTA CHOCAR CON UNA PARED O SALIR DEL HIELO
 # W = PORTAL: PARADO ENCIMA, EL BLOQUE SALE PARADO POR SU PAREJA ("portales")
 # C = PINTURA: TIÑE EL BLOQUE DE SU COLOR,  K = PUERTA: SOLO PASA EL BLOQUE DE SU COLOR ("colores")
 # "derretir_todo": EL HIELO AGUANTA UNA SOLA VEZ Y LA META SOLO CUENTA SI YA NO QUEDA HIELO
+# D = BRASA: PARADO ENCIMA, EL BLOQUE SE DERRITE Y PIERDE UNA CASILLA DE LARGO (MÍNIMO 1, UN CUBO)
+# E = ESCARCHA: PARADO ENCIMA, SE CONGELA Y GANA UNA CASILLA (MÁXIMO 3)
+# EL CUBO ES LIVIANO: NO GASTA EL HIELO NI ACTIVA EL INTERRUPTOR DE CRUZ. "meta_largo": EL TAMAÑO QUE PIDE EL HOYO
 # EL PAR DE CADA NIVEL SE SACÓ CON UN BUSCADOR DE CAMINO MÁS CORTO
 
 const LISTA := [
@@ -188,5 +191,65 @@ const LISTA := [
 			Vector2i(7, 2): "rojo",
 			Vector2i(7, 3): "rojo",
 		},
+	},
+	{
+		"nombre": "Derretido",
+		"par": 11,
+		"mensaje": "msg_tamano",
+		"meta_largo": 1,
+		"filas": [
+			"......NN",
+			".NDNNNNN",
+			".NNN..NN",
+			".NNNNNN.",
+			".NNNNNE.",
+			".NN..NN.",
+			".NN..NN.",
+			"NNIMNNN.",
+			"NNN.....",
+		],
+	},
+	{
+		"nombre": "Más largo",
+		"par": 15,
+		"meta_largo": 2,
+		"filas": [
+			"NN..NNENNID",
+			"NNNN.NNNG.N",
+			".NNNNN.NNNN",
+			"..........N",
+			".NN.....NMN",
+			".NNGNNNNNNN",
+			"..NGNNNNNNN",
+		],
+	},
+	{
+		"nombre": "Peso pluma",
+		"par": 21,
+		"meta_largo": 3,
+		"filas": [
+			".....NNN...",
+			"..INNNMN...",
+			"NGNNNNGN...",
+			"NGDDNNNGNNN",
+			"NDNNNNNGNGE",
+			"........NNN",
+			"........NEN",
+		],
+	},
+	{
+		"nombre": "Cambio de talla",
+		"par": 20,
+		"meta_largo": 3,
+		"filas": [
+			".....N.N",
+			"NNN..NNN",
+			"DNNNENEI",
+			".NNNNNN.",
+			".N......",
+			"NNNNNND.",
+			".NMNNNE.",
+			"NND..NN.",
+		],
 	},
 ]
