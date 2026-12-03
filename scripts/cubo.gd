@@ -84,7 +84,7 @@ func rodar(dir: Vector2i) -> void:
 	var pivote := Vector3(celda.x + 0.5, 0, celda.y + 0.5) + d3 * 0.5
 	var eje := Vector3.UP.cross(d3)
 	_anim = create_tween()
-	_anim.tween_method(_girar.bind(transform, pivote, eje), 0.0, PI / 2, 0.16)
+	_anim.tween_method(_girar.bind(transform, pivote, eje), 0.0, PI / 2, 0.16).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	await _anim.finished
 	colocar(celda + dir)
 	_flecha.visible = true

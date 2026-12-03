@@ -91,7 +91,8 @@ func voltear(dir: Vector2i, nuevo: Array) -> void:
 	var eje := Vector3.UP.cross(d3)
 	var inicio := transform
 	var tw := create_tween()
-	tw.tween_method(_rodar.bind(inicio, pivote, eje), 0.0, PI / 2, duracion)
+	# ARRANCA Y LLEGA SUAVE, COMO ALGO PESADO QUE SE VOLTEA
+	tw.tween_method(_rodar.bind(inicio, pivote, eje), 0.0, PI / 2, duracion).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	await tw.finished
 	colocar(nuevo[0], nuevo[1], nuevo[2])
 	moviendo = false
@@ -185,7 +186,7 @@ func _process(delta: float) -> void:
  
 func hundir(profundidad: float, segundos: float) -> void:
 	_hundir = create_tween()
-	_hundir.tween_property(self, "position:y", position.y - profundidad, segundos)
+	_hundir.tween_property(self, "position:y", position.y - profundidad, segundos).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	# AL TERMINAR SE ESCONDE, ASÍ NO SE MONTA SOBRE LA CASILLA
 	_hundir.tween_callback(hide)
 
