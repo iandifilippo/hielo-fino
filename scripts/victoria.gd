@@ -4,9 +4,15 @@ extends Control
 # PANTALLA DE VICTORIA: LAS ESTRELLAS SALEN UNA POR UNA
 
 signal estrella_mostrada(numero: int)
+signal siguiente
+signal reintentar
+signal menu
 
 var _estrellas: Array[Label] = []
-var _pista: Label
+var _detalle: Label     # MOVIMIENTOS Y TIEMPO DE ESTA PARTIDA
+var _marca: Label       # LA MEJOR MARCA DEL NIVEL, O EL AVISO DE RÉCORD
+var _botones: HBoxContainer
+var _seguir: Button
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -20,8 +26,9 @@ func _ready() -> void:
 
 	# PLACA DE HIELO DETRÁS DEL MENSAJE
 	var placa := PanelContainer.new()
-	placa.add_theme_stylebox_override("panel", Estilo.placa())
-	placa.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var fondo := Estilo.placa()
+	fondo.bg_color.a = 0.9   # MÁS OPACA QUE EL HUD: AQUÍ HAY TEXTO PEQUEÑO QUE LEER
+	placa.add_theme_stylebox_override("panel", fondo)
 	centro.add_child(placa)
 	var caja := VBoxContainer.new()
 	caja.add_theme_constant_override("separation", 10)
@@ -41,8 +48,27 @@ func _ready() -> void:
 		fila.add_child(e)
 		_estrellas.append(e)
 
-	_pista = _texto(Idioma.t("pulsa_espacio"), 24)
-	caja.add_child(_pista)
+	_detalle = _texto("", 24)
+	caja.add_child(_detalle)
+	_marca = _texto("", 20)
+	caja.add_child(_marca)
+	# SIGUIENTE, REPETIR O SALIR: CON EL MOUSE O CON EL TECLADO (ESPACIO SIGUE SIENDO SIGUIENTE)
+	_botones = HBoxContainer.new()
+	_botones.alignment = BoxContainer.ALIGNMENT_CENTER
+	_botones.add_theme_constant_override("separation", 12)
+	caja.add_child(_botones)
+	_seguir = _boton(Idioma.t("siguiente"), siguiente, 220)
+	_boton(Idioma.t("reintentar"), reintentar, 170)
+	_boton(Idioma.t("menu"), menu, 130)
+
+func _boton(texto: String, aviso: Signal, ancho: int) -> Button:
+	var b := Button.new()
+	b.text = texto
+	b.custom_minimum_size = Vector2(ancho, 52)
+	Estilo.boton(b, 22)
+	b.pressed.connect(aviso.emit)
+	_botones.add_child(b)
+	return b
 
 func _texto(t: String, tam: int) -> Label:
 	var l := Label.new()
@@ -57,9 +83,19 @@ func _texto(t: String, tam: int) -> Label:
 func ocultar() -> void:
 	visible = false
 
-func mostrar(cuantas: int) -> void:
+# marca ES LA MEJOR MARCA GUARDADA DEL NIVEL ({} SI NO HAY); record, SI ESTA PARTIDA LA MEJORÓ
+func mostrar(cuantas: int, volteos := 0, tiempo := 0.0, marca := {}, record := false) -> void:
 	visible = true
-	_pista.visible = false
+	_botones.modulate.a = 0.0
+	_detalle.text = Idioma.t("resumen") % [volteos, int(tiempo) / 60, int(tiempo) % 60]
+	_marca.text = ""
+	if record:
+		_marca.text = Idioma.t("nuevo_record")
+		_marca.add_theme_color_override("font_color", Color(1.0, 0.85, 0.3))
+	elif not marca.is_empty():
+		var seg := int(marca["tiempo"])
+		_marca.text = Idioma.t("mejor") % [int(marca["volteos"]), seg / 60, seg % 60]
+		_marca.add_theme_color_override("font_color", Color(0.75, 0.88, 1.0))
 	for e in _estrellas:
 		e.modulate = Color(1, 1, 1, 0.15)
 		e.scale = Vector2.ONE
@@ -76,4 +112,6 @@ func mostrar(cuantas: int) -> void:
 		tw.tween_property(e, "scale", Vector2.ONE, 0.12)
 		estrella_mostrada.emit(i)
 	await get_tree().create_timer(0.3).timeout
-	_pista.visible = visible
+	if visible:
+		create_tween().tween_property(_botones, "modulate:a", 1.0, 0.25)
+		_seguir.grab_focus()

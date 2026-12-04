@@ -43,6 +43,11 @@ func _ready() -> void:
 	# EL AGUA VA A LA ALTURA QUE USA LA CAÍDA (UN SOLO NÚMERO PARA LAS DOS COSAS)
 	($Agua as Node3D).position.y = Caida.AGUA
 	hud.victoria.estrella_mostrada.connect(_al_mostrar_estrella)
+	hud.victoria.siguiente.connect(siguiente_nivel)
+	hud.victoria.reintentar.connect(_reiniciar)
+	hud.victoria.menu.connect(_ir_al_menu)
+	hud.reintentar.connect(_reiniciar)
+	hud.al_menu.connect(_ir_al_menu)
 	# LOS DOS CUBOS SE CREAN UNA VEZ CON EL MISMO HIELO DEL BLOQUE
 	var hielo: Material = (bloque.get_node("Malla") as MeshInstance3D).mesh.surface_get_material(0)
 	for i in 2:
@@ -90,6 +95,7 @@ func _al_hundirse() -> void:
 	if estado == "caido":
 		# NO ES LO MISMO CAERSE AL AGUA QUE QUEDAR TRABADO ENTRE DOS CASILLAS
 		hud.aviso(Idioma.t("atascado" if _trabado else "te_caiste"))
+		hud.derrota()
 
 # CADA ESTRELLA SUENA MÁS AGUDA QUE LA ANTERIOR
 func _al_mostrar_estrella(numero: int) -> void:
@@ -102,6 +108,7 @@ var _reiniciando := false
 var _trabado := false         # EL BLOQUE QUEDÓ TRABADO EN UN HUECO (NO CAYÓ AL AGUA)
 var _lenta: Tween             # LA CÁMARA LENTA DEL MOMENTO EN QUE PIERDE EL PISO
 var _estado_antes := ""
+var _marca_antes := {}        # LA MEJOR MARCA QUE HABÍA ANTES DE ESTA VICTORIA
 var record := false           # LA ÚLTIMA VICTORIA MEJORÓ LA MARCA DEL NIVEL
 var _intento := 0             # CUÁNTAS VECES SE HA CARGADO EL NIVEL (PARA NO MEZCLAR EFECTOS VIEJOS)
 func _reiniciar() -> void:
@@ -220,6 +227,7 @@ func _process(delta: float) -> void:
 	if hud.reloj.se_acabo(tiempo) and estado == "jugando":
 		estado = "tiempo"
 		hud.aviso(Idioma.t("sin_tiempo"))
+		hud.derrota()
 
 # ---------- TECLAS ----------
 
@@ -712,6 +720,7 @@ func _ganar() -> void:
 		estrellas = 3
 	elif volteos <= par * 1.5:
 		estrellas = 2
+	_marca_antes = {} if Niveles.pack == "editor" else Progreso.marca(Niveles.pack, Niveles.actual)
 	if Niveles.pack == "editor":
 		# PROBANDO UN NIVEL PROPIO: QUEDA ANOTADO QUE SU AUTOR LO GANÓ Y EN CUÁNTOS MOVIMIENTOS
 		if MisNiveles.ganado == 0 or volteos < MisNiveles.ganado:
@@ -721,7 +730,7 @@ func _ganar() -> void:
 		Progreso.guardar(Niveles.pack, Niveles.actual, estrellas)
 		record = Progreso.guardar_marca(Niveles.pack, Niveles.actual, volteos, tiempo)
 	# PANTALLA DE VICTORIA CON LAS ESTRELLAS
-	hud.victoria.mostrar(estrellas)
+	hud.victoria.mostrar(estrellas, volteos, tiempo, _marca_antes, record)
 
 func siguiente_nivel() -> void:
 	if _reiniciando:

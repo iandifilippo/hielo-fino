@@ -5,6 +5,9 @@ extends CanvasLayer
 # juego.gd NO TOCA LOS LABELS: SOLO LLAMA A ESTOS MÉTODOS.
 # ASÍ SE PUEDE REDISEÑAR LA INTERFAZ SIN ENTRAR EN LAS REGLAS DEL JUEGO.
 
+signal reintentar
+signal al_menu
+
 # LOS DOS QUE TIENEN SCRIPT PROPIO SE DEJAN A LA VISTA
 @onready var reloj: Reloj = $Tiempo
 @onready var victoria: Victoria = $Victoria
@@ -15,6 +18,8 @@ extends CanvasLayer
 @onready var _ayuda: Label = $Ayuda
 @onready var _progreso: Label = $Progreso
 @onready var _aviso: Label = $Aviso
+var _derrota: HBoxContainer   # BOTONES QUE SALEN AL PERDER
+var _teclas: Label            # RECORDATORIO DE TECLAS, ABAJO Y TENUE
 
 # DOS PANELES TRANSPARENTES ARRIBA: EL NIVEL A LA IZQUIERDA Y EL TIEMPO A LA DERECHA
 func _ready() -> void:
@@ -29,10 +34,53 @@ func _ready() -> void:
 	_mensaje.offset_top = 120
 	_ayuda.offset_top = 156
 	_aviso.add_theme_font_size_override("font_size", 44)
+	_crear_derrota()
+	_teclas = Label.new()
+	_teclas.text = Idioma.t("teclas")
+	_teclas.add_theme_font_size_override("font_size", 16)
+	_teclas.add_theme_color_override("font_color", Color(0.8, 0.9, 1.0))
+	_teclas.add_theme_constant_override("outline_size", 6)
+	_teclas.add_theme_color_override("font_outline_color", Color(0.03, 0.06, 0.14))
+	_teclas.modulate.a = 0.45
+	_teclas.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_teclas.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	_teclas.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_teclas.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_teclas.offset_right = -20
+	_teclas.offset_bottom = -14
+	add_child(_teclas)
 	# EL AVISO GRANDE (TE CAÍSTE, SE ACABÓ EL TIEMPO) RESPIRA PARA LLAMAR LA ATENCIÓN
 	var tw := _aviso.create_tween().set_loops()
 	tw.tween_property(_aviso, "modulate", Color(1.0, 0.9, 0.75), 0.6).set_trans(Tween.TRANS_SINE)
 	tw.tween_property(_aviso, "modulate", Color(1, 1, 1), 0.6).set_trans(Tween.TRANS_SINE)
+
+# AL PERDER SALEN DOS BOTONES DEBAJO DEL AVISO: OTRA VEZ O VOLVER AL MENÚ
+func _crear_derrota() -> void:
+	_derrota = HBoxContainer.new()
+	_derrota.alignment = BoxContainer.ALIGNMENT_CENTER
+	_derrota.add_theme_constant_override("separation", 12)
+	_derrota.anchor_top = 0.3
+	_derrota.anchor_bottom = 0.3
+	_derrota.anchor_right = 1.0
+	_derrota.offset_top = 150
+	_derrota.offset_bottom = 206
+	_derrota.visible = false
+	add_child(_derrota)
+	for par in [["reintentar", reintentar], ["menu", al_menu]]:
+		var b := Button.new()
+		b.text = Idioma.t(par[0])
+		b.custom_minimum_size = Vector2(190, 54)
+		Estilo.boton(b, 22)
+		b.pressed.connect((par[1] as Signal).emit)
+		_derrota.add_child(b)
+
+func derrota() -> void:
+	_derrota.visible = true
+	_derrota.modulate.a = 0.0
+	var tw := _derrota.create_tween()
+	tw.tween_interval(0.25)
+	tw.tween_property(_derrota, "modulate:a", 1.0, 0.3)
+	(_derrota.get_child(0) as Button).grab_focus()
 
 # METE LOS TEXTOS EN UNA PLACA DE HIELO OSCURO, PEGADA A LA ESQUINA DE ARRIBA
 func _placa(textos: Array, derecha: bool) -> void:
@@ -108,4 +156,5 @@ func limpiar() -> void:
 	_mensaje.text = ""
 	_ayuda.text = ""
 	_aviso.text = ""
+	_derrota.visible = false
 	victoria.ocultar()
