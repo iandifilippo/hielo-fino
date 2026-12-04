@@ -220,6 +220,9 @@ func _pantalla_niveles() -> Control:
 	_fila_mios.add_theme_constant_override("separation", 12)
 	_fila_mios.add_child(_boton(Idioma.t("crear_nivel"), _abrir_editor, Vector2(220, 52), 22))
 	_fila_mios.add_child(_boton(Idioma.t("borrar_nivel"), _borrar_elegido, Vector2(160, 52), 22))
+	# COMPARTIR: EL NIVEL ELEGIDO SE COPIA COMO CÓDIGO, Y UN CÓDIGO COPIADO SE CONVIERTE EN NIVEL
+	_fila_mios.add_child(_boton(Idioma.t("copiar_codigo"), _copiar_codigo, Vector2(200, 52), 22))
+	_fila_mios.add_child(_boton(Idioma.t("importar_codigo"), _importar_codigo, Vector2(220, 52), 22))
 	v.add_child(_fila_mios)
 	v.add_child(_centrado(_boton(Idioma.t("volver"), _volver_de_niveles, Vector2(220, 56))))
 	return v
@@ -296,6 +299,20 @@ func _borrar_elegido() -> void:
 		return
 	MisNiveles.borrar(_elegido)
 	_llenar_niveles()
+	_ajustar.call_deferred()
+
+func _copiar_codigo() -> void:
+	if Niveles.pack != "mios" or _elegido < 0:
+		return
+	DisplayServer.clipboard_set(MisNiveles.codigo(_elegido))
+	_nombre_nivel.text = Idioma.t("codigo_copiado")
+
+func _importar_codigo() -> void:
+	if not MisNiveles.importar(DisplayServer.clipboard_get()):
+		_nombre_nivel.text = Idioma.t("codigo_malo")
+		return
+	_llenar_niveles()
+	_nombre_nivel.text = Idioma.t("codigo_listo")
 	_ajustar.call_deferred()
 
 func _pantalla_ajustes() -> Control:
