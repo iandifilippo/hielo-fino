@@ -16,6 +16,7 @@ var _pantallas := {}          # NOMBRE -> PANTALLA
 var _foco := {}               # NOMBRE -> EL BOTÓN QUE TOMA EL FOCO AL ABRIRLA
 var _actual := ""
 var _rejilla_niveles: GridContainer
+var _scroll_niveles: ScrollContainer
 var _titulo_niveles: Label
 var _nombre_nivel: Label
 var _vol_musica: Label
@@ -119,10 +120,21 @@ func _pantalla_niveles() -> Control:
 	var v := _columna(16)
 	_titulo_niveles = _texto("", 34)
 	v.add_child(_titulo_niveles)
+	# LA REJILLA VA DENTRO DE UN SCROLL: SE VEN 3 FILAS Y EL RESTO SE BAJA CON LA RUEDA DEL MOUSE,
+	# ARRASTRANDO LA BARRA O MOVIÉNDOSE CON LAS FLECHAS (EL SCROLL SIGUE AL BOTÓN ELEGIDO)
+	_scroll_niveles = ScrollContainer.new()
+	_scroll_niveles.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll_niveles.follow_focus = true
+	v.add_child(_scroll_niveles)
+	var margen := MarginContainer.new()   # AIRE PARA QUE LOS BOTONES PUEDAN CRECER AL PASAR EL MOUSE
+	for lado in ["left", "right", "top", "bottom"]:
+		margen.add_theme_constant_override("margin_" + lado, 8)
+	margen.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_scroll_niveles.add_child(margen)
 	_rejilla_niveles = GridContainer.new()
 	_rejilla_niveles.add_theme_constant_override("h_separation", 10)
 	_rejilla_niveles.add_theme_constant_override("v_separation", 10)
-	v.add_child(_rejilla_niveles)
+	margen.add_child(_rejilla_niveles)
 	_nombre_nivel = _texto(" ", 22)
 	_nombre_nivel.add_theme_color_override("font_color", Color(0.75, 0.88, 1.0))
 	v.add_child(_nombre_nivel)
@@ -140,6 +152,16 @@ func _llenar_niveles() -> void:
 	var lista := _lista_de(Niveles.pack)
 	# CON 30 NIVELES VAN 10 POR FILA (3 FILAS); CON MENOS, 6 POR FILA
 	_rejilla_niveles.columns = 10 if lista.size() > 18 else 6
+	# EL SCROLL MIDE LO QUE OCUPAN 3 FILAS (O MENOS SI NO HAY TANTAS); SI HAY MÁS, APARECE LA BARRA
+	var columnas := _rejilla_niveles.columns
+	var filas := ceili(lista.size() / float(columnas))
+	var ancho := columnas * 84 + (columnas - 1) * 10 + 16
+	var alto := mini(filas, 3) * 94 - 10 + 16
+	if filas > 3:
+		ancho += 18   # LA BARRA
+		alto += 40    # SE ASOMA MEDIA FILA: ASÍ SE NOTA QUE HAY MÁS ABAJO
+	_scroll_niveles.custom_minimum_size = Vector2(ancho, alto)
+	_scroll_niveles.scroll_vertical = 0
 	for i in lista.size():
 		var datos: Dictionary = lista[i]
 		var b := _boton("", _jugar_nivel.bind(i), Vector2(84, 84))
