@@ -62,11 +62,20 @@ const CLAVES := [
 		"estrellas": 0.6, "luna": 1.0},
 ]
 
+# CADA MODO TIÑE EL CIELO, LAS NUBES Y LA LUZ CON SU COLOR: SE NOTA EN QUÉ MODO SE ESTÁ SIN LEER NADA.
+# FÁCIL NO TIENE TINTE: ES EL CIELO DE SIEMPRE
+const TINTES := {
+	"intermedio": Color(0.25, 0.6, 0.95), "dificil": Color(0.2, 0.18, 0.6),
+	"reto": Color(0.95, 0.55, 0.3), "extension": Color(0.2, 0.62, 0.5),
+	"troll": Color(0.6, 0.25, 0.72), "pruebas": Color(0.12, 0.6, 0.66),
+	"mios": Color(0.9, 0.5, 0.38), "editor": Color(0.9, 0.5, 0.38),
+}
+
 static func avanzar(delta: float) -> void:
 	hora = fposmod(hora + delta / DURACION, 1.0)
 
 # TODOS LOS COLORES Y VALORES DE ESTE MOMENTO, MEZCLADOS ENTRE LAS DOS CLAVES MÁS CERCANAS
-static func estado() -> Dictionary:
+static func estado(pack := "") -> Dictionary:
 	var a: Dictionary = CLAVES[0]
 	var b: Dictionary = CLAVES[CLAVES.size() - 1]
 	for i in CLAVES.size() - 1:
@@ -81,6 +90,12 @@ static func estado() -> Dictionary:
 		if clave == "t":
 			continue
 		r[clave] = lerp(a[clave], b[clave], k)
+	if TINTES.has(pack):
+		var tinte: Color = TINTES[pack]
+		for clave in ["arriba", "horizonte", "nubes"]:
+			r[clave] = (r[clave] as Color).lerp(tinte, 0.34)
+		for clave in ["luz", "ambiente"]:
+			r[clave] = (r[clave] as Color).lerp(tinte.lerp(Color.WHITE, 0.5), 0.2)
 	return r
 
 # HACIA DÓNDE ESTÁ EL SOL (LA CÁMARA MIRA HACIA -Z, ASÍ QUE SALE POR LA DERECHA Y SE PONE POR LA IZQUIERDA)

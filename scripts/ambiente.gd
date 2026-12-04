@@ -51,7 +51,7 @@ func _process(delta: float) -> void:
 # ---------- CICLO DE DÍA ----------
 
 func _aplicar_ciclo() -> void:
-	var e := CicloDia.estado()
+	var e := CicloDia.estado(Niveles.pack)   # CON EL TINTE DEL MODO QUE SE ESTÁ JUGANDO
 	var sol := CicloDia.direccion_sol()
 	if _cielo:
 		_cielo.set_shader_parameter("color_arriba", e["arriba"])
