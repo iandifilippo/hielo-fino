@@ -34,6 +34,10 @@ static func lista_de(cual: String) -> Array:
 			return TROLL.LISTA
 		"pruebas":
 			return PRUEBAS.LISTA
+		"mios":
+			return MisNiveles.lista()
+		"editor":
+			return [MisNiveles.nivel_borrador()]   # EL NIVEL QUE SE ESTÁ PROBANDO EN EL MODO CREATIVO
 	return []
 
 static func nivel() -> Dictionary:
