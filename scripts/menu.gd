@@ -7,12 +7,6 @@ extends Control
 const JUEGO := preload("res://escenas/juego.tscn")
 const MODOS := ["facil", "intermedio", "dificil", "reto", "extension", "troll", "pruebas", "mios"]
 const TITULO := "THIN ICE"
-# CADA MODO TIENE SU COLOR: SE USA EN SU TARJETA, EN EL TÍTULO DE SU LISTA Y EN SUS NIVELES
-const COLOR_MODO := {
-	"facil": Color(0.6, 0.88, 1.0), "intermedio": Color(0.35, 0.72, 1.0), "dificil": Color(0.5, 0.55, 1.0),
-	"reto": Color(1.0, 0.8, 0.35), "extension": Color(0.45, 0.9, 0.6), "troll": Color(0.82, 0.55, 1.0),
-	"pruebas": Color(0.35, 0.9, 0.85), "mios": Color(1.0, 0.65, 0.4),
-}
 const BARRA_ABAJO := 44.0   # FRANJA LIBRE ABAJO: AHÍ VIVE EL TEXTO DEL VOLUMEN (musica.gd)
 
 static var _niveles_desde := "modos"   # A QUÉ PANTALLA VUELVE LA LISTA DE NIVELES (MIS NIVELES SE ABRE DESDE LA PRINCIPAL)
@@ -100,7 +94,7 @@ func _pantalla_principal() -> Control:
 	rejilla.alignment = BoxContainer.ALIGNMENT_CENTER
 	rejilla.add_theme_constant_override("separation", 14)
 	v.add_child(rejilla)
-	rejilla.add_child(_boton_doble(Idioma.t("creativo"), Idioma.t("desc_mios"), _abrir_mios, COLOR_MODO["mios"]))
+	rejilla.add_child(_boton_doble(Idioma.t("creativo"), Idioma.t("desc_mios"), _abrir_mios, Estilo.COLOR_MODO["mios"]))
 	rejilla.add_child(_boton_doble(Idioma.t("ajustes"), Idioma.t("desc_ajustes"), _mostrar.bind("ajustes"), Color(0.6, 0.75, 0.95)))
 	v.add_child(_centrado(_boton(Idioma.t("salir"), get_tree().quit, Vector2(200, 50), 22)))
 	_foco["principal"] = jugar
@@ -147,7 +141,7 @@ func _pantalla_modos() -> Control:
 	v.add_child(rejilla)
 	for m in MODOS:
 		var lista: Array = _lista_de(m)
-		var color: Color = COLOR_MODO[m]
+		var color: Color = Estilo.COLOR_MODO[m]
 		var tarjeta := _boton("", _elegir_modo.bind(m), Vector2(270, 150))
 		_tenir(tarjeta, color)
 		var dentro := _columna(4)
@@ -233,7 +227,7 @@ func _llenar_niveles() -> void:
 	for hijo in _rejilla_niveles.get_children():
 		_rejilla_niveles.remove_child(hijo)
 		hijo.queue_free()
-	var color: Color = COLOR_MODO.get(Niveles.pack, Color.WHITE)
+	var color: Color = Estilo.COLOR_MODO.get(Niveles.pack, Color.WHITE)
 	_titulo_niveles.text = Idioma.t(Niveles.pack)
 	_titulo_niveles.add_theme_color_override("font_color", color.lerp(Color.WHITE, 0.3))
 	_nombre_nivel.text = " "

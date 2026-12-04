@@ -90,6 +90,13 @@ const TEXTOS := {
 	"codigo_copiado": ["Code copied: paste it to a friend", "Código copiado: pégaselo a un amigo"],
 	"codigo_malo": ["The clipboard has no valid level code", "En el portapapeles no hay un código de nivel válido"],
 	"codigo_listo": ["Level imported!", "¡Nivel importado!"],
+	"h_movimientos": ["moves", "movimientos"],
+	"h_tiempo": ["TIME", "TIEMPO"],
+	"h_restante": ["TIME LEFT", "QUEDA"],
+	"h_mejor": ["best %d · %d:%02d", "mejor %d · %d:%02d"],
+	"h_par": ["par %d", "par %d"],
+	"h_reiniciar": ["restart", "reiniciar"],
+	"h_pausa": ["pause", "pausa"],
 	"sin_niveles": ["No levels yet. Create the first one!", "Todavía no hay niveles. ¡Crea el primero!"],
 	# HUD
 	"nivel_de": ["Level %d / %d", "Nivel %d / %d"],

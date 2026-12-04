@@ -3,6 +3,14 @@ extends RefCounted
 
 # ESTILO DE LOS BOTONES: HIELO CON BORDES REDONDOS
 
+# CADA MODO TIENE SU COLOR: SE USA EN SU TARJETA, EN EL CANTO DE LAS PLACAS DEL HUD, EN EL TÍTULO DE SU LISTA Y EN SUS NIVELES
+const COLOR_MODO := {
+	"facil": Color(0.6, 0.88, 1.0), "intermedio": Color(0.35, 0.72, 1.0), "dificil": Color(0.5, 0.55, 1.0),
+	"reto": Color(1.0, 0.8, 0.35), "extension": Color(0.45, 0.9, 0.6), "troll": Color(0.82, 0.55, 1.0),
+	"pruebas": Color(0.35, 0.9, 0.85), "mios": Color(1.0, 0.65, 0.4), "editor": Color(1.0, 0.65, 0.4),
+}
+
+
 static func caja(fondo: Color, borde: Color) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
 	s.bg_color = fondo
