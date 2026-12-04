@@ -86,6 +86,7 @@ Cada integrante trabaja en su rama y todo se fusiona en `main`.
 - [ ] Página de itch.io
 - [x] Reto, Extensión y Troll con 30 niveles cada uno, con el par verificado
 - [ ] Probar los niveles nuevos jugándolos
+- [x] Códigos para compartir niveles de Mis niveles
 
 ### Ian
 
@@ -102,6 +103,8 @@ Cada integrante trabaja en su rama y todo se fusiona en `main`.
 - [x] Mando, pantalla completa y progreso guardado por nombre de nivel
 - [x] El bloque cambia de tamaño (brasa y escarcha)
 - [x] Caída con física, hielo que flota, zoom de la muerte y aviso de Atascado
+- [x] Modo creativo: editor de niveles y pack Mis niveles
+- [x] Mejor marca por nivel (movimientos y tiempo)
 
 ### Coba
 
@@ -109,13 +112,17 @@ Cada integrante trabaja en su rama y todo se fusiona en `main`.
 - [x] Distinguir el hielo de la grieta
 - [x] Mejorar agua, cielo e iluminación
 - [x] Música de fondo con licencia libre
+- [x] Cielo de un color distinto en cada modo
+- [x] Colores del bloque que se desbloquean con estrellas
 
 ### Stephanie
 
 - [x] Menú principal y selector de dificultad
 - [x] Selector de niveles
 - [x] Pantallas de victoria y pausa
-- [ ] Pantalla de derrota (hoy solo sale el aviso "Te caíste")
+- [x] Pantalla de derrota con botones
+- [x] Menú que cabe en cualquier ventana, con un color por modo
+- [x] Victoria con mejor marca y aviso de récord
 - [x] HUD y opciones (idioma y volumen)
 - [ ] Pruebas de todo el juego
 
