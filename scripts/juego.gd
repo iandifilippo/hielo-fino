@@ -194,6 +194,8 @@ func cargar_nivel() -> void:
 	_mostrar_tamano()
 	# MODO RETO: TIEMPO LÍMITE DEL NIVEL
 	hud.reloj.limite = float(datos.get("tiempo", 0))
+	# DEBAJO DEL RELOJ: LA MEJOR MARCA DE ESTE NIVEL
+	hud.marca({} if Niveles.pack == "editor" else Progreso.marca(Niveles.pack, Niveles.actual))
 	if hud.reloj.limite > 0.0:
 		hud.mensaje(Idioma.t("contra_reloj") % [int(hud.reloj.limite) / 60, int(hud.reloj.limite) % 60])
 	await get_tree().process_frame

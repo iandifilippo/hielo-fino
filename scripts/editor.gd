@@ -33,6 +33,8 @@ var _hoyo: Button
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
+	Musica.ver_indicador(false)   # SI NO, TAPA EL BOTÓN PROBAR
+	tree_exiting.connect(Musica.ver_indicador.bind(true))
 	var fondo := ColorRect.new()
 	fondo.color = Color(0.1, 0.12, 0.26)
 	fondo.set_anchors_preset(Control.PRESET_FULL_RECT)
