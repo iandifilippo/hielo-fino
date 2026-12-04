@@ -63,26 +63,35 @@ func _unhandled_input(event: InputEvent) -> void:
 				poner_volumen_musica(_antes_de_silenciar)
 			_mostrar_volumen()
 
-# TEXTO PEQUEÑO ABAJO A LA IZQUIERDA: SE VE TENUE Y SE ILUMINA UN MOMENTO AL CAMBIAR
+# PLACA PEQUEÑA ABAJO A LA IZQUIERDA (LA MISMA DEL HUD): SE VE TENUE Y SE ILUMINA UN MOMENTO AL CAMBIAR
+var _placa: Losa
+
 func _crear_indicador() -> void:
 	var capa := CanvasLayer.new()
 	capa.layer = 100
 	add_child(capa)
+	_placa = Losa.new()
+	_placa.grosor = 5.0
+	_placa.astilla = 7.0
+	_placa.semilla = 19
+	_placa.margenes(12, 4, 14, 6)
+	_placa.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	_placa.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_placa.offset_left = 20.0
+	_placa.offset_bottom = -14.0
+	capa.add_child(_placa)
 	_etiqueta = Label.new()
-	_etiqueta.anchor_top = 1.0
-	_etiqueta.anchor_bottom = 1.0
-	_etiqueta.offset_left = 20.0
-	_etiqueta.offset_top = -40.0
-	_etiqueta.offset_right = 400.0
-	_etiqueta.offset_bottom = -12.0
 	_etiqueta.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_etiqueta.add_theme_font_size_override("font_size", 18)
-	_etiqueta.add_theme_color_override("font_color", Color(0.8, 0.9, 1.0))
-	_etiqueta.add_theme_constant_override("outline_size", 6)
-	_etiqueta.add_theme_color_override("font_outline_color", Color(0.03, 0.06, 0.14))
-	capa.add_child(_etiqueta)
+	_etiqueta.add_theme_font_size_override("font_size", 15)
+	_etiqueta.add_theme_color_override("font_color", Color(Losa.TINTA, 0.75))
+	_placa.add_child(_etiqueta)
 	_actualizar_texto()
-	_etiqueta.modulate.a = 0.45
+	_placa.modulate.a = 0.75
+
+# EL EDITOR USA TODA LA PANTALLA: AHÍ LA PLACA DEL VOLUMEN SE ESCONDE
+func ver_indicador(ver: bool) -> void:
+	if _placa:
+		_placa.visible = ver
 
 func _actualizar_texto() -> void:
 	var texto := Idioma.t("silenciada") if _musica <= 0.001 else "%d %%" % roundi(_musica * 100.0)
@@ -97,10 +106,10 @@ func _mostrar_volumen() -> void:
 	_actualizar_texto()
 	if _anim_etiqueta and _anim_etiqueta.is_valid():
 		_anim_etiqueta.kill()
-	_etiqueta.modulate.a = 1.0
+	_placa.modulate.a = 1.0
 	_anim_etiqueta = create_tween()
 	_anim_etiqueta.tween_interval(1.5)
-	_anim_etiqueta.tween_property(_etiqueta, "modulate:a", 0.45, 0.8)
+	_anim_etiqueta.tween_property(_placa, "modulate:a", 0.75, 0.8)
 
 # ---------- VOLUMEN (PARA LAS OPCIONES) ----------
 
