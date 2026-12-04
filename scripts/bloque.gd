@@ -29,6 +29,8 @@ var _golpe: Tween
 
 func _ready() -> void:
 	Casilla.al_tablero(self)
+	# EL HIELO DEL BLOQUE TOMA EL COLOR QUE EL JUGADOR ELIGIÓ EN AJUSTES
+	Pieles.aplicar(($Malla as MeshInstance3D).mesh.surface_get_material(0) as ShaderMaterial)
  
 func colocar(x: int, z: int, ori: String) -> void:
 	bx = x
