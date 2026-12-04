@@ -5,7 +5,7 @@ extends Control
 
 # EL JUEGO SE CARGA AL ABRIR EL MENÚ Y NO AL HACER CLIC
 const JUEGO := preload("res://escenas/juego.tscn")
-const MODOS := ["facil", "intermedio", "dificil", "reto", "extension", "troll", "pruebas"]
+const MODOS := ["facil", "intermedio", "dificil", "reto", "extension", "troll", "pruebas", "mios"]
 const TITULO := "THIN ICE"
 
 static var _abrir_ajustes := false   # AL CAMBIAR DE IDIOMA EL MENÚ SE RECARGA Y VUELVE A AJUSTES
@@ -22,6 +22,8 @@ var _nombre_nivel: Label
 var _vol_musica: Label
 var _vol_efectos: Label
 var _caja: VBoxContainer
+var _fila_mios: HBoxContainer   # BOTONES QUE SOLO SALEN EN "MIS NIVELES"
+var _elegido := -1              # EL NIVEL SOBRE EL QUE ESTÁ EL MOUSE O EL FOCO
 var _boton_pantalla: Button
 
 func _ready() -> void:
@@ -38,6 +40,8 @@ func _ready() -> void:
 	centro.add_child(caja)
 	_caja = caja
 	get_viewport().size_changed.connect(_ajustar)
+	# CUANDO CAMBIA LO QUE HAY ADENTRO (OTRA PANTALLA, MÁS NIVELES) SE VUELVE A MEDIR
+	caja.minimum_size_changed.connect(_ajustar)
 
 	caja.add_child(_crear_titulo())
 	var lema := _texto(Idioma.t("lema"), 20)
@@ -110,6 +114,9 @@ func _pantalla_modos() -> Control:
 		elif m == "pruebas":
 			tarjeta.add_theme_stylebox_override("normal", Estilo.caja(Color(0.08, 0.28, 0.3), Color(0.4, 0.9, 0.85)))
 			tarjeta.add_theme_stylebox_override("hover", Estilo.caja(Color(0.12, 0.4, 0.42), Color(0.7, 1.0, 0.95)))
+		elif m == "mios":
+			tarjeta.add_theme_stylebox_override("normal", Estilo.caja(Color(0.34, 0.2, 0.1), Color(1.0, 0.75, 0.4)))
+			tarjeta.add_theme_stylebox_override("hover", Estilo.caja(Color(0.46, 0.28, 0.14), Color(1.0, 0.88, 0.6)))
 		rejilla.add_child(tarjeta)
 		if not _foco.has("modos"):
 			_foco["modos"] = tarjeta
@@ -138,6 +145,13 @@ func _pantalla_niveles() -> Control:
 	_nombre_nivel = _texto(" ", 22)
 	_nombre_nivel.add_theme_color_override("font_color", Color(0.75, 0.88, 1.0))
 	v.add_child(_nombre_nivel)
+	# SOLO EN "MIS NIVELES": CREAR UNO NUEVO O BORRAR EL ELEGIDO
+	_fila_mios = HBoxContainer.new()
+	_fila_mios.alignment = BoxContainer.ALIGNMENT_CENTER
+	_fila_mios.add_theme_constant_override("separation", 12)
+	_fila_mios.add_child(_boton(Idioma.t("crear_nivel"), _abrir_editor, Vector2(220, 52), 22))
+	_fila_mios.add_child(_boton(Idioma.t("borrar_nivel"), _borrar_elegido, Vector2(160, 52), 22))
+	v.add_child(_fila_mios)
 	v.add_child(_boton(Idioma.t("volver"), _mostrar.bind("modos"), Vector2(220, 56)))
 	return v
 
@@ -150,6 +164,11 @@ func _llenar_niveles() -> void:
 	_titulo_niveles.text = Idioma.t(Niveles.pack)
 	_nombre_nivel.text = " "
 	var lista := _lista_de(Niveles.pack)
+	_elegido = -1
+	_fila_mios.visible = Niveles.pack == "mios"
+	if Niveles.pack == "mios" and lista.is_empty():
+		_nombre_nivel.text = Idioma.t("sin_niveles")
+		_foco["niveles"] = _fila_mios.get_child(0)
 	# CON 30 NIVELES VAN 10 POR FILA (3 FILAS); CON MENOS, 6 POR FILA
 	_rejilla_niveles.columns = 10 if lista.size() > 18 else 6
 	# EL SCROLL MIDE LO QUE OCUPAN 3 FILAS (O MENOS SI NO HAY TANTAS); SI HAY MÁS, APARECE LA BARRA
@@ -181,11 +200,26 @@ func _llenar_niveles() -> void:
 		dentro.add_child(fila)
 		b.add_child(dentro)
 		var nombre := "%s   ·   par %d" % [Idioma.nivel(datos["nombre"]), int(datos["par"])]
-		b.mouse_entered.connect(func() -> void: _nombre_nivel.text = nombre)
-		b.focus_entered.connect(func() -> void: _nombre_nivel.text = nombre)
+		b.mouse_entered.connect(_al_senalar.bind(i, nombre))
+		b.focus_entered.connect(_al_senalar.bind(i, nombre))
 		_rejilla_niveles.add_child(b)
 		if i == 0:
 			_foco["niveles"] = b
+
+func _al_senalar(i: int, nombre: String) -> void:
+	_elegido = i
+	_nombre_nivel.text = nombre
+
+func _abrir_editor() -> void:
+	await fundido.oscurecer()
+	get_tree().change_scene_to_file("res://escenas/editor.tscn")
+
+func _borrar_elegido() -> void:
+	if Niveles.pack != "mios" or _elegido < 0:
+		return
+	MisNiveles.borrar(_elegido)
+	_llenar_niveles()
+	_ajustar.call_deferred()
 
 func _pantalla_ajustes() -> Control:
 	var v := _columna(18)
