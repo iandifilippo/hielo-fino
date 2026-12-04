@@ -732,6 +732,8 @@ func siguiente_nivel() -> void:
 # TODO VA LENTO UN MOMENTO Y VUELVE SUAVE A LA VELOCIDAD NORMAL (EL TWEEN NO SE FRENA CON LA CÁMARA LENTA)
 func _camara_lenta() -> void:
 	_tiempo_normal()
+	if not Opciones.activa("camara_lenta"):
+		return
 	Engine.time_scale = 0.4
 	_lenta = create_tween()
 	_lenta.set_ignore_time_scale(true)

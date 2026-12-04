@@ -73,6 +73,8 @@ func _distancia() -> float:
 	return d
 
 func sacudir(fuerza: float) -> void:
+	if not Opciones.activa("sacudida"):
+		return
 	_fuerza = maxf(_fuerza, fuerza)
 
 func _process(delta: float) -> void:
