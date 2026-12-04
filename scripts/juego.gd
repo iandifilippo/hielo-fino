@@ -102,6 +102,7 @@ var _reiniciando := false
 var _trabado := false         # EL BLOQUE QUEDÓ TRABADO EN UN HUECO (NO CAYÓ AL AGUA)
 var _lenta: Tween             # LA CÁMARA LENTA DEL MOMENTO EN QUE PIERDE EL PISO
 var _estado_antes := ""
+var record := false           # LA ÚLTIMA VICTORIA MEJORÓ LA MARCA DEL NIVEL
 var _intento := 0             # CUÁNTAS VECES SE HA CARGADO EL NIVEL (PARA NO MEZCLAR EFECTOS VIEJOS)
 func _reiniciar() -> void:
 	if _reiniciando:
@@ -718,6 +719,7 @@ func _ganar() -> void:
 		estrellas = 3
 	else:
 		Progreso.guardar(Niveles.pack, Niveles.actual, estrellas)
+		record = Progreso.guardar_marca(Niveles.pack, Niveles.actual, volteos, tiempo)
 	# PANTALLA DE VICTORIA CON LAS ESTRELLAS
 	hud.victoria.mostrar(estrellas)
 

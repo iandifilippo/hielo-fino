@@ -29,6 +29,30 @@ static func guardar(pack: String, nivel: int, cuantas: int) -> void:
 		_cfg.set_value(pack, _nombre(pack, nivel), cuantas)
 		_cfg.save(RUTA)
 
+# MEJOR MARCA DEL NIVEL: MENOS MOVIMIENTOS Y MENOS TIEMPO (CADA UNO POR SU LADO).
+# DEVUELVE {"volteos": n, "tiempo": s}; VACÍO SI NUNCA SE HA GANADO
+static func marca(pack: String, nivel: int) -> Dictionary:
+	_cargar()
+	return _cfg.get_value(pack + "_marcas", _nombre(pack, nivel), {})
+
+# GUARDA LA MARCA SI MEJORA ALGUNA DE LAS DOS. DEVUELVE true SI HUBO RÉCORD (Y NO ERA LA PRIMERA VEZ)
+static func guardar_marca(pack: String, nivel: int, volteos: int, tiempo: float) -> bool:
+	var vieja := marca(pack, nivel)
+	var nueva := {
+		"volteos": mini(volteos, int(vieja.get("volteos", volteos))),
+		"tiempo": minf(tiempo, float(vieja.get("tiempo", tiempo))),
+	}
+	var mejoro: bool = vieja.is_empty() or nueva["volteos"] < int(vieja["volteos"]) or nueva["tiempo"] < float(vieja["tiempo"])
+	if mejoro:
+		_cfg.set_value(pack + "_marcas", _nombre(pack, nivel), nueva)
+		_cfg.save(RUTA)
+	return mejoro and not vieja.is_empty()
+
+# BORRA TODO EL PROGRESO (ESTRELLAS Y MARCAS)
+static func borrar_todo() -> void:
+	_cfg = ConfigFile.new()
+	_cfg.save(RUTA)
+
 static func total(pack: String, cantidad: int) -> int:
 	var suma := 0
 	for i in cantidad:
