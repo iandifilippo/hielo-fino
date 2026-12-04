@@ -37,6 +37,8 @@ var _titulo: Label
 var _lema: Control
 var _botones_opcion := {}       # NOMBRE DE LA OPCIÓN -> SU BOTÓN EN AJUSTES
 var _boton_borrar: Button
+var _boton_piel: Button
+var _piel_vista := 0            # LA PIEL QUE SE ESTÁ MOSTRANDO EN EL BOTÓN (PUEDE ESTAR BLOQUEADA)
 var _borrar_armado := false     # BORRAR EL PROGRESO PIDE DOS CLICS
 
 func _ready() -> void:
@@ -320,12 +322,30 @@ func _pantalla_ajustes() -> Control:
 	_vol_efectos = _texto("", 24)
 	v.add_child(_fila_volumen(Idioma.t("efectos"), _vol_efectos, _mover_efectos))
 	_pintar_volumen()
+	# COLOR DEL BLOQUE: CADA CLIC PASA AL SIGUIENTE; LOS QUE FALTAN DICEN CUÁNTAS ESTRELLAS PIDEN
+	_boton_piel = _boton("", _cambiar_piel, Vector2(674, 52), 22)
+	_piel_vista = Pieles.elegida()
+	v.add_child(_centrado(_boton_piel))
+	_pintar_piel()
 	_boton_borrar = _boton(Idioma.t("borrar_progreso"), _borrar_progreso, Vector2(330, 50), 20)
 	_tenir(_boton_borrar, Color(1.0, 0.45, 0.4))
 	v.add_child(_centrado(_boton_borrar))
 	v.add_child(_centrado(_boton(Idioma.t("volver"), _mostrar.bind("principal"), Vector2(220, 52))))
 	_foco["ajustes"] = idioma
 	return v
+
+func _cambiar_piel() -> void:
+	_piel_vista = (_piel_vista + 1) % Pieles.LISTA.size()
+	Pieles.elegir(_piel_vista)   # SI ESTÁ BLOQUEADA NO CAMBIA NADA
+	_pintar_piel()
+
+func _pintar_piel() -> void:
+	var piel: Dictionary = Pieles.LISTA[_piel_vista]
+	var texto := "%s:  %s" % [Idioma.t("color_bloque"), Idioma.t(piel["id"])]
+	if not Pieles.libre(_piel_vista):
+		texto += "   (%s)" % (Idioma.t("pide_estrellas") % int(piel["estrellas"]))
+	_boton_piel.text = texto
+	_tenir(_boton_piel, piel["claro"] if Pieles.libre(_piel_vista) else Color(0.45, 0.5, 0.6))
 
 func _centrado(c: Control) -> Control:
 	var centro := CenterContainer.new()
