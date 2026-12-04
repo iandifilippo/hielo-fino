@@ -711,7 +711,13 @@ func _ganar() -> void:
 		estrellas = 3
 	elif volteos <= par * 1.5:
 		estrellas = 2
-	Progreso.guardar(Niveles.pack, Niveles.actual, estrellas)
+	if Niveles.pack == "editor":
+		# PROBANDO UN NIVEL PROPIO: QUEDA ANOTADO QUE SU AUTOR LO GANÓ Y EN CUÁNTOS MOVIMIENTOS
+		if MisNiveles.ganado == 0 or volteos < MisNiveles.ganado:
+			MisNiveles.ganado = volteos
+		estrellas = 3
+	else:
+		Progreso.guardar(Niveles.pack, Niveles.actual, estrellas)
 	# PANTALLA DE VICTORIA CON LAS ESTRELLAS
 	hud.victoria.mostrar(estrellas)
 
@@ -757,4 +763,6 @@ func _ir_al_menu() -> void:
 	Niveles.volver_a_niveles = true   # EL MENÚ ABRE LA LISTA DE NIVELES DE ESTE MODO
 	await fundido.oscurecer()
 	get_tree().paused = false
-	get_tree().change_scene_to_file("res://escenas/menu.tscn")
+	# DESDE UNA PRUEBA DEL MODO CREATIVO SE VUELVE AL EDITOR
+	var destino := "res://escenas/editor.tscn" if Niveles.pack == "editor" else "res://escenas/menu.tscn"
+	get_tree().change_scene_to_file(destino)
