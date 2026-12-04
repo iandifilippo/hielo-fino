@@ -1,14 +1,18 @@
 class_name Victoria
 extends Control
 
-# PANTALLA DE VICTORIA: LAS ESTRELLAS SALEN UNA POR UNA
+# PANTALLA DE VICTORIA: UNA PLACA DE HIELO CAE EN EL CENTRO Y LAS ESTRELLAS SALEN UNA POR UNA
 
 signal estrella_mostrada(numero: int)
 signal siguiente
 signal reintentar
 signal menu
 
-var _estrellas: Array[Label] = []
+const TINTA := Losa.TINTA
+const TITULO := preload("res://fuentes/titulo.tres")
+
+var _losa: Losa
+var _estrellas: Array[Estrella] = []
 var _detalle: Label     # MOVIMIENTOS Y TIEMPO DE ESTA PARTIDA
 var _marca: Label       # LA MEJOR MARCA DEL NIVEL, O EL AVISO DE RÉCORD
 var _botones: HBoxContainer
@@ -19,47 +23,54 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	visible = false
 
+	var velo := ColorRect.new()
+	velo.color = Color(0.02, 0.04, 0.12, 0.25)
+	velo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	velo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(velo)
 	var centro := CenterContainer.new()
 	centro.set_anchors_preset(Control.PRESET_FULL_RECT)
 	centro.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(centro)
 
-	# PLACA DE HIELO DETRÁS DEL MENSAJE
-	var placa := PanelContainer.new()
-	var fondo := Estilo.placa()
-	fondo.bg_color.a = 0.9   # MÁS OPACA QUE EL HUD: AQUÍ HAY TEXTO PEQUEÑO QUE LEER
-	placa.add_theme_stylebox_override("panel", fondo)
-	centro.add_child(placa)
+	# LA PLACA TIENE EL CANTO DORADO: ES LA ÚNICA DE ESE COLOR EN TODO EL JUEGO
+	_losa = Losa.new()
+	_losa.canto = Color(1.0, 0.76, 0.25)
+	_losa.semilla = 29
+	_losa.grosor = 12.0
+	_losa.astilla = 18.0
+	_losa.margenes(44, 22, 44, 26)
+	centro.add_child(_losa)
 	var caja := VBoxContainer.new()
-	caja.add_theme_constant_override("separation", 10)
-	placa.add_child(caja)
+	caja.add_theme_constant_override("separation", 6)
+	_losa.add_child(caja)
 
-	var titulo := _texto(Idioma.t("lo_lograste"), 48)
-	caja.add_child(titulo)
+	caja.add_child(_texto(Idioma.t("lo_lograste"), 46, TINTA, true))
 
 	var fila := HBoxContainer.new()
 	fila.alignment = BoxContainer.ALIGNMENT_CENTER
-	fila.add_theme_constant_override("separation", 12)
+	fila.add_theme_constant_override("separation", 14)
 	caja.add_child(fila)
 	for i in 3:
-		var e := _texto("★", 80)
-		e.custom_minimum_size = Vector2(96, 96)
-		e.pivot_offset = Vector2(48, 48)
+		var e := Estrella.new(76.0)
 		fila.add_child(e)
 		_estrellas.append(e)
 
-	_detalle = _texto("", 24)
+	_detalle = _texto("", 22, TINTA)
 	caja.add_child(_detalle)
-	_marca = _texto("", 20)
+	_marca = _texto("", 18, Color(TINTA, 0.6))
 	caja.add_child(_marca)
+	var aire := Control.new()
+	aire.custom_minimum_size = Vector2(0, 8)
+	caja.add_child(aire)
 	# SIGUIENTE, REPETIR O SALIR: CON EL MOUSE O CON EL TECLADO (ESPACIO SIGUE SIENDO SIGUIENTE)
 	_botones = HBoxContainer.new()
 	_botones.alignment = BoxContainer.ALIGNMENT_CENTER
 	_botones.add_theme_constant_override("separation", 12)
 	caja.add_child(_botones)
 	_seguir = _boton(Idioma.t("siguiente"), siguiente, 220)
-	_boton(Idioma.t("reintentar"), reintentar, 170)
-	_boton(Idioma.t("menu"), menu, 130)
+	_boton(Idioma.t("reintentar"), reintentar, 160)
+	_boton(Idioma.t("menu"), menu, 120)
 
 func _boton(texto: String, aviso: Signal, ancho: int) -> Button:
 	var b := Button.new()
@@ -70,14 +81,15 @@ func _boton(texto: String, aviso: Signal, ancho: int) -> Button:
 	_botones.add_child(b)
 	return b
 
-func _texto(t: String, tam: int) -> Label:
+func _texto(t: String, tam: int, color: Color, grueso := false) -> Label:
 	var l := Label.new()
 	l.text = t
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	l.add_theme_font_size_override("font_size", tam)
-	l.add_theme_constant_override("outline_size", 10)
-	l.add_theme_color_override("font_outline_color", Color(0.03, 0.06, 0.14))
+	l.add_theme_color_override("font_color", color)
+	if grueso:
+		l.add_theme_font_override("font", TITULO)
 	return l
 
 func ocultar() -> void:
@@ -91,21 +103,29 @@ func mostrar(cuantas: int, volteos := 0, tiempo := 0.0, marca := {}, record := f
 	_marca.text = ""
 	if record:
 		_marca.text = Idioma.t("nuevo_record")
-		_marca.add_theme_color_override("font_color", Color(1.0, 0.85, 0.3))
+		_marca.add_theme_color_override("font_color", Color(0.8, 0.5, 0.0))
 	elif not marca.is_empty():
 		var seg := int(marca["tiempo"])
 		_marca.text = Idioma.t("mejor") % [int(marca["volteos"]), seg / 60, seg % 60]
-		_marca.add_theme_color_override("font_color", Color(0.75, 0.88, 1.0))
+		_marca.add_theme_color_override("font_color", Color(TINTA, 0.6))
 	for e in _estrellas:
-		e.modulate = Color(1, 1, 1, 0.15)
+		e.llena = false
 		e.scale = Vector2.ONE
+	# LA PLACA CAE DESDE ARRIBA Y REBOTA
+	modulate.a = 0.0
+	await get_tree().process_frame
+	var y := _losa.position.y
+	_losa.position.y = y - 50.0
+	var cae := create_tween().set_parallel()
+	cae.tween_property(self, "modulate:a", 1.0, 0.2)
+	cae.tween_property(_losa, "position:y", y, 0.45).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
 	# CADA ESTRELLA GANADA SALTA CON UN PEQUEÑO REBOTE
 	for i in cuantas:
 		await get_tree().create_timer(0.35).timeout
 		if not visible:
 			return
 		var e := _estrellas[i]
-		e.modulate = Color(1, 0.85, 0.2)
+		e.llena = true
 		e.scale = Vector2(0.3, 0.3)
 		var tw := create_tween()
 		tw.tween_property(e, "scale", Vector2(1.25, 1.25), 0.15)

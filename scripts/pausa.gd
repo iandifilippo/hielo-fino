@@ -14,7 +14,7 @@ func _ready() -> void:
 	visible = false
 
 	var fondo := ColorRect.new()
-	fondo.color = Color(0.02, 0.04, 0.1, 0.65)
+	fondo.color = Color(0.02, 0.04, 0.12, 0.45)
 	fondo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(fondo)
 
@@ -22,20 +22,23 @@ func _ready() -> void:
 	centro.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(centro)
 
-	var placa := PanelContainer.new()
-	placa.add_theme_stylebox_override("panel", Estilo.placa())
+	# LA MISMA PLACA DE HIELO DEL HUD
+	var placa := Losa.new()
+	placa.semilla = 37
+	placa.grosor = 12.0
+	placa.astilla = 18.0
+	placa.margenes(44, 22, 44, 24)
 	centro.add_child(placa)
 	var caja := VBoxContainer.new()
-	caja.add_theme_constant_override("separation", 18)
+	caja.add_theme_constant_override("separation", 14)
 	placa.add_child(caja)
 
 	var titulo := Label.new()
 	titulo.text = Idioma.t("pausa")
 	titulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	titulo.add_theme_font_size_override("font_size", 56)
-	titulo.add_theme_color_override("font_color", Color(0.8, 0.93, 1.0))
-	titulo.add_theme_constant_override("outline_size", 12)
-	titulo.add_theme_color_override("font_outline_color", Color(0.1, 0.25, 0.5))
+	titulo.add_theme_font_size_override("font_size", 52)
+	titulo.add_theme_font_override("font", preload("res://fuentes/titulo.tres"))
+	titulo.add_theme_color_override("font_color", Losa.TINTA)
 	caja.add_child(titulo)
 
 	_continuar = _boton(Idioma.t("continuar"), cerrar)
@@ -45,14 +48,14 @@ func _ready() -> void:
 	var pista := Label.new()
 	pista.text = Idioma.t("esc_otra_vez")
 	pista.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	pista.add_theme_font_size_override("font_size", 18)
-	pista.modulate = Color(0.75, 0.88, 1.0)
+	pista.add_theme_font_size_override("font_size", 17)
+	pista.add_theme_color_override("font_color", Color(Losa.TINTA, 0.65))
 	caja.add_child(pista)
 	var controles := Label.new()
 	controles.text = Idioma.t("controles")
 	controles.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	controles.add_theme_font_size_override("font_size", 16)
-	controles.modulate = Color(0.75, 0.88, 1.0, 0.8)
+	controles.add_theme_font_size_override("font_size", 15)
+	controles.add_theme_color_override("font_color", Color(Losa.TINTA, 0.5))
 	caja.add_child(controles)
 
 func _boton(texto: String, accion: Callable) -> Button:
