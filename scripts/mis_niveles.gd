@@ -115,6 +115,31 @@ static func revisar(dato: Variant) -> Dictionary:
 		nivel["meta_largo"] = pide
 	return nivel
 
+# ---------- CÓDIGOS PARA COMPARTIR ----------
+
+const MARCA := "THINICE1:"   # TODOS LOS CÓDIGOS EMPIEZAN ASÍ; EL 1 ES LA VERSIÓN DEL FORMATO
+
+# EL NIVEL CONVERTIDO EN UN TEXTO CORTO QUE SE PUEDE PEGAR EN UN CHAT
+static func codigo(i: int) -> String:
+	_cargar()
+	if i < 0 or i >= _lista.size():
+		return ""
+	return MARCA + Marshalls.utf8_to_base64(JSON.stringify(_lista[i]))
+
+# LEE UN CÓDIGO Y AGREGA EL NIVEL. DEVUELVE false SI EL TEXTO NO ES UN CÓDIGO O EL NIVEL NO SIRVE
+static func importar(texto: String) -> bool:
+	texto = texto.strip_edges()
+	if not texto.begins_with(MARCA):
+		return false
+	var lector := JSON.new()
+	if lector.parse(Marshalls.base64_to_utf8(texto.trim_prefix(MARCA))) != OK:
+		return false
+	var nivel := revisar(lector.data)   # LO QUE VIENE DE AFUERA SIEMPRE SE REVISA
+	if nivel.is_empty():
+		return false
+	agregar(nivel)
+	return true
+
 static func _cargar() -> void:
 	if _cargado:
 		return

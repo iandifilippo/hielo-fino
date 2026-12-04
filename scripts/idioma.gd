@@ -85,6 +85,11 @@ const TEXTOS := {
 	"piel_oro": ["Oro", "Oro"],
 	"piel_amatista": ["Amatista", "Amatista"],
 	"piel_obsidiana": ["Obsidiana", "Obsidiana"],
+	"copiar_codigo": ["Copiar código", "Copiar código"],
+	"importar_codigo": ["Importar código", "Importar código"],
+	"codigo_copiado": ["Código copiado: pégaselo a un amigo", "Código copiado: pégaselo a un amigo"],
+	"codigo_malo": ["En el portapapeles no hay un código de nivel válido", "En el portapapeles no hay un código de nivel válido"],
+	"codigo_listo": ["¡Nivel importado!", "¡Nivel importado!"],
 	"sin_niveles": ["No levels yet. Create the first one!", "Todavía no hay niveles. ¡Crea el primero!"],
 	# HUD
 	"nivel_de": ["Level %d / %d", "Nivel %d / %d"],
