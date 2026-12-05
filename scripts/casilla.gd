@@ -182,10 +182,12 @@ func _latir() -> void:
 	fondo.material_override = negro
 	add_child(fondo)
 	# EL FILO QUE BRILLA: CUATRO LISTONES FINOS JUSTO EN EL BORDE DEL HUECO
+	# DEL COLOR DE LA AURORA DE ESTE MODO
+	var a: Array = Ambiente.aurora(Niveles.pack)
 	_filo = StandardMaterial3D.new()
 	_filo.albedo_color = Color.BLACK
 	_filo.emission_enabled = true
-	_filo.emission = Color(0.4, 1.0, 0.8)
+	_filo.emission = (a[0] as Color).lerp(Color.WHITE, 0.25)
 	_filo.emission_energy_multiplier = 2.6
 	for i in 4:
 		var liston := MeshInstance3D.new()

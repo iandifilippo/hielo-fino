@@ -14,11 +14,21 @@ uniform float tamano_ola = 0.8;
 uniform float fuerza_entramado = 0.16;   // LÍNEAS DE LUZ QUE SE MUEVEN BAJO EL AGUA
 uniform float fuerza_destellos = 0.5;    // CHISPITAS QUE APARECEN Y DESAPARECEN
 uniform float distancia_detalle = 30.0;  // MÁS LEJOS DE ESTO EL DETALLE SE DESVANECE
+uniform vec3 color_aurora : source_color = vec3(0.2, 1.0, 0.6);   // EL REFLEJO DE LA AURORA (LO PONE ambiente.gd)
+uniform vec3 color_aurora_alto : source_color = vec3(0.5, 0.3, 1.0);
+uniform float fuerza_aurora = 0.0;
 
 varying vec3 pos_mundo;
 
 float azar(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+}
+
+float ruido_suave(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(azar(i), azar(i + vec2(1, 0)), f.x), mix(azar(i + vec2(0, 1)), azar(i + vec2(1, 1)), f.x), f.y);
 }
 
 float ola(vec2 p, float t) {
@@ -66,6 +76,13 @@ void fragment() {
 	float destello = step(0.93, r) * pow(max(sin(TIME * 1.3 + r * 40.0), 0.0), 10.0) * punto;
 
 	EMISSION = color_luz.rgb * (entramado(p, t) * fuerza_entramado + destello * fuerza_destellos) * cerca;
+
+	// REFLEJO DE LA AURORA: FRANJAS LARGAS Y BORROSAS QUE SE PRENDEN HACIA EL FONDO DEL AGUA
+	float lejos = smoothstep(10.0, 40.0, length(VERTEX));
+	float franja = ruido_suave(vec2(pos_mundo.x * 0.12 + TIME * 0.01, pos_mundo.z * 0.03)) * 0.7 + ruido_suave(vec2(pos_mundo.x * 0.3, pos_mundo.z * 0.05 + 3.0)) * 0.3;
+	float onda = 0.75 + 0.25 * sin(pos_mundo.z * 0.6 + ola(p, t) * 1.5);
+	vec3 tono = mix(color_aurora, color_aurora_alto, smoothstep(0.3, 0.9, franja));
+	EMISSION += tono * lejos * smoothstep(0.3, 0.85, franja) * onda * fuerza_aurora;
 
 	ROUGHNESS = 0.08;
 	METALLIC = 0.0;

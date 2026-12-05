@@ -1,111 +1,144 @@
 class_name Ambiente
 extends Node3D
 
-# AMBIENTE DEL JUEGO: NIEVE SUAVE Y CICLO DE DÍA (CIELO, LUZ, AGUA Y NIEBLA CAMBIAN DE COLOR DESPACIO).
+# AMBIENTE DEL JUEGO: NOCHE POLAR CON AURORA, NIEVE SUAVE, AGUA OSCURA Y LAS LUCES DEL TABLERO.
 # TOMA LOS NODOS WorldEnvironment, Luz Y Agua DE juego.tscn, ASÍ NO HAY QUE TOCAR juego.gd.
-# TODO USA SHADERS SIN TEXTURAS Y PARTÍCULAS DE CPU: FUNCIONA EN EL RENDERIZADOR COMPATIBILITY (WEB).
-# TRUCO: MANTENER PULSADA LA TECLA T ACELERA EL DÍA PARA VER TODOS LOS COLORES.
+# CADA MODO TIENE SU AURORA (paleta). TODO USA SHADERS SIN TEXTURAS: FUNCIONA EN COMPATIBILITY (WEB).
 
-@export var cantidad := 110
+@export var cantidad := 90
 @export var altura := 7.0     # DESDE QUÉ ALTURA CAEN LOS COPOS
 @export var radio := 14.0     # CUÁNTO SE EXTIENDE LA NIEVE ALREDEDOR DEL TABLERO
 
+# COLORES DE LA AURORA POR MODO: [ABAJO, ARRIBA, FUERZA]
+const AURORAS := {
+	"facil": [Color(0.2, 1.0, 0.55), Color(0.2, 0.75, 1.0), 1.0],
+	"intermedio": [Color(0.15, 0.9, 1.0), Color(0.25, 0.35, 1.0), 1.0],
+	"dificil": [Color(0.25, 1.0, 0.5), Color(0.6, 0.25, 1.0), 1.1],
+	"reto": [Color(1.0, 0.65, 0.2), Color(1.0, 0.2, 0.45), 1.0],
+	"extension": [Color(0.1, 1.0, 0.75), Color(0.15, 0.85, 0.35), 1.0],
+	"troll": [Color(1.0, 0.25, 0.75), Color(0.5, 0.2, 1.0), 1.1],
+	"pruebas": [Color(0.1, 0.95, 1.0), Color(1.0, 0.3, 0.75), 1.0],
+	"mios": [Color(1.0, 0.55, 0.25), Color(1.0, 0.25, 0.6), 1.0],
+}
+const AURORA_MENU := [Color(0.2, 1.0, 0.6), Color(0.55, 0.3, 1.0), 1.2]
+
 var _nieve: CPUParticles3D
 var _camara: CamaraJuego
-var _entorno: Environment
-var _cielo: ShaderMaterial
-var _luz: DirectionalLight3D
-var _agua: ShaderMaterial
-var _espera := 0.0
+var _luz_borde: DirectionalLight3D
+var _halo: MeshInstance3D
+
+# LA AURORA DE UN MODO ("" = LA DEL MENÚ)
+static func aurora(pack: String) -> Array:
+	if pack == "editor":
+		pack = "mios"
+	return AURORAS.get(pack, AURORA_MENU)
 
 func _ready() -> void:
 	var padre := get_parent()
 	_camara = padre.get_node_or_null("Camara") as CamaraJuego
 	var mundo := padre.get_node_or_null("WorldEnvironment") as WorldEnvironment
-	if mundo and mundo.environment:
-		_entorno = mundo.environment
-		if _entorno.sky:
-			_cielo = _entorno.sky.sky_material as ShaderMaterial
-			# EL CIELO CAMBIA DE COLOR TODO EL TIEMPO: EN MODO "CALIDAD" GODOT LO RECALCULA ENTERO
-			# CADA VEZ Y EL JUEGO DA TIRONES. EN MODO INCREMENTAL LO HACE DE A POCO ENTRE VARIOS FRAMES
-			_entorno.sky.process_mode = Sky.PROCESS_MODE_INCREMENTAL
-	_luz = padre.get_node_or_null("Luz") as DirectionalLight3D
+	var luz := padre.get_node_or_null("Luz") as DirectionalLight3D
 	var malla := padre.get_node_or_null("Agua") as MeshInstance3D
+	var agua: ShaderMaterial = null
 	if malla and malla.mesh is PlaneMesh:
-		_agua = (malla.mesh as PlaneMesh).material as ShaderMaterial
-	_crear_luces_tablero()
+		agua = (malla.mesh as PlaneMesh).material as ShaderMaterial
+	var a := aurora(Niveles.pack if _camara else "")
+	if mundo and mundo.environment:
+		preparar_entorno(mundo.environment, a)
+	if agua:
+		preparar_agua(agua, a)
+	if luz:
+		# LA LUZ DE LA ESCENA SOLO ALUMBRA EL AGUA (CAPA 1): UN REFLEJO FRÍO DE LUNA
+		luz.light_cull_mask = 1
+		luz.shadow_enabled = false
+		luz.light_color = Color(0.7, 0.82, 1.0)
+		luz.light_energy = 0.35
+		luz.light_specular = 0.25   # EL REFLEJO DE LA LUNA EN EL AGUA, FINO Y NO EN MANCHAS
+		luz.basis = Basis.looking_at(-Vector3(0.4, 0.35, -0.85).normalized(), Vector3.UP)
+	_crear_luces_tablero(a)
+	_crear_halo(a)
 	_crear_nieve()
-	_aplicar_ciclo()
 	_seguir()
 
-func _process(delta: float) -> void:
-	var rapido := 40.0 if Input.is_key_pressed(KEY_T) else 1.0
-	CicloDia.avanzar(delta * rapido)
-	# LOS COLORES CAMBIAN MUY DESPACIO: BASTA CON ACTUALIZARLOS DOS VECES POR SEGUNDO
-	_espera -= delta
-	if _espera <= 0.0:
-		_espera = 0.5   # EL CAMBIO ES TAN LENTO QUE MEDIO SEGUNDO NO SE NOTA
-		_aplicar_ciclo()
+func _process(_delta: float) -> void:
 	_seguir()
 
-# ---------- CICLO DE DÍA ----------
+# ---------- ENTORNO ----------
 
-func _aplicar_ciclo() -> void:
-	var e := CicloDia.estado(Niveles.pack)   # CON EL TINTE DEL MODO QUE SE ESTÁ JUGANDO
-	var sol := CicloDia.direccion_sol()
-	if _cielo:
-		_cielo.set_shader_parameter("color_arriba", e["arriba"])
-		_cielo.set_shader_parameter("color_horizonte", e["horizonte"])
-		_cielo.set_shader_parameter("color_sol", e["sol"])
-		_cielo.set_shader_parameter("color_nubes", e["nubes"])
-		_cielo.set_shader_parameter("direccion_sol", sol)
-		_cielo.set_shader_parameter("fuerza_sol", e["fuerza_sol"])
-		_cielo.set_shader_parameter("fuerza_nubes", e["fuerza_nubes"])
-		_cielo.set_shader_parameter("estrellas", e["estrellas"])
-		_cielo.set_shader_parameter("fuerza_luna", e["luna"])
-	if _entorno:
-		_entorno.ambient_light_color = e["ambiente"]
-		_entorno.ambient_light_energy = e["energia_ambiente"]
-		# LA NIEBLA TIENE EL COLOR DEL HORIZONTE: EL AGUA LEJANA SE FUNDE CON EL CIELO
-		_entorno.fog_light_color = e["horizonte"]
-	if _luz:
-		# DE DÍA ALUMBRA EL SOL, DE NOCHE LA LUNA (EL LADO CONTRARIO). AL CRUZAR EL HORIZONTE
-		# LA LUZ BAJA UN POCO (NUNCA A MENOS DEL 70 %) PARA QUE EL CAMBIO NO SE NOTE
-		var fuente := sol if sol.y >= 0.0 else -sol
-		fuente.y = maxf(fuente.y, 0.25)    # NUNCA TAN RASANTE QUE OSCUREZCA LAS CASILLAS
-		fuente = fuente.normalized()
-		_luz.basis = Basis.looking_at(-fuente, Vector3.UP)
-		_luz.light_color = e["luz"]
-		_luz.light_energy = float(e["energia_luz"]) * lerpf(0.7, 1.0, smoothstep(0.0, 0.08, absf(sol.y)))
-	if _agua:
-		_agua.set_shader_parameter("color_cielo", e["horizonte"])
-		_agua.set_shader_parameter("color_luz", e["luz"])
+# TAMBIÉN LO USA EL MENÚ PARA SU FONDO 3D
+static func preparar_entorno(e: Environment, a: Array) -> void:
+	var cielo := e.sky.sky_material as ShaderMaterial if e.sky else null
+	if cielo:
+		cielo.set_shader_parameter("color_aurora", a[0])
+		cielo.set_shader_parameter("color_aurora_alto", a[1])
+		cielo.set_shader_parameter("fuerza_aurora", a[2])
+		cielo.set_shader_parameter("color_arriba", Color(0.008, 0.016, 0.04))
+		cielo.set_shader_parameter("color_horizonte", Color(0.02, 0.07, 0.11).lerp(a[0], 0.06))
+		e.sky.process_mode = Sky.PROCESS_MODE_INCREMENTAL
+		e.sky.radiance_size = Sky.RADIANCE_SIZE_64   # EL ACERO DEL BLOQUE REFLEJA EL CIELO
+	e.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
+	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	e.ambient_light_color = Color(0.32, 0.42, 0.6)
+	e.ambient_light_energy = 0.55
+	# LA NIEBLA FUNDE EL AGUA LEJANA CON EL HORIZONTE
+	e.fog_enabled = true
+	e.fog_light_color = Color(0.02, 0.07, 0.11).lerp(a[0], 0.06)
+	e.fog_density = 0.012
+	e.fog_sky_affect = 0.0
+	# TONOS: CONTRASTE SUAVE Y UN BRILLO QUE SE ESCAPA DE LO QUE MÁS ALUMBRA (AURORA, GRABADO, META)
+	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	e.tonemap_exposure = 0.95
+	e.glow_enabled = true
+	e.glow_intensity = 0.55
+	e.glow_strength = 1.0
+	e.glow_bloom = 0.04
+	e.glow_hdr_threshold = 1.15
+	e.glow_blend_mode = Environment.GLOW_BLEND_MODE_SCREEN
+	e.adjustment_enabled = true
+	e.adjustment_contrast = 1.06
+	e.adjustment_saturation = 1.08
+
+static func preparar_agua(agua: ShaderMaterial, a: Array) -> void:
+	agua.set_shader_parameter("color_profundo", Color(0.005, 0.02, 0.04))
+	agua.set_shader_parameter("color_claro", Color(0.02, 0.08, 0.12))
+	agua.set_shader_parameter("color_cielo", (a[0] as Color).lerp(Color(0.03, 0.08, 0.14), 0.75))
+	agua.set_shader_parameter("color_luz", (a[0] as Color).lerp(Color(0.6, 0.8, 1.0), 0.5))
+	agua.set_shader_parameter("fuerza_entramado", 0.025)
+	agua.set_shader_parameter("fuerza_destellos", 0.18)
+	agua.set_shader_parameter("mezcla_cielo", 0.9)
+	agua.set_shader_parameter("color_aurora", a[0])
+	agua.set_shader_parameter("color_aurora_alto", a[1])
+	agua.set_shader_parameter("fuerza_aurora", 0.22 * float(a[2]))
 
 # ---------- LUZ DEL TABLERO ----------
 
-# LA LUZ DEL CICLO SOLO ALUMBRA EL AGUA (CAPA 1). EL TABLERO (CAPA 2) TIENE DOS LUCES BLANCAS QUE NO CAMBIAN:
-# UNA PRINCIPAL CASI DESDE ARRIBA CON SOMBRA, COMO EN BLOXORZ, Y UNA DE RELLENO SUAVE PARA QUE LOS LADOS NO QUEDEN NEGROS.
-# LA CARA DE ARRIBA QUEDA BLANCA Y LOS LADOS MÁS OSCUROS: ASÍ SE VE LA LÍNEA ENTRE CADA CASILLA
-func _crear_luces_tablero() -> void:
-	if _luz:
-		_luz.light_cull_mask = 1
-		_luz.shadow_enabled = false
+# EL TABLERO (CAPA 2) TIENE SUS PROPIAS LUCES: UNA LUNA FRÍA CASI DESDE ARRIBA CON SOMBRA SUAVE,
+# UN RELLENO AZUL PARA QUE LOS LADOS NO QUEDEN NEGROS Y UNA LUZ DE BORDE DESDE ATRÁS
+# DEL COLOR DE LA AURORA, QUE DIBUJA EL CONTORNO DEL BLOQUE Y DE LAS PLACAS
+func _crear_luces_tablero(a: Array) -> void:
 	var principal := DirectionalLight3D.new()
-	principal.light_color = Color(1.0, 0.98, 0.95)
-	principal.light_energy = 0.9
+	principal.light_color = Color(0.92, 0.96, 1.0)
+	principal.light_energy = 0.95
 	principal.light_cull_mask = Casilla.CAPA_TABLERO
 	principal.shadow_enabled = true
-	principal.shadow_opacity = 0.55
+	principal.shadow_opacity = 0.8
+	principal.shadow_blur = 1.6
 	principal.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	principal.directional_shadow_max_distance = 40.0
 	add_child(principal)
-	principal.basis = Basis.looking_at(-Vector3(-0.35, 1.0, 0.2).normalized(), Vector3.UP)
+	principal.basis = Basis.looking_at(-Vector3(-0.45, 1.0, 0.35).normalized(), Vector3.UP)
 	var relleno := DirectionalLight3D.new()
-	relleno.light_color = Color(0.9, 0.94, 1.0)
-	relleno.light_energy = 0.3
+	relleno.light_color = Color(0.45, 0.6, 0.95)
+	relleno.light_energy = 0.35
 	relleno.light_cull_mask = Casilla.CAPA_TABLERO
 	add_child(relleno)
-	relleno.basis = Basis.looking_at(-Vector3(0.5, 0.5, 0.7).normalized(), Vector3.UP)
+	relleno.basis = Basis.looking_at(-Vector3(0.6, 0.4, 0.7).normalized(), Vector3.UP)
+	_luz_borde = DirectionalLight3D.new()
+	_luz_borde.light_color = (a[0] as Color).lerp(Color.WHITE, 0.35)
+	_luz_borde.light_energy = 0.55
+	_luz_borde.light_cull_mask = Casilla.CAPA_TABLERO
+	add_child(_luz_borde)
+	_luz_borde.basis = Basis.looking_at(-Vector3(0.1, 0.35, -1.0).normalized(), Vector3.UP)
 
 # ---------- NIEVE ----------
 
@@ -127,10 +160,10 @@ func _crear_nieve() -> void:
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 	mat.albedo_texture = textura
-	mat.albedo_color = Color(1, 1, 1, 0.7)
+	mat.albedo_color = Color(0.85, 0.92, 1.0, 0.55)
 
 	var cuadro := QuadMesh.new()
-	cuadro.size = Vector2(0.13, 0.13)
+	cuadro.size = Vector2(0.09, 0.09)
 	cuadro.material = mat
 
 	_nieve = CPUParticles3D.new()
@@ -151,7 +184,37 @@ func _crear_nieve() -> void:
 	_nieve.mesh = cuadro
 	add_child(_nieve)
 
+# LUZ BAJO EL HIELO: UNA MANCHA SUAVE EN EL AGUA, DEBAJO DEL TABLERO, COMO SI EL HIELO
+# DEJARA PASAR LA LUZ. ES SOLO UN CUADRO CON UN DEGRADADO REDONDO QUE SUMA COLOR
+func _crear_halo(a: Array) -> void:
+	var degradado := Gradient.new()
+	degradado.set_color(0, Color(1, 1, 1, 1))
+	degradado.set_color(1, Color(1, 1, 1, 0))
+	degradado.add_point(0.45, Color(1, 1, 1, 0.35))
+	var textura := GradientTexture2D.new()
+	textura.gradient = degradado
+	textura.fill = GradientTexture2D.FILL_RADIAL
+	textura.fill_from = Vector2(0.5, 0.5)
+	textura.fill_to = Vector2(1.0, 0.5)
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	mat.albedo_texture = textura
+	mat.albedo_color = Color((a[0] as Color).lerp(Color(0.5, 0.8, 1.0), 0.6), 0.22)
+	mat.disable_fog = true
+	var plano := PlaneMesh.new()
+	plano.size = Vector2(1, 1)
+	_halo = MeshInstance3D.new()
+	_halo.mesh = plano
+	_halo.material_override = mat
+	_halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_halo)
+
 func _seguir() -> void:
+	if _camara and _halo:
+		_halo.global_position = _camara.centro + Vector3(0, Caida.AGUA + 0.04 - _camara.centro.y, 0)
+		_halo.scale = Vector3(_camara._ancho * 1.25, 1, _camara._alto * 1.6)
 	if _camara == null or _nieve == null:
 		return
 	_nieve.global_position = _camara.centro + Vector3(0, altura, 0)
