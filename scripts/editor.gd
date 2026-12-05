@@ -36,7 +36,7 @@ func _ready() -> void:
 	Musica.ver_indicador(false)   # SI NO, TAPA EL BOTÓN PROBAR
 	tree_exiting.connect(Musica.ver_indicador.bind(true))
 	var fondo := ColorRect.new()
-	fondo.color = Color(0.1, 0.12, 0.26)
+	fondo.color = Color(0.012, 0.03, 0.06)   # LA MISMA NOCHE DEL JUEGO
 	fondo.set_anchors_preset(Control.PRESET_FULL_RECT)
 	fondo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(fondo)
