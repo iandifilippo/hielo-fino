@@ -1,19 +1,13 @@
 [gd_scene format=3 uid="uid://bunomow7ir633"]
 
 [ext_resource type="Script" uid="uid://ytlf4dukhp51" path="res://scripts/bloque.gd" id="1_mqrv0"]
-[ext_resource type="Shader" path="res://materiales/hielo.gdshader" id="2_hielo"]
+[ext_resource type="Shader" path="res://materiales/metal.gdshader" id="2_metal"]
 
 [sub_resource type="ShaderMaterial" id="Mat_bloque"]
-shader = ExtResource("2_hielo")
-shader_parameter/color_claro = Color(0.5, 0.7, 0.92, 1)
-shader_parameter/color_oscuro = Color(0.28, 0.5, 0.82, 1)
-shader_parameter/escala = 1.6
-shader_parameter/variacion_manchas = 0.4
-shader_parameter/brillo_borde = 0.3
-shader_parameter/velocidad_brillo = 0.15
-shader_parameter/fuerza_brillo = 0.12
-shader_parameter/variacion = 0.0
-shader_parameter/luz_propia = 0.3
+shader = ExtResource("2_metal")
+shader_parameter/color_claro = Color(0.85, 0.87, 0.9, 1)
+shader_parameter/color_oscuro = Color(0.5, 0.52, 0.56, 1)
+shader_parameter/medio = Vector3(0.5, 1, 0.5)
 
 [sub_resource type="BoxMesh" id="BoxMesh_5bdln"]
 material = SubResource("Mat_bloque")

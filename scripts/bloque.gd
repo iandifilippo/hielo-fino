@@ -28,9 +28,16 @@ var _rebote: Tween
 var _golpe: Tween
 
 func _ready() -> void:
+	# LA PIEZA DE ACERO CON LAS ARISTAS BISELADAS (bisel.gd). EL MATERIAL ES EL DE bloque.tscn
+	var malla := $Malla as MeshInstance3D
+	var mat := malla.mesh.surface_get_material(0)
+	var pieza := Bisel.caja(Vector3(1, 2, 1), 0.075, 4).duplicate() as ArrayMesh
+	pieza.surface_set_material(0, mat)
+	malla.mesh = pieza
+	malla.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	Casilla.al_tablero(self)
-	# EL HIELO DEL BLOQUE TOMA EL COLOR QUE EL JUGADOR ELIGIÓ EN AJUSTES
-	Pieles.aplicar(($Malla as MeshInstance3D).mesh.surface_get_material(0) as ShaderMaterial)
+	# EL METAL QUE EL JUGADOR ELIGIÓ EN AJUSTES
+	Pieles.aplicar(mat as ShaderMaterial)
  
 func colocar(x: int, z: int, ori: String) -> void:
 	bx = x
@@ -259,11 +266,11 @@ func _forma(alto: float) -> void:
 	m.scale = Vector3(ancho, alto * medio, ancho)
 	m.position = Vector3(0, (alto - 1.0) * medio, 0)
 
-# SE APLASTA UN POQUITO AL CAER
+# EL ACERO NO SE DEFORMA: AL CAER SE ASIENTA (BAJA UN PELO Y VUELVE), COMO ALGO MUY PESADO
 func aplastar() -> void:
 	var m: Node3D = $Malla
 	var tw := create_tween()
 	_golpe = tw
-	var medio := largo / 2.0
-	tw.tween_property(m, "scale", Vector3(1.08, 0.9 * medio, 1.08), 0.06)
-	tw.tween_property(m, "scale", Vector3(1.0, medio, 1.0), 0.12)
+	var y := m.position.y
+	tw.tween_property(m, "position:y", y - 0.035, 0.05).set_ease(Tween.EASE_OUT)
+	tw.tween_property(m, "position:y", y, 0.16).set_trans(Tween.TRANS_QUAD)
