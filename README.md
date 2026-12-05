@@ -56,6 +56,44 @@ La idea del juego en una imagen: **un bloque de acero macizo avanzando de noche 
 
 Todo es shader y geometría hecha en código: no hay texturas descargadas. Funciona con el renderizador Compatibility.
 
+## Referencias
+
+Videos en inglés (2025-2026) que usamos para la estética, la interfaz y la sensación del juego. Las texturas no salen de ningún pack: todo se hizo con shaders siguiendo estas técnicas.
+
+**Luz y ambiente**
+- [How to Make Your Godot 4 Scenes Look Better – WorldEnvironment and Lighting Guide (Godot 4.6)](https://www.youtube.com/watch?v=JpqmxcFoAtU)
+- [Godot Baked LightMaps – Make Your Scenes Beautiful (Godot 4.6)](https://www.youtube.com/watch?v=P8gaK8O6VFg)
+- [Make your game look nicer using LUTs in Godot 4](https://www.youtube.com/watch?v=I-MPiZ7lvcE)
+
+**Cielo y aurora**
+- [Godot Night Sky Shader – cielo nocturno hecho solo con matemática](https://www.youtube.com/watch?v=y-gjOMfRH2o)
+- [Godot shader: Aurora Borealis (Godot 4.3)](https://www.youtube.com/watch?v=hkaKiDbJWhA)
+
+**Agua y hielo**
+- [Stylized Animated Water in Godot Tutorial – ithappy](https://www.youtube.com/watch?v=8NxaIVT3J5s)
+- [How to make Super Mario Sunshine style water shader in Godot](https://www.youtube.com/watch?v=U20foZ_axG4)
+- [Godot Realistic Water Shader](https://www.youtube.com/watch?v=Ohu2SQ18Ogk)
+- [Godot Ice VFX](https://www.youtube.com/watch?v=JO__tSVVjuE)
+
+**Interfaz**
+- [How to Make Your Games UI Look 10x Better (temas en Godot)](https://www.youtube.com/watch?v=5ek3e423sHw)
+- [Stop Using Default UI Theme in Godot](https://www.youtube.com/watch?v=gcWyeOdkrD8)
+- [Godot UI, theming and layout: getting started with modular UI](https://www.youtube.com/watch?v=zIQGKe5DC_Q)
+- [Your Godot UI Is Boring. Fix It in ONE Line](https://www.youtube.com/watch?v=uQNBTToA_LI)
+
+**Sensación de juego**
+- [Your Game is a Lemon – JUICE IT! (GodotCon Boston 2026)](https://www.youtube.com/watch?v=HbO2A83m2A4)
+- [Godot 4.6 Tweens: Adding Juice to Your Game](https://www.youtube.com/watch?v=V7wv01CJ41c)
+- [Make Your Godot Game 10x Better by Adding Game Juice](https://www.youtube.com/watch?v=Y1AzjkE49xs)
+
+**Páginas de assets**
+- [Free 3D Scenes For Download! (Poly Haven Collections)](https://www.youtube.com/watch?v=l02bpbSMeNs)
+- [Free Godot game kits from Kenney.nl y otros assets gratis](https://www.youtube.com/watch?v=grJ8niZpGI8)
+
+### Créditos
+
+- Letras: [Unbounded](https://github.com/googlefonts/unbounded) y [Sora](https://github.com/sora-xor/sora-font), licencia SIL Open Font License (`fuentes/OFL-*.txt`). Las estrellas usan un pedacito de DejaVu Sans (`fuentes/LICENCIA-DejaVu.txt`).
+
 ## Música y volumen
 
 La música de fondo es `musica/calma.ogg` (piano suave y pad, casi 5 minutos, en bucle). Se generó con código, igual que los efectos, así que no tiene derechos de autor de terceros (`python3 herramientas/generar_musica.py`, necesita numpy y ffmpeg).
@@ -90,6 +128,8 @@ Cada integrante trabaja en su rama y todo se fusiona en `main`.
 - [x] Reto, Extensión y Troll con 30 niveles cada uno, con el par verificado
 - [ ] Probar los niveles nuevos jugándolos
 - [x] Códigos para compartir niveles de Mis niveles
+- [x] Nombres nuevos de los niveles, una región por modo
+- [x] Referencias en video en el README
 
 ### Ian
 
