@@ -20,7 +20,7 @@ const AURORAS := {
 	"pruebas": [Color(0.1, 0.95, 1.0), Color(1.0, 0.3, 0.75), 1.0],
 	"mios": [Color(1.0, 0.55, 0.25), Color(1.0, 0.25, 0.6), 1.0],
 }
-const AURORA_MENU := [Color(0.2, 1.0, 0.6), Color(0.55, 0.3, 1.0), 1.2]
+const AURORA_MENU := [Color(0.2, 1.0, 0.6), Color(0.55, 0.3, 1.0), 1.9]
 
 var _nieve: CPUParticles3D
 var _camara: CamaraJuego
@@ -212,6 +212,14 @@ func _crear_halo(a: Array) -> void:
 	add_child(_halo)
 
 func _seguir() -> void:
+	if _camara == null:
+		# EN EL MENÚ (vitrina.gd) NO HAY CÁMARA DE JUEGO: LA ISLA ESTÁ EN EL CENTRO Y ES PEQUEÑA
+		if _halo:
+			_halo.position = Vector3(0, Caida.AGUA + 0.04, 0)
+			_halo.scale = Vector3(9, 1, 8)
+		if _nieve:
+			_nieve.position = Vector3(0, altura, 0)
+		return
 	if _camara and _halo:
 		_halo.global_position = _camara.centro + Vector3(0, Caida.AGUA + 0.04 - _camara.centro.y, 0)
 		_halo.scale = Vector3(_camara._ancho * 1.25, 1, _camara._alto * 1.6)
