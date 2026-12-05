@@ -63,30 +63,25 @@ func _unhandled_input(event: InputEvent) -> void:
 				poner_volumen_musica(_antes_de_silenciar)
 			_mostrar_volumen()
 
-# PLACA PEQUEÑA ABAJO A LA IZQUIERDA (LA MISMA DEL HUD): SE VE TENUE Y SE ILUMINA UN MOMENTO AL CAMBIAR
-var _placa: Losa
+# TEXTO PEQUEÑO ABAJO A LA IZQUIERDA: SE VE TENUE Y SE ILUMINA UN MOMENTO AL CAMBIAR
+var _placa: Label
 
 func _crear_indicador() -> void:
 	var capa := CanvasLayer.new()
 	capa.layer = 100
 	add_child(capa)
-	_placa = Losa.new()
-	_placa.grosor = 5.0
-	_placa.astilla = 7.0
-	_placa.semilla = 19
-	_placa.margenes(12, 4, 14, 6)
-	_placa.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
-	_placa.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_placa.offset_left = 20.0
-	_placa.offset_bottom = -14.0
-	capa.add_child(_placa)
 	_etiqueta = Label.new()
+	_placa = _etiqueta
 	_etiqueta.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_etiqueta.add_theme_font_size_override("font_size", 15)
-	_etiqueta.add_theme_color_override("font_color", Color(Losa.TINTA, 0.75))
-	_placa.add_child(_etiqueta)
+	_etiqueta.add_theme_font_size_override("font_size", 13)
+	_etiqueta.add_theme_color_override("font_color", Color(0.7, 0.78, 0.88))
+	_etiqueta.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	_etiqueta.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_etiqueta.offset_left = 34.0
+	_etiqueta.offset_bottom = -22.0
+	capa.add_child(_etiqueta)
 	_actualizar_texto()
-	_placa.modulate.a = 0.75
+	_placa.modulate.a = 0.5
 
 # EL EDITOR USA TODA LA PANTALLA: AHÍ LA PLACA DEL VOLUMEN SE ESCONDE
 func ver_indicador(ver: bool) -> void:
@@ -109,7 +104,7 @@ func _mostrar_volumen() -> void:
 	_placa.modulate.a = 1.0
 	_anim_etiqueta = create_tween()
 	_anim_etiqueta.tween_interval(1.5)
-	_anim_etiqueta.tween_property(_placa, "modulate:a", 0.75, 0.8)
+	_anim_etiqueta.tween_property(_placa, "modulate:a", 0.5, 0.8)
 
 # ---------- VOLUMEN (PARA LAS OPCIONES) ----------
 

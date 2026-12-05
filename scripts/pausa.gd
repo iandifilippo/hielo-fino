@@ -13,56 +13,41 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)   # OCUPA TODA LA PANTALLA
 	visible = false
 
-	var fondo := ColorRect.new()
-	fondo.color = Color(0.02, 0.04, 0.12, 0.45)
-	fondo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(fondo)
+	add_child(Estilo.velo(0.88))
 
 	var centro := CenterContainer.new()
 	centro.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(centro)
-
-	# LA MISMA PLACA DE HIELO DEL HUD
-	var placa := Losa.new()
-	placa.semilla = 37
-	placa.grosor = 12.0
-	placa.astilla = 18.0
-	placa.margenes(44, 22, 44, 24)
-	centro.add_child(placa)
 	var caja := VBoxContainer.new()
-	caja.add_theme_constant_override("separation", 14)
-	placa.add_child(caja)
+	caja.add_theme_constant_override("separation", 6)
+	centro.add_child(caja)
 
-	var titulo := Label.new()
-	titulo.text = Idioma.t("pausa")
+	var titulo := Estilo.texto(Idioma.t("pausa").to_upper(), 48, Estilo.BLANCO, Estilo.TITULO)
 	titulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	titulo.add_theme_font_size_override("font_size", 52)
-	titulo.add_theme_font_override("font", preload("res://fuentes/titulo.tres"))
-	titulo.add_theme_color_override("font_color", Losa.TINTA)
 	caja.add_child(titulo)
+	var aire := Control.new()
+	aire.custom_minimum_size = Vector2(0, 14)
+	caja.add_child(aire)
 
 	_continuar = _boton(Idioma.t("continuar"), cerrar)
 	caja.add_child(_continuar)
 	caja.add_child(_boton(Idioma.t("reiniciar"), _on_reiniciar))
 	caja.add_child(_boton(Idioma.t("menu_principal"), _on_salir))
-	var pista := Label.new()
-	pista.text = Idioma.t("esc_otra_vez")
+	var aire2 := Control.new()
+	aire2.custom_minimum_size = Vector2(0, 12)
+	caja.add_child(aire2)
+	var pista := Estilo.texto(Idioma.t("esc_otra_vez"), 15, Estilo.TENUE)
 	pista.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	pista.add_theme_font_size_override("font_size", 17)
-	pista.add_theme_color_override("font_color", Color(Losa.TINTA, 0.65))
 	caja.add_child(pista)
-	var controles := Label.new()
-	controles.text = Idioma.t("controles")
+	var controles := Estilo.texto(Idioma.t("controles"), 14, Color(Estilo.TENUE, 0.6))
 	controles.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	controles.add_theme_font_size_override("font_size", 15)
-	controles.add_theme_color_override("font_color", Color(Losa.TINTA, 0.5))
 	caja.add_child(controles)
 
 func _boton(texto: String, accion: Callable) -> Button:
 	var b := Button.new()
 	b.text = texto
-	b.custom_minimum_size = Vector2(320, 64)
-	Estilo.boton(b)
+	b.custom_minimum_size = Vector2(300, 52)
+	Estilo.boton(b, 22)
 	b.pressed.connect(accion)
 	return b
 
