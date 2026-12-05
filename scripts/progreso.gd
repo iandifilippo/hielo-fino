@@ -64,3 +64,26 @@ static func _cargar() -> void:
 		return
 	_cfg = ConfigFile.new()
 	_cfg.load(RUTA)
+	_migrar()
+
+# LO GUARDADO CON LOS NOMBRES VIEJOS DE LOS NIVELES PASA A LOS NOMBRES NUEVOS (nombres_viejos.gd).
+# SI EL NOMBRE NUEVO YA TIENE ALGO, SE QUEDA LO MEJOR DE LOS DOS
+static func _migrar() -> void:
+	var cambio := false
+	for pack in NombresViejos.TABLA:
+		var tabla: Dictionary = NombresViejos.TABLA[pack]
+		for viejo in tabla:
+			var nuevo: String = tabla[viejo]
+			if _cfg.has_section_key(pack, viejo):
+				var antes := int(_cfg.get_value(pack, viejo))
+				_cfg.set_value(pack, nuevo, maxi(antes, int(_cfg.get_value(pack, nuevo, 0))))
+				_cfg.erase_section_key(pack, viejo)
+				cambio = true
+			var marcas: String = str(pack) + "_marcas"
+			if _cfg.has_section_key(marcas, viejo):
+				if not _cfg.has_section_key(marcas, nuevo):
+					_cfg.set_value(marcas, nuevo, _cfg.get_value(marcas, viejo))
+				_cfg.erase_section_key(marcas, viejo)
+				cambio = true
+	if cambio:
+		_cfg.save(RUTA)
