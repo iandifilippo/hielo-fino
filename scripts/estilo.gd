@@ -1,65 +1,96 @@
 class_name Estilo
 extends RefCounted
 
-# ESTILO DE LOS BOTONES: HIELO CON BORDES REDONDOS
+# ESTILO DE LA INTERFAZ. LA IDEA: CASI NADA DE CAJAS. TEXTO BLANCO SOBRE EL JUEGO CON UNA SOMBRA
+# SUAVE (LA PONE fuentes/tema.tres A TODOS LOS LABEL), DOS LETRAS (UNBOUNDED PARA LOS TÍTULOS Y
+# NÚMEROS, SORA PARA EL RESTO) Y BOTONES QUE SON SOLO TEXTO HASTA QUE SE LES PASA POR ENCIMA.
 
-# CADA MODO TIENE SU COLOR: SE USA EN SU TARJETA, EN EL CANTO DE LAS PLACAS DEL HUD, EN EL TÍTULO DE SU LISTA Y EN SUS NIVELES
+const TITULO := preload("res://fuentes/titulo.tres")   # UNBOUNDED 700
+const FUERTE := preload("res://fuentes/fuerte.tres")   # SORA 600
+const BLANCO := Color(0.94, 0.97, 1.0)
+const TENUE := Color(0.7, 0.78, 0.88)
+const ACENTO := Color(0.55, 0.95, 0.85)   # EL COLOR DE LA AURORA DEL MENÚ: FOCO Y DETALLES
+
+# CADA MODO TIENE SU COLOR: SE USA EN SU TARJETA, EN EL TÍTULO DE SU LISTA Y EN SUS NIVELES
 const COLOR_MODO := {
 	"facil": Color(0.6, 0.88, 1.0), "intermedio": Color(0.35, 0.72, 1.0), "dificil": Color(0.5, 0.55, 1.0),
 	"reto": Color(1.0, 0.8, 0.35), "extension": Color(0.45, 0.9, 0.6), "troll": Color(0.82, 0.55, 1.0),
 	"pruebas": Color(0.35, 0.9, 0.85), "mios": Color(1.0, 0.65, 0.4), "editor": Color(1.0, 0.65, 0.4),
 }
 
-
+# RECTÁNGULO DE ESQUINAS CASI RECTAS. SI borde ES TRANSPARENTE NO SE DIBUJA
 static func caja(fondo: Color, borde: Color) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
 	s.bg_color = fondo
 	s.border_color = borde
-	s.set_border_width_all(2)
-	s.set_corner_radius_all(14)
-	s.content_margin_left = 16
-	s.content_margin_right = 16
+	s.set_border_width_all(1 if borde.a > 0.0 else 0)
+	s.set_corner_radius_all(4)
+	s.content_margin_left = 18
+	s.content_margin_right = 18
+	s.content_margin_top = 6
+	s.content_margin_bottom = 8
 	return s
 
+# BOTÓN DE TEXTO: SIN FONDO. AL PASAR EL RATÓN O TENER EL FOCO SE ACLARA EL FONDO
+# Y APARECE UNA RAYA DEL COLOR DE ACENTO A LA IZQUIERDA
 static func boton(b: Button, tam := 26) -> void:
-	b.add_theme_stylebox_override("normal", caja(Color(0.12, 0.22, 0.4), Color(0.45, 0.7, 1.0)))
-	b.add_theme_stylebox_override("hover", caja(Color(0.18, 0.32, 0.55), Color(0.75, 0.9, 1.0)))
-	b.add_theme_stylebox_override("pressed", caja(Color(0.08, 0.16, 0.3), Color(0.45, 0.7, 1.0)))
-	b.add_theme_stylebox_override("disabled", caja(Color(0.1, 0.13, 0.2), Color(0.25, 0.3, 0.4)))
-	var foco := caja(Color(0, 0, 0, 0), Color(0.9, 0.97, 1.0))
-	foco.draw_center = false
-	foco.set_border_width_all(3)
-	b.add_theme_stylebox_override("focus", foco)
+	var nada := caja(Color(1, 1, 1, 0.0), Color(0, 0, 0, 0))
+	var encima := caja(Color(1, 1, 1, 0.08), Color(0, 0, 0, 0))
+	encima.border_width_left = 3
+	encima.border_color = ACENTO
+	var hundido := caja(Color(1, 1, 1, 0.14), Color(0, 0, 0, 0))
+	hundido.border_width_left = 3
+	hundido.border_color = ACENTO
+	b.add_theme_stylebox_override("normal", nada)
+	b.add_theme_stylebox_override("hover", encima)
+	b.add_theme_stylebox_override("focus", encima)
+	b.add_theme_stylebox_override("pressed", hundido)
+	b.add_theme_stylebox_override("disabled", nada)
 	b.add_theme_font_size_override("font_size", tam)
-	b.add_theme_color_override("font_color", Color(0.9, 0.96, 1.0))
-	b.add_theme_color_override("font_hover_color", Color(1, 1, 1))
-	# EL BOTÓN CRECE UN POQUITO CUANDO EL RATÓN O EL FOCO ESTÁN ENCIMA
-	b.mouse_entered.connect(_escalar.bind(b, 1.05))
-	b.mouse_exited.connect(_escalar.bind(b, 1.0))
-	b.focus_entered.connect(_escalar.bind(b, 1.05))
-	b.focus_exited.connect(_escalar.bind(b, 1.0))
-	b.button_down.connect(_escalar.bind(b, 0.96))
-	b.button_up.connect(_escalar.bind(b, 1.05))
-	# SI EL MENÚ LE CAMBIA EL TAMAÑO, EL CENTRO SE VUELVE A CALCULAR (SI NO, EL BOTÓN QUEDA CORRIDO)
-	b.resized.connect(_centrar.bind(b))
+	b.add_theme_font_override("font", FUERTE)
+	b.add_theme_color_override("font_color", TENUE)
+	b.add_theme_color_override("font_hover_color", BLANCO)
+	b.add_theme_color_override("font_focus_color", BLANCO)
+	b.add_theme_color_override("font_pressed_color", BLANCO)
+	b.add_theme_color_override("font_disabled_color", Color(TENUE, 0.35))
+	b.add_theme_color_override("font_shadow_color", Color(0, 0.02, 0.06, 0.5))
+	b.add_theme_constant_override("shadow_offset_y", 2)
+	b.add_theme_constant_override("shadow_outline_size", 4)
 
-static func _centrar(b: Button) -> void:
-	if is_instance_valid(b):
-		b.pivot_offset = b.size / 2.0
+# TEXTO SUELTO CON LA LETRA, EL TAMAÑO Y EL COLOR DADOS
+static func texto(t: String, tam: int, color := BLANCO, letra: Font = null) -> Label:
+	var l := Label.new()
+	l.text = t
+	l.add_theme_font_size_override("font_size", tam)
+	l.add_theme_color_override("font_color", color)
+	if letra:
+		l.add_theme_font_override("font", letra)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return l
 
-static func _escalar(b: Button, cuanto: float) -> void:
-	if not is_instance_valid(b) or not b.is_inside_tree():
-		return
-	b.pivot_offset = b.size / 2.0
-	b.create_tween().tween_property(b, "scale", Vector2(cuanto, cuanto), 0.12).set_trans(Tween.TRANS_SINE)
-
-# PANEL OSCURO Y TRANSPARENTE CON ESQUINAS SUAVES: PARA EL HUD, LA PAUSA Y LA VICTORIA.
-# DEJA VER EL JUEGO DETRÁS Y COMBINA CON LOS BOTONES
+# FONDO OSCURO Y SIN BORDE PARA LO POCO QUE NECESITA CAJA (EDITOR, BARRAS)
 static func placa() -> StyleBoxFlat:
-	var s := caja(Color(0.04, 0.08, 0.18, 0.62), Color(0.55, 0.75, 1.0, 0.35))
-	s.set_border_width_all(1)
+	var s := caja(Color(0.01, 0.03, 0.07, 0.55), Color(0, 0, 0, 0))
 	s.content_margin_left = 20
 	s.content_margin_right = 20
 	s.content_margin_top = 10
 	s.content_margin_bottom = 12
 	return s
+
+# VELO PARA LA PAUSA, LA DERROTA Y LA VICTORIA: OSCURECE EL JUEGO DE ABAJO HACIA ARRIBA
+static func velo(fuerza := 0.6) -> TextureRect:
+	var degradado := Gradient.new()
+	degradado.set_color(0, Color(0.0, 0.01, 0.04, fuerza * 0.55))
+	degradado.set_color(1, Color(0.0, 0.01, 0.04, fuerza))
+	var tex := GradientTexture2D.new()
+	tex.gradient = degradado
+	tex.fill_from = Vector2(0, 0)
+	tex.fill_to = Vector2(0, 1)
+	tex.width = 4
+	tex.height = 64
+	var r := TextureRect.new()
+	r.texture = tex
+	r.stretch_mode = TextureRect.STRETCH_SCALE
+	r.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return r

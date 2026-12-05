@@ -2,13 +2,13 @@
 
 importer="font_data_dynamic"
 type="FontFile"
-uid="uid://cu6baharah5ff"
-path="res://.godot/imported/fredoka-500.woff2-eecc243206255b8d799d457a43eb6c7e.fontdata"
+uid="uid://d0o5p3dvc4tw3"
+path="res://.godot/imported/unbounded-700.woff2-9d4c883815999e68a813a770e4a5e421.fontdata"
 
 [deps]
 
-source_file="res://fuentes/fredoka-500.woff2"
-dest_files=["res://.godot/imported/fredoka-500.woff2-eecc243206255b8d799d457a43eb6c7e.fontdata"]
+source_file="res://fuentes/unbounded-700.woff2"
+dest_files=["res://.godot/imported/unbounded-700.woff2-9d4c883815999e68a813a770e4a5e421.fontdata"]
 
 [params]
 
