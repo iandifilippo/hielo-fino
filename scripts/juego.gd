@@ -47,6 +47,9 @@ func _ready() -> void:
 	hud.victoria.reintentar.connect(_reiniciar)
 	hud.victoria.menu.connect(_ir_al_menu)
 	hud.reintentar.connect(_reiniciar)
+	hud.pausar.connect(func() -> void:
+		if estado != "saliendo":
+			pausa.abrir())
 	hud.al_menu.connect(_ir_al_menu)
 	# LOS DOS CUBOS SE CREAN UNA VEZ CON EL MISMO HIELO DEL BLOQUE
 	var hielo: Material = (bloque.get_node("Malla") as MeshInstance3D).mesh.surface_get_material(0)

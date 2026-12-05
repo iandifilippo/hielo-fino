@@ -4,7 +4,7 @@ extends Label
 # RELOJ DEL HUD. CON LÍMITE CUENTA HACIA ATRÁS (MODO RETO)
 
 var limite := 0.0
-var color_normal := Color.WHITE   # EL HUD LO CAMBIA A TINTA OSCURA (VA SOBRE HIELO)
+var color_normal := Color.WHITE   # EL HUD LO CAMBIA A SU TONO
 var _ultimo := -1
 
 func mostrar(tiempo: float) -> void:
