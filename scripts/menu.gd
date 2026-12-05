@@ -13,7 +13,6 @@ static var _niveles_desde := "modos"   # A QUÉ PANTALLA VUELVE LA LISTA DE NIVE
 static var _abrir_ajustes := false   # AL CAMBIAR DE IDIOMA EL MENÚ SE RECARGA Y VUELVE A AJUSTES
 
 var fundido: Fundido
-var _degradado: Gradient
 var _pantallas := {}          # NOMBRE -> PANTALLA
 var _foco := {}               # NOMBRE -> EL BOTÓN QUE TOMA EL FOCO AL ABRIRLA
 var _actual := ""
@@ -35,10 +34,12 @@ var _boton_piel: Button
 var _piel_vista := 0            # LA PIEL QUE SE ESTÁ MOSTRANDO EN EL BOTÓN (PUEDE ESTAR BLOQUEADA)
 var _borrar_armado := false     # BORRAR EL PROGRESO PIDE DOS CLICS
 
+var _sombra_izq: Control      # OSCURECE LA IZQUIERDA EN LA PANTALLA PRINCIPAL (AHÍ VA EL MENÚ)
+var _sombra_toda: Control     # OSCURECE TODO EN LAS DEMÁS PANTALLAS
+
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	_crear_fondo()
-	_crear_nieve()
 
 	# LA CAJA VA SUELTA (NO DENTRO DE UN CONTENEDOR): ASÍ _ajustar PUEDE ACHICARLA Y CENTRARLA.
 	# UN CONTENEDOR LE DEVOLVERÍA EL TAMAÑO NORMAL Y EL MENÚ SE SALDRÍA DE LA PANTALLA
@@ -84,51 +85,41 @@ func _ready() -> void:
 
 # ---------- PANTALLAS ----------
 
+# LA PANTALLA PRINCIPAL ES UNA LISTA DE TEXTO A LA IZQUIERDA, DEBAJO DEL TÍTULO. A LA DERECHA SE VE LA ISLA
 func _pantalla_principal() -> Control:
-	var v := _columna(14)
-	v.add_child(_espacio(6))
-	var jugar := _boton(Idioma.t("jugar"), _mostrar.bind("modos"), Vector2(520, 80), 36)
-	_destacar(jugar, Color(0.45, 0.8, 1.0))
+	var v := _columna(2)
+	v.alignment = BoxContainer.ALIGNMENT_BEGIN
+	v.add_child(_espacio(26))
+	var jugar := _entrada(Idioma.t("jugar"), _mostrar.bind("modos"), 34)
 	v.add_child(jugar)
-	var rejilla := HBoxContainer.new()
-	rejilla.alignment = BoxContainer.ALIGNMENT_CENTER
-	rejilla.add_theme_constant_override("separation", 14)
-	v.add_child(rejilla)
-	rejilla.add_child(_boton_doble(Idioma.t("creativo"), Idioma.t("desc_mios"), _abrir_mios, Estilo.COLOR_MODO["mios"]))
-	rejilla.add_child(_boton_doble(Idioma.t("ajustes"), Idioma.t("desc_ajustes"), _mostrar.bind("ajustes"), Color(0.6, 0.75, 0.95)))
-	v.add_child(_centrado(_boton(Idioma.t("salir"), get_tree().quit, Vector2(200, 50), 22)))
+	v.add_child(_entrada(Idioma.t("creativo"), _abrir_mios, 24))
+	v.add_child(_entrada(Idioma.t("ajustes"), _mostrar.bind("ajustes"), 24))
+	v.add_child(_entrada(Idioma.t("salir"), get_tree().quit, 24))
 	_foco["principal"] = jugar
 	return v
 
-# BOTÓN DE DOS RENGLONES: EL NOMBRE GRANDE Y UNA LÍNEA PEQUEÑA DEBAJO, CON EL COLOR DE LO QUE ABRE
-func _boton_doble(arriba: String, abajo: String, accion: Callable, color: Color) -> Button:
-	var b := _boton("", accion, Vector2(253, 80))
-	_tenir(b, color)
-	var dentro := _columna(0)
-	dentro.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	dentro.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	dentro.add_child(_texto(arriba, 24))
-	var linea := _texto(abajo, 15)
-	linea.add_theme_color_override("font_color", color.lerp(Color.WHITE, 0.35))
-	dentro.add_child(linea)
-	b.add_child(dentro)
+# UNA LÍNEA DE LA LISTA PRINCIPAL: TEXTO ALINEADO A LA IZQUIERDA
+func _entrada(t: String, accion: Callable, letra: int) -> Button:
+	var b := _boton(t, accion, Vector2(380, letra * 1.9), letra)
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	if letra > 30:
+		b.add_theme_font_override("font", Estilo.TITULO)
+		b.add_theme_color_override("font_color", Estilo.BLANCO)
 	return b
 
-# PINTA UN BOTÓN CON UN COLOR: FONDO OSCURO DE ESE TONO Y BORDE CLARO
+# TARJETA: FONDO OSCURO TRANSLÚCIDO Y UNA RAYA FINA DEL COLOR DEL MODO ABAJO. AL PASAR POR ENCIMA
+# EL FONDO SE ACLARA Y LA RAYA SE ENGRUESA
 func _tenir(b: Button, color: Color) -> void:
-	var fondo := Color(0.05, 0.09, 0.2).lerp(color, 0.2)
-	fondo.a = 0.92
-	b.add_theme_stylebox_override("normal", Estilo.caja(fondo, color.darkened(0.15)))
-	b.add_theme_stylebox_override("hover", Estilo.caja(fondo.lerp(color, 0.18), color.lerp(Color.WHITE, 0.4)))
-	b.add_theme_stylebox_override("pressed", Estilo.caja(fondo.darkened(0.25), color))
-
-# EL BOTÓN MÁS IMPORTANTE DE LA PANTALLA: RELLENO DEL COLOR Y LETRA OSCURA
-func _destacar(b: Button, color: Color) -> void:
-	b.add_theme_stylebox_override("normal", Estilo.caja(color.darkened(0.1), color.lerp(Color.WHITE, 0.6)))
-	b.add_theme_stylebox_override("hover", Estilo.caja(color.lerp(Color.WHITE, 0.25), Color.WHITE))
-	b.add_theme_stylebox_override("pressed", Estilo.caja(color.darkened(0.3), color))
-	for nombre in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
-		b.add_theme_color_override(nombre, Color(0.04, 0.1, 0.24))
+	var normal := Estilo.caja(Color(0.02, 0.05, 0.1, 0.62), Color(0, 0, 0, 0))
+	normal.border_width_bottom = 2
+	normal.border_color = Color(color, 0.7)
+	var encima := Estilo.caja(Color(0.08, 0.13, 0.2, 0.8), Color(0, 0, 0, 0))
+	encima.border_width_bottom = 4
+	encima.border_color = color.lerp(Color.WHITE, 0.3)
+	b.add_theme_stylebox_override("normal", normal)
+	b.add_theme_stylebox_override("hover", encima)
+	b.add_theme_stylebox_override("focus", encima)
+	b.add_theme_stylebox_override("pressed", encima)
 
 # UNA TARJETA POR MODO, CADA UNA DE SU COLOR: NOMBRE, DE QUÉ SE TRATA Y CUÁNTAS ESTRELLAS LLEVAS
 func _pantalla_modos() -> Control:
@@ -428,8 +419,17 @@ func _mostrar(nombre: String) -> void:
 		_pantallas[n].visible = n == nombre
 	_actual = nombre
 	# SOLO LA PANTALLA PRINCIPAL LLEVA EL TÍTULO GRANDE Y EL LEMA; EN LAS DEMÁS SE ACHICA PARA DAR ESPACIO
-	_titulo.add_theme_font_size_override("font_size", 84 if nombre == "principal" else 40)
-	_lema.visible = nombre == "principal"
+	var principal := nombre == "principal"
+	_titulo.add_theme_font_size_override("font_size", 92 if principal else 34)
+	_lema.visible = principal
+	# EN LA PRINCIPAL TODO VA A LA IZQUIERDA; EN LAS DEMÁS, AL CENTRO SOBRE EL FONDO MÁS OSCURO
+	var lado := HORIZONTAL_ALIGNMENT_LEFT if principal else HORIZONTAL_ALIGNMENT_CENTER
+	_titulo.horizontal_alignment = lado
+	for l in _lema.get_children():
+		(l as Label).horizontal_alignment = lado
+	var sombras := create_tween().set_parallel()
+	sombras.tween_property(_sombra_izq, "modulate:a", 1.0 if principal else 0.0, 0.4)
+	sombras.tween_property(_sombra_toda, "modulate:a", 0.0 if principal else 1.0, 0.4)
 	if _borrar_armado:
 		_borrar_armado = false
 		_boton_borrar.text = Idioma.t("borrar_progreso")
@@ -452,6 +452,8 @@ func _ajustar() -> void:
 	_caja.pivot_offset = Vector2.ZERO
 	_caja.scale = Vector2(escala, escala)
 	_caja.position = ((libre - tam * escala) / 2.0).round()
+	if _actual == "principal":
+		_caja.position.x = roundf(libre.x * 0.07)
 
 # EL MODO CREATIVO ABRE MIS NIVELES DESDE LA PANTALLA PRINCIPAL: VOLVER DEBE REGRESAR AHÍ
 func _abrir_mios() -> void:
@@ -496,22 +498,21 @@ func _unhandled_input(event: InputEvent) -> void:
 
 # ---------- TÍTULO, FONDO Y ADORNOS ----------
 
-# EL TÍTULO RESPIRA DESPACIO
+# EL TÍTULO: UNBOUNDED, BLANCO, CON LAS LETRAS UN POCO SEPARADAS
 func _crear_titulo() -> Label:
-	var titulo := _texto(TITULO, 84)
-	titulo.add_theme_color_override("font_color", Color(0.8, 0.93, 1.0))
-	titulo.add_theme_constant_override("outline_size", 14)
-	titulo.add_theme_color_override("font_outline_color", Color(0.1, 0.25, 0.5))
-	var respirar := titulo.create_tween().set_loops()
-	respirar.tween_property(titulo, "modulate:a", 0.8, 2.5).set_trans(Tween.TRANS_SINE)
-	respirar.tween_property(titulo, "modulate:a", 1.0, 2.5).set_trans(Tween.TRANS_SINE)
+	var letra := FontVariation.new()
+	letra.base_font = Estilo.TITULO
+	letra.spacing_glyph = 4
+	var titulo := Estilo.texto(TITULO, 92, Estilo.BLANCO, letra)
+	titulo.add_theme_constant_override("shadow_outline_size", 12)
+	titulo.add_theme_color_override("font_shadow_color", Color(0, 0.02, 0.06, 0.45))
 	return titulo
 
 # DEBAJO DEL TÍTULO: EL LEMA Y TODAS LAS ESTRELLAS QUE SE LLEVAN EN EL JUEGO
 func _crear_lema() -> Control:
 	var v := _columna(2)
-	var lema := _texto(Idioma.t("lema"), 20)
-	lema.add_theme_color_override("font_color", Color(0.65, 0.8, 0.95))
+	var lema := _texto(Idioma.t("lema"), 19)
+	lema.add_theme_color_override("font_color", Estilo.TENUE)
 	v.add_child(lema)
 	var ganadas := 0
 	var todas := 0
@@ -521,57 +522,35 @@ func _crear_lema() -> Control:
 		var cuantos := _lista_de(m).size()
 		ganadas += Progreso.total(m, cuantos)
 		todas += cuantos * 3
-	var est := _texto("★ %d / %d" % [ganadas, todas], 20)
-	est.add_theme_color_override("font_color", Color(1.0, 0.85, 0.3))
+	var est := _texto("★  %d / %d" % [ganadas, todas], 16)
+	est.add_theme_color_override("font_color", Color(1.0, 0.86, 0.45))
 	v.add_child(est)
 	return v
 
-func _process(delta: float) -> void:
-	CicloDia.avanzar(delta)
-	_pintar_fondo()
-
+# EL FONDO ES LA ESCENA 3D DEL JUEGO (vitrina.gd) MÁS DOS SOMBRAS PARA QUE EL TEXTO SE LEA:
+# UNA DESDE LA IZQUIERDA (PANTALLA PRINCIPAL) Y OTRA PAREJA (LAS DEMÁS PANTALLAS)
 func _crear_fondo() -> void:
-	_degradado = Gradient.new()
-	_pintar_fondo()
+	add_child(Vitrina.new())
+	var degradado := Gradient.new()
+	degradado.set_color(0, Color(0.0, 0.01, 0.04, 0.82))
+	degradado.set_color(1, Color(0.0, 0.01, 0.04, 0.0))
 	var textura := GradientTexture2D.new()
-	textura.gradient = _degradado
-	textura.width = 4
-	textura.height = 256
-	textura.fill_from = Vector2(0, 0)
-	textura.fill_to = Vector2(0, 1)
-	var fondo := TextureRect.new()
-	fondo.texture = textura
-	fondo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	fondo.stretch_mode = TextureRect.STRETCH_SCALE
-	fondo.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(fondo)
-
-# EL FONDO SIGUE LA HORA DEL DÍA, IGUAL QUE EL JUEGO (ciclo_dia.gd)
-func _pintar_fondo() -> void:
-	var e := CicloDia.estado()
-	var oscuro := Color(0.06, 0.1, 0.22)   # UN POCO MÁS OSCURO PARA QUE EL TEXTO SE LEA SIEMPRE
-	_degradado.set_color(0, (e["arriba"] as Color).lerp(oscuro, 0.35))
-	_degradado.set_color(1, (e["horizonte"] as Color).lerp(oscuro, 0.35))
-
-# COPOS DE NIEVE CAYENDO DESPACIO DETRÁS DEL MENÚ
-func _crear_nieve() -> void:
-	var ancho := get_viewport_rect().size.x
-	var copos := CPUParticles2D.new()
-	copos.amount = 90
-	copos.lifetime = 14.0
-	copos.preprocess = 14.0
-	copos.position = Vector2(ancho / 2.0, -20)
-	copos.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
-	copos.emission_rect_extents = Vector2(ancho / 2.0 + 40, 4)
-	copos.direction = Vector2(0, 1)
-	copos.spread = 15.0
-	copos.gravity = Vector2(0, 8)
-	copos.initial_velocity_min = 25.0
-	copos.initial_velocity_max = 50.0
-	copos.scale_amount_min = 2.0
-	copos.scale_amount_max = 5.0
-	copos.color = Color(1, 1, 1, 0.7)
-	add_child(copos)
+	textura.gradient = degradado
+	textura.width = 256
+	textura.height = 4
+	textura.fill_from = Vector2(0.0, 0)
+	textura.fill_to = Vector2(0.62, 0)
+	var izq := TextureRect.new()
+	izq.texture = textura
+	izq.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	izq.stretch_mode = TextureRect.STRETCH_SCALE
+	izq.set_anchors_preset(Control.PRESET_FULL_RECT)
+	izq.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(izq)
+	_sombra_izq = izq
+	_sombra_toda = Estilo.velo(0.72)
+	_sombra_toda.modulate.a = 0.0
+	add_child(_sombra_toda)
 
 # ---------- PIEZAS ----------
 
@@ -581,8 +560,6 @@ func _texto(t: String, tam: int) -> Label:
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	l.add_theme_font_size_override("font_size", tam)
-	l.add_theme_constant_override("outline_size", 6)
-	l.add_theme_color_override("font_outline_color", Color(0.03, 0.06, 0.14))
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return l
 
