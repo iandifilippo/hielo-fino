@@ -8,7 +8,7 @@ extends RefCounted
 
 const LISTA := [
 	{
-		"nombre": "Primeros pasos",
+		"nombre": "Primera huella",
 		"par": 5,
 		"sin_caida": true,
 		"filas": [
@@ -19,7 +19,7 @@ const LISTA := [
 		],
 	},
 	{
-		"nombre": "Paso a paso",
+		"nombre": "Orilla",
 		"par": 7,
 		"filas": [
 			"NNM..",
@@ -29,7 +29,7 @@ const LISTA := [
 		],
 	},
 	{
-		"nombre": "Dando vueltas",
+		"nombre": "Remolino",
 		"par": 9,
 		"filas": [
 			"NN....",
@@ -40,7 +40,7 @@ const LISTA := [
 		],
 	},
 	{
-		"nombre": "El pasillo largo",
+		"nombre": "Rompeolas",
 		"par": 12,
 		"filas": [
 			".N....",
@@ -52,7 +52,7 @@ const LISTA := [
 		],
 	},
 	{
-		"nombre": "La esquina",
+		"nombre": "Recodo",
 		"par": 14,
 		"filas": [
 			"M.NNN",
@@ -64,7 +64,7 @@ const LISTA := [
 		],
 	},
 	{
-		"nombre": "El desvío",
+		"nombre": "Ensenada",
 		"par": 15,
 		"filas": [
 			"..NN.....",
@@ -76,7 +76,7 @@ const LISTA := [
 		],
 	},
 	{
-		"nombre": "Tres islas",
+		"nombre": "Tres islotes",
 		"par": 16,
 		"filas": [
 			"NNNNNNNNN.",
@@ -90,7 +90,7 @@ const LISTA := [
 		],
 	},
 	{
-		"nombre": "Puente angosto",
+		"nombre": "Istmo",
 		"par": 16,
 		"filas": [
 			"........NNNN",
@@ -100,7 +100,7 @@ const LISTA := [
 		],
 	},
 	{
-		"nombre": "La gran curva",
+		"nombre": "Arco de nieve",
 		"par": 18,
 		"filas": [
 			"NNNNNNNNNNN.NN",
@@ -113,7 +113,7 @@ const LISTA := [
 		],
 	},
 	{
-		"nombre": "Ida y vuelta",
+		"nombre": "Vaivén",
 		"par": 17,
 		"filas": [
 			"NNNNNNN......",
@@ -126,7 +126,7 @@ const LISTA := [
 		],
 	},
 	{
-		"nombre": "El muelle",
+		"nombre": "Muelle viejo",
 		"par": 17,
 		"filas": [
 			"NNNNNNNN",
@@ -140,7 +140,7 @@ const LISTA := [
 		],
 	},
 	{
-		"nombre": "Nieve fresca",
+		"nombre": "Nieve nueva",
 		"par": 18,
 		"filas": [
 			"..NN......",
@@ -153,7 +153,7 @@ const LISTA := [
 		],
 	},
 	{
-		"nombre": "Doble pasillo",
+		"nombre": "Dos orillas",
 		"par": 19,
 		"filas": [
 			".......NNNN",
@@ -167,7 +167,7 @@ const LISTA := [
 		],
 	},
 	{
-		"nombre": "Escalones",
+		"nombre": "Terrazas",
 		"par": 19,
 		"filas": [
 			"NNNNNNNM...",
@@ -182,7 +182,7 @@ const LISTA := [
 		],
 	},
 	{
-		"nombre": "El atajo",
+		"nombre": "Paso del norte",
 		"par": 21,
 		"mensaje": "msg_interruptor",
 		"filas": [
@@ -200,7 +200,7 @@ const LISTA := [
 		},
 	},
 	{
-		"nombre": "La bahía",
+		"nombre": "Bahía quieta",
 		"par": 20,
 		"filas": [
 			"NNNNNNNNNNN",
@@ -211,7 +211,7 @@ const LISTA := [
 		],
 	},
 	{
-		"nombre": "La vuelta larga",
+		"nombre": "Cabo largo",
 		"par": 22,
 		"filas": [
 			".NNNNNNNNN......",
@@ -226,7 +226,7 @@ const LISTA := [
 		],
 	},
 	{
-		"nombre": "La península",
+		"nombre": "Península",
 		"par": 28,
 		"filas": [
 			"NINNNNNNN",
@@ -244,7 +244,7 @@ const LISTA := [
 		},
 	},
 	{
-		"nombre": "El islote",
+		"nombre": "Islote",
 		"par": 23,
 		"filas": [
 			"...NNNN........",
@@ -275,7 +275,7 @@ const LISTA := [
 		},
 	},
 	{
-		"nombre": "El zigzag",
+		"nombre": "Costa quebrada",
 		"par": 23,
 		"filas": [
 			"....IN.",
@@ -288,7 +288,7 @@ const LISTA := [
 		],
 	},
 	{
-		"nombre": "El cruce",
+		"nombre": "Encrucijada",
 		"par": 31,
 		"filas": [
 			"NNIO.NNNNN",
@@ -351,7 +351,7 @@ const LISTA := [
 		],
 	},
 	{
-		"nombre": "Paso lateral",
+		"nombre": "Estrecho",
 		"par": 31,
 		"mensaje": "msg_pesado",
 		"filas": [
@@ -369,7 +369,7 @@ const LISTA := [
 		},
 	},
 	{
-		"nombre": "La herradura",
+		"nombre": "Herradura",
 		"par": 26,
 		"filas": [
 			"....NNNNNNNNNN",
@@ -399,7 +399,7 @@ const LISTA := [
 		},
 	},
 	{
-		"nombre": "La cumbre",
+		"nombre": "Acantilado",
 		"par": 29,
 		"filas": [
 			"...........NNNN",
@@ -413,7 +413,7 @@ const LISTA := [
 		],
 	},
 	{
-		"nombre": "Último copo",
+		"nombre": "Fin de la costa",
 		"par": 37,
 		"filas": [
 			"...NNN..NN..",

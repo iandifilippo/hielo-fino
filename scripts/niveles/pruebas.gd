@@ -291,7 +291,7 @@ const LISTA := [
 		],
 	},
 	{
-		"nombre": "Atajo morado",
+		"nombre": "Atajo violeta",
 		"par": 21,
 		"filas": [
 			".N.....N.",
@@ -307,7 +307,7 @@ const LISTA := [
 		],
 	},
 	{
-		"nombre": "Ida sin vuelta",
+		"nombre": "Solo ida",
 		"par": 24,
 		"filas": [
 			"..NMNNNNNN",
@@ -388,7 +388,7 @@ const LISTA := [
 		],
 	},
 	{
-		"nombre": "Rojo pasa",
+		"nombre": "Paso rojo",
 		"par": 13,
 		"mensaje": "msg_color",
 		"filas": [
@@ -444,7 +444,7 @@ const LISTA := [
 		},
 	},
 	{
-		"nombre": "Semáforo",
+		"nombre": "Tres luces",
 		"par": 22,
 		"filas": [
 			"NNNK..NNNN",
@@ -465,7 +465,7 @@ const LISTA := [
 		},
 	},
 	{
-		"nombre": "Brocha gorda",
+		"nombre": "Pigmento",
 		"par": 26,
 		"filas": [
 			"..KNNKMNKC",
@@ -510,7 +510,7 @@ const LISTA := [
 		},
 	},
 	{
-		"nombre": "Arcoíris",
+		"nombre": "Aurora",
 		"par": 30,
 		"filas": [
 			"NCNNCNN",
@@ -553,7 +553,7 @@ const LISTA := [
 		},
 	},
 	{
-		"nombre": "Obra maestra",
+		"nombre": "Espectro",
 		"par": 38,
 		"filas": [
 			".NI..MN.",
@@ -608,7 +608,7 @@ const LISTA := [
 		],
 	},
 	{
-		"nombre": "Peso pluma",
+		"nombre": "Ligero",
 		"par": 21,
 		"meta_largo": 3,
 		"filas": [
@@ -637,7 +637,7 @@ const LISTA := [
 		],
 	},
 	{
-		"nombre": "Dieta",
+		"nombre": "Fundición",
 		"par": 21,
 		"meta_largo": 1,
 		"filas": [
@@ -651,7 +651,7 @@ const LISTA := [
 		],
 	},
 	{
-		"nombre": "Estirón",
+		"nombre": "Forja",
 		"par": 22,
 		"meta_largo": 3,
 		"filas": [
@@ -688,7 +688,7 @@ const LISTA := [
 		],
 	},
 	{
-		"nombre": "Metamorfosis",
+		"nombre": "Temple",
 		"par": 30,
 		"meta_largo": 3,
 		"filas": [

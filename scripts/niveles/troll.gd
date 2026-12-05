@@ -13,7 +13,7 @@ extends RefCounted
 const LISTA := [
 	{
 		# TODO EL CAMINO TIENE NARANJAS: HAY QUE PENSAR DÓNDE SE PUEDE PARAR
-		"nombre": "Naranja",
+		"nombre": "Hielo naranja",
 		"par": 36,
 		"filas": [
 			"N.............N",
@@ -30,7 +30,7 @@ const LISTA := [
 	{
 		# EL PUENTE ABIERTO VA DERECHO A LA META... HASTA QUE PISAS LA O DE LA ENTRADA.
 		# LA O DE ABAJO A LA DERECHA NO HACE NADA
-		"nombre": "El falso atajo",
+		"nombre": "Falso atajo",
 		"par": 27,
 		"filas": [
 			"...............",
@@ -80,7 +80,7 @@ const LISTA := [
 	},
 	{
 		# CASI TODOS LOS INTERRUPTORES SOLO CIERRAN. EL ORDEN EN QUE LOS PISAS LO ES TODO
-		"nombre": "Sin vuelta atrás",
+		"nombre": "Punto sin retorno",
 		"par": 38,
 		"filas": [
 			"...............",
@@ -103,7 +103,7 @@ const LISTA := [
 	},
 	{
 		# TODO JUNTO: NARANJAS, PUENTES DE UNA VÍA Y UN PARTIDOR QUE NO HACE FALTA
-		"nombre": "El laberinto",
+		"nombre": "Laberinto",
 		"par": 36,
 		"filas": [
 			"NNNF....NNNNN..",
@@ -169,7 +169,7 @@ const LISTA := [
 		},
 	},
 	{
-		"nombre": "Casi",
+		"nombre": "A un paso",
 		"par": 30,
 		"filas": [
 			"NNFNNN.",
@@ -184,7 +184,7 @@ const LISTA := [
 		},
 	},
 	{
-		"nombre": "Te lo advertí",
+		"nombre": "Advertencia",
 		"par": 32,
 		"filas": [
 			".....NNN.....",
@@ -219,7 +219,7 @@ const LISTA := [
 		},
 	},
 	{
-		"nombre": "Sonrisa falsa",
+		"nombre": "Espejismo",
 		"par": 36,
 		"filas": [
 			".NNFNNIO...",
@@ -291,7 +291,7 @@ const LISTA := [
 		},
 	},
 	{
-		"nombre": "Naranja amarga",
+		"nombre": "Hielo podrido",
 		"par": 32,
 		"filas": [
 			".FNAANF.",
@@ -365,7 +365,7 @@ const LISTA := [
 		},
 	},
 	{
-		"nombre": "¿Seguro?",
+		"nombre": "Duda",
 		"par": 42,
 		"filas": [
 			"NNNNFNNFNN",
@@ -380,7 +380,7 @@ const LISTA := [
 		},
 	},
 	{
-		"nombre": "Ni lo pienses",
+		"nombre": "Cebo",
 		"par": 38,
 		"filas": [
 			"..NNFN.NFNN..",
@@ -529,7 +529,7 @@ const LISTA := [
 		},
 	},
 	{
-		"nombre": "Tú puedes",
+		"nombre": "Fe ciega",
 		"par": 46,
 		"filas": [
 			".NNNFNMNXN.",
@@ -568,7 +568,7 @@ const LISTA := [
 		},
 	},
 	{
-		"nombre": "El jefe final",
+		"nombre": "La última trampa",
 		"par": 48,
 		"filas": [
 			"FXFBNNNNN",

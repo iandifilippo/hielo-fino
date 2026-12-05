@@ -8,7 +8,7 @@ extends RefCounted
 
 const LISTA := [
 	{
-		"nombre": "Grietas por todos lados",
+		"nombre": "Red de grietas",
 		"par": 22,
 		"filas": [
 			"......HHGGHGHHHH",
@@ -66,7 +66,7 @@ const LISTA := [
 		},
 	},
 	{
-		"nombre": "Un solo camino",
+		"nombre": "Sendero único",
 		"par": 24,
 		"filas": [
 			"..HMHGHHHHHHHHHH",
@@ -98,7 +98,7 @@ const LISTA := [
 		},
 	},
 	{
-		"nombre": "Un solo intento",
+		"nombre": "Una oportunidad",
 		"par": 24,
 		"filas": [
 			"NN..GNNHNNNNNN",
@@ -188,7 +188,7 @@ const LISTA := [
 		],
 	},
 	{
-		"nombre": "Grietas en cadena",
+		"nombre": "Reacción en cadena",
 		"par": 25,
 		"filas": [
 			"..IGNHNGNGHGHG",
@@ -349,7 +349,7 @@ const LISTA := [
 		},
 	},
 	{
-		"nombre": "Pasos contados",
+		"nombre": "Cuenta exacta",
 		"par": 34,
 		"filas": [
 			"GHNGHGGHHM.....",
@@ -443,7 +443,7 @@ const LISTA := [
 		},
 	},
 	{
-		"nombre": "El final",
+		"nombre": "Corazón del hielo",
 		"par": 35,
 		"filas": [
 			"NNGNGNGNHGHI..",

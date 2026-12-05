@@ -13,7 +13,7 @@ extends RefCounted
 
 const LISTA := [
 	{
-		"nombre": "El primer interruptor",
+		"nombre": "Primer interruptor",
 		"par": 14,
 		"filas": [
 			"NNN...........",
@@ -27,7 +27,7 @@ const LISTA := [
 		},
 	},
 	{
-		"nombre": "Con todo el peso",
+		"nombre": "Todo el peso",
 		"par": 15,
 		"filas": [
 			"NNNN..........",
@@ -42,7 +42,7 @@ const LISTA := [
 		},
 	},
 	{
-		"nombre": "Uno y luego otro",
+		"nombre": "Uno tras otro",
 		"par": 17,
 		"filas": [
 			"NNN.............",
@@ -75,7 +75,7 @@ const LISTA := [
 		},
 	},
 	{
-		"nombre": "Todo junto",
+		"nombre": "Engranaje",
 		"par": 30,
 		"filas": [
 			"NNNN.............",
@@ -97,7 +97,7 @@ const LISTA := [
 		},
 	},
 	{
-		"nombre": "Laberinto de hielo",
+		"nombre": "Pasillos de servicio",
 		"par": 16,
 		"filas": [
 			"NNN.........",
@@ -127,7 +127,7 @@ const LISTA := [
 		},
 	},
 	{
-		"nombre": "El botón escondido",
+		"nombre": "Botón escondido",
 		"par": 19,
 		"filas": [
 			"..N.....N..",
@@ -368,7 +368,7 @@ const LISTA := [
 		},
 	},
 	{
-		"nombre": "Cada uno por su lado",
+		"nombre": "Cada uno a lo suyo",
 		"par": 34,
 		"filas": [
 			"NNNNNNNN.",
@@ -449,7 +449,7 @@ const LISTA := [
 		],
 	},
 	{
-		"nombre": "Abre y pasa",
+		"nombre": "Esclusa",
 		"par": 29,
 		"filas": [
 			".NNNMN...N..",

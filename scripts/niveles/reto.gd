@@ -4,7 +4,7 @@ extends RefCounted
 
 const LISTA := [
 	{
-		"nombre": "Hielo viejo",
+		"nombre": "Primer viento",
 		"par": 14,
 		"tiempo": 60,
 		"filas": [
@@ -45,7 +45,7 @@ const LISTA := [
 		],
 	},
 	{
-		"nombre": "Sin vuelta atrás",
+		"nombre": "Sin regreso",
 		"par": 16,
 		"tiempo": 45,
 		"filas": [
@@ -59,7 +59,7 @@ const LISTA := [
 		],
 	},
 	{
-		"nombre": "Última carrera",
+		"nombre": "Frente frío",
 		"par": 19,
 		"tiempo": 40,
 		"filas": [
@@ -97,7 +97,7 @@ const LISTA := [
 		],
 	},
 	{
-		"nombre": "A toda prisa",
+		"nombre": "Ráfaga",
 		"par": 16,
 		"tiempo": 60,
 		"filas": [
@@ -162,7 +162,7 @@ const LISTA := [
 		],
 	},
 	{
-		"nombre": "Carrera blanca",
+		"nombre": "Blanco total",
 		"par": 19,
 		"tiempo": 60,
 		"filas": [
@@ -202,7 +202,7 @@ const LISTA := [
 		],
 	},
 	{
-		"nombre": "Sprint",
+		"nombre": "Viento en contra",
 		"par": 20,
 		"tiempo": 60,
 		"filas": [
@@ -228,7 +228,7 @@ const LISTA := [
 		],
 	},
 	{
-		"nombre": "Hora punta",
+		"nombre": "Ojo de la tormenta",
 		"par": 20,
 		"tiempo": 60,
 		"filas": [
@@ -255,7 +255,7 @@ const LISTA := [
 		],
 	},
 	{
-		"nombre": "Récord",
+		"nombre": "Granizo",
 		"par": 20,
 		"tiempo": 55,
 		"filas": [
@@ -317,7 +317,7 @@ const LISTA := [
 		],
 	},
 	{
-		"nombre": "Meta volante",
+		"nombre": "Torbellino",
 		"par": 22,
 		"tiempo": 55,
 		"filas": [
@@ -331,7 +331,7 @@ const LISTA := [
 		],
 	},
 	{
-		"nombre": "Relevos",
+		"nombre": "Relámpago",
 		"par": 22,
 		"tiempo": 50,
 		"filas": [
@@ -343,7 +343,7 @@ const LISTA := [
 		],
 	},
 	{
-		"nombre": "Fotofinish",
+		"nombre": "Por un pelo",
 		"par": 22,
 		"tiempo": 50,
 		"filas": [
@@ -373,7 +373,7 @@ const LISTA := [
 		],
 	},
 	{
-		"nombre": "Muerte súbita",
+		"nombre": "Ventarrón",
 		"par": 24,
 		"tiempo": 50,
 		"filas": [
@@ -385,7 +385,7 @@ const LISTA := [
 		],
 	},
 	{
-		"nombre": "La última vuelta",
+		"nombre": "Calma",
 		"par": 24,
 		"tiempo": 50,
 		"filas": [

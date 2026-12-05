@@ -21,7 +21,7 @@ const LISTA := [
 		],
 	},
 	{
-		"nombre": "Pisa suave",
+		"nombre": "Pisada leve",
 		"par": 13,
 		"filas": [
 			"MNNN.NNNNN",
@@ -50,7 +50,7 @@ const LISTA := [
 		],
 	},
 	{
-		"nombre": "Lago helado",
+		"nombre": "Lago dormido",
 		"par": 13,
 		"filas": [
 			"NN...HN..NMN",
@@ -72,7 +72,7 @@ const LISTA := [
 		],
 	},
 	{
-		"nombre": "Patinaje",
+		"nombre": "Superficie",
 		"par": 21,
 		"filas": [
 			"....NNNN",
@@ -90,7 +90,7 @@ const LISTA := [
 		},
 	},
 	{
-		"nombre": "Charco congelado",
+		"nombre": "Poza helada",
 		"par": 17,
 		"filas": [
 			".......NNN.",
@@ -103,7 +103,7 @@ const LISTA := [
 		],
 	},
 	{
-		"nombre": "La primera grieta",
+		"nombre": "Primera fisura",
 		"par": 17,
 		"filas": [
 			"NNNN........",
@@ -132,7 +132,7 @@ const LISTA := [
 		},
 	},
 	{
-		"nombre": "Camino que se gasta",
+		"nombre": "Hielo que cede",
 		"par": 15,
 		"filas": [
 			"NNNN........",
@@ -145,7 +145,7 @@ const LISTA := [
 		],
 	},
 	{
-		"nombre": "Elegir ruta",
+		"nombre": "Bifurcación",
 		"par": 21,
 		"filas": [
 			"NNON........",
@@ -195,7 +195,7 @@ const LISTA := [
 		},
 	},
 	{
-		"nombre": "Sin repetir",
+		"nombre": "Una sola pasada",
 		"par": 19,
 		"filas": [
 			".NNNNNNNNHNN",
@@ -209,7 +209,7 @@ const LISTA := [
 		],
 	},
 	{
-		"nombre": "Cuenta los pasos",
+		"nombre": "Pasos contados",
 		"par": 27,
 		"mensaje": "msg_pesado",
 		"filas": [
@@ -228,7 +228,7 @@ const LISTA := [
 		},
 	},
 	{
-		"nombre": "Río congelado",
+		"nombre": "Río dormido",
 		"par": 18,
 		"filas": [
 			".......HNN..",
@@ -241,7 +241,7 @@ const LISTA := [
 		],
 	},
 	{
-		"nombre": "Glaciar",
+		"nombre": "Lengua de glaciar",
 		"par": 27,
 		"filas": [
 			".NNNNNNNN....",
@@ -259,7 +259,7 @@ const LISTA := [
 		},
 	},
 	{
-		"nombre": "Brillo azul",
+		"nombre": "Azul profundo",
 		"par": 20,
 		"filas": [
 			"..NNHN....HNNN",
@@ -304,7 +304,7 @@ const LISTA := [
 		],
 	},
 	{
-		"nombre": "Escarcha doble",
+		"nombre": "Doble capa",
 		"par": 23,
 		"filas": [
 			"NH........",
@@ -322,7 +322,7 @@ const LISTA := [
 		},
 	},
 	{
-		"nombre": "El deshielo",
+		"nombre": "Deshielo",
 		"par": 21,
 		"filas": [
 			"...NNHNNHNN",
@@ -337,7 +337,7 @@ const LISTA := [
 		],
 	},
 	{
-		"nombre": "La orilla",
+		"nombre": "Orilla norte",
 		"par": 25,
 		"filas": [
 			"......NNNN.",
@@ -385,7 +385,7 @@ const LISTA := [
 		},
 	},
 	{
-		"nombre": "Pista resbalosa",
+		"nombre": "Espejo",
 		"par": 23,
 		"filas": [
 			"..........HG",
