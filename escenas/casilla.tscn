@@ -1,26 +1,19 @@
 [gd_scene format=3 uid="uid://dyxxcbevcekcc"]
 
 [ext_resource type="Script" uid="uid://csbg1kaat4koo" path="res://scripts/casilla.gd" id="1_eldc2"]
-[ext_resource type="Shader" path="res://materiales/hielo.gdshader" id="2_hielo"]
+[ext_resource type="Shader" path="res://materiales/losa.gdshader" id="2_losa"]
 
-[sub_resource type="StandardMaterial3D" id="Mat_nieve"]
-albedo_color = Color(0.86, 0.9, 0.97, 1)
-roughness = 1.0
-emission_enabled = true
-emission = Color(0.86, 0.9, 0.97, 1)
-emission_energy_multiplier = 0.08
+[sub_resource type="ShaderMaterial" id="Mat_nieve"]
+shader = ExtResource("2_losa")
 
 [sub_resource type="ShaderMaterial" id="Mat_hielo"]
-shader = ExtResource("2_hielo")
-shader_parameter/color_claro = Color(0.56, 0.86, 1, 1)
-shader_parameter/color_oscuro = Color(0.24, 0.66, 0.96, 1)
-shader_parameter/escala = 2.0
-shader_parameter/variacion_manchas = 0.5
-shader_parameter/brillo_borde = 0.2
-shader_parameter/velocidad_brillo = 0.18
-shader_parameter/fuerza_brillo = 0.1
-shader_parameter/variacion = 1.0
-shader_parameter/luz_propia = 0.38
+shader = ExtResource("2_losa")
+shader_parameter/color_cara = Color(0.56, 0.8, 0.94, 1)
+shader_parameter/color_lado = Color(0.4, 0.72, 0.92, 1)
+shader_parameter/color_fondo = Color(0.02, 0.14, 0.34, 1)
+shader_parameter/cristal = 1.0
+shader_parameter/escarcha = 0.6
+shader_parameter/luz_propia = 0.06
 
 [sub_resource type="StandardMaterial3D" id="Mat_meta"]
 albedo_color = Color(0.95, 0.66, 0.3, 1)
@@ -28,23 +21,26 @@ emission_enabled = true
 emission = Color(0.95, 0.55, 0.2, 1)
 emission_energy_multiplier = 0.35
 
-[sub_resource type="StandardMaterial3D" id="Mat_pared"]
-albedo_color = Color(0.5, 0.6, 0.78, 1)
-roughness = 0.9
-emission_enabled = true
-emission = Color(0.5, 0.6, 0.78, 1)
-emission_energy_multiplier = 0.06
+[sub_resource type="ShaderMaterial" id="Mat_pared"]
+shader = ExtResource("2_losa")
+shader_parameter/color_cara = Color(0.5, 0.56, 0.66, 1)
+shader_parameter/color_lado = Color(0.36, 0.42, 0.54, 1)
+shader_parameter/color_fondo = Color(0.06, 0.08, 0.14, 1)
+shader_parameter/escarcha = 0.3
+shader_parameter/alto = 1.6
 
 [sub_resource type="BoxMesh" id="Caja"]
 size = Vector3(0.96, 0.3, 0.96)
 
 [sub_resource type="StandardMaterial3D" id="Mat_grieta"]
-albedo_color = Color(0.1, 0.2, 0.32, 1)
-roughness = 1.0
+albedo_color = Color(0.9, 0.97, 1, 1)
+emission_enabled = true
+emission = Color(0.7, 0.9, 1, 1)
+emission_energy_multiplier = 0.6
 
 [sub_resource type="BoxMesh" id="Linea"]
 material = SubResource("Mat_grieta")
-size = Vector3(0.7, 0.02, 0.05)
+size = Vector3(0.7, 0.02, 0.025)
 
 [node name="Casilla" type="Node3D" unique_id=1160930613]
 script = ExtResource("1_eldc2")

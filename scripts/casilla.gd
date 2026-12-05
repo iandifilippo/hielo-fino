@@ -38,9 +38,13 @@ const COLORES := {
 var _latido: Tween
 var _cede: Tween
  
+const TAM := Vector3(0.96, 0.3, 0.96)
+
 func configurar(t: String) -> void:
 	tipo = t
 	_y = position.y
+	# PLACA CON LAS ARISTAS BISELADAS (bisel.gd): ATRAPA LA LUZ EN LOS BORDES
+	malla.mesh = Bisel.caja(TAM, 0.045)
 	if tipo == "B" or tipo == "A":
 		_hacer_puente()
 		abierto = tipo == "A"
@@ -67,9 +71,7 @@ func configurar(t: String) -> void:
 		malla.material_override = mat_nieve   # EL COLOR SE PONE DESPUÉS CON poner_color()
 	elif tipo == "P":
 		# PARED ALTA QUE NO SE PUEDE PASAR
-		var alta := BoxMesh.new()
-		alta.size = Vector3(0.96, 1.6, 0.96)
-		malla.mesh = alta
+		malla.mesh = Bisel.caja(Vector3(0.96, 1.6, 0.96), 0.06)
 		malla.position.y = 0.65
 		malla.material_override = mat_pared
 	else:
@@ -123,10 +125,17 @@ func _hundirse_rota() -> void:
 func sostiene() -> bool:
 	return not roto and abierto
 
+static var _hielo_roto: ShaderMaterial   # EL MISMO HIELO, CON GRIETAS (SE HACE UNA SOLA VEZ)
+
 func actualizar() -> void:
 	visible = not roto and abierto
-	# Grietas negras cuando solo le queda 1 aterrizaje
-	grieta.visible = (tipo == "H" or tipo == "G") and restantes() == 1
+	# CUANDO SOLO LE QUEDA UN GOLPE EL HIELO SE VE QUEBRADO (LAS GRIETAS LAS DIBUJA EL SHADER)
+	grieta.visible = false
+	if (tipo == "H" or tipo == "G") and mat_hielo is ShaderMaterial:
+		if _hielo_roto == null:
+			_hielo_roto = mat_hielo.duplicate() as ShaderMaterial
+			_hielo_roto.set_shader_parameter("grieta", 1.0)
+		malla.material_override = _hielo_roto if restantes() == 1 else mat_hielo
 
 # TIEMBLA MEDIO SEGUNDO PARA AVISAR QUE SE VA A ROMPER
 func temblar() -> void:
@@ -143,26 +152,83 @@ func entrar(retraso: float) -> void:
 	tw.tween_interval(retraso)
 	tw.tween_property(self, "position:y", destino, 0.55).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
-# LA META BRILLA Y LATE PARA QUE EL OJO SE VAYA A ELLA.
-# LATE EL BRILLO DEL MATERIAL, SIN LUZ EXTRA: UNA OmniLight3D EN COMPATIBILITY BAJA MUCHO LOS FPS
-func _latir() -> void:
-	var m := mat_meta.duplicate() as StandardMaterial3D
-	malla.material_override = m
-	_latido = create_tween().set_loops()
-	_latido.tween_property(m, "emission_energy_multiplier", 0.9, 0.7).set_trans(Tween.TRANS_SINE)
-	_latido.tween_property(m, "emission_energy_multiplier", 0.2, 0.7).set_trans(Tween.TRANS_SINE)
+# LA META ES UN AGUJERO EN EL HIELO: UN MARCO DE NIEVE, AGUA NEGRA ADENTRO, UN FILO DE LUZ
+# DEL COLOR DE LA AURORA QUE LATE Y CHISPITAS QUE SUBEN. SIN LUCES EXTRA (EN COMPATIBILITY BAJAN LOS FPS)
+var _filo: StandardMaterial3D
 
-# LA META SE PONE VERDE AL GANAR
+func _latir() -> void:
+	malla.visible = false
+	var hueco := 0.62
+	var lado := (TAM.x - hueco) / 2.0
+	for i in 4:
+		var horizontal := i < 2
+		var largo := TAM.x if horizontal else hueco
+		var barra := MeshInstance3D.new()
+		barra.mesh = Bisel.caja(Vector3(largo, TAM.y, lado) if horizontal else Vector3(lado, TAM.y, largo), 0.03)
+		barra.material_override = mat_nieve
+		var corrido := (hueco + lado) / 2.0 * (1.0 if i % 2 == 0 else -1.0)
+		barra.position = Vector3(0, 0, corrido) if horizontal else Vector3(corrido, 0, 0)
+		add_child(barra)
+	# EL AGUA DE ADENTRO: CASI NEGRA, MÁS CLARA EN LA ORILLA
+	var fondo := MeshInstance3D.new()
+	var plano := PlaneMesh.new()
+	plano.size = Vector2(hueco, hueco)
+	fondo.mesh = plano
+	fondo.position.y = 0.05
+	var negro := StandardMaterial3D.new()
+	negro.albedo_color = Color(0.0, 0.02, 0.04)
+	negro.roughness = 0.05
+	negro.metallic_specular = 0.8
+	fondo.material_override = negro
+	add_child(fondo)
+	# EL FILO QUE BRILLA: CUATRO LISTONES FINOS JUSTO EN EL BORDE DEL HUECO
+	_filo = StandardMaterial3D.new()
+	_filo.albedo_color = Color.BLACK
+	_filo.emission_enabled = true
+	_filo.emission = Color(0.4, 1.0, 0.8)
+	_filo.emission_energy_multiplier = 2.6
+	for i in 4:
+		var liston := MeshInstance3D.new()
+		var caja := BoxMesh.new()
+		caja.size = Vector3(hueco + 0.04, 0.03, 0.04) if i < 2 else Vector3(0.04, 0.03, hueco + 0.04)
+		liston.mesh = caja
+		var orilla := hueco / 2.0 * (1.0 if i % 2 == 0 else -1.0)
+		liston.position = Vector3(0, TAM.y / 2.0 - 0.01, orilla) if i < 2 else Vector3(orilla, TAM.y / 2.0 - 0.01, 0)
+		liston.material_override = _filo
+		add_child(liston)
+	# CHISPITAS QUE SUBEN DESDE EL AGUA
+	var motas := CPUParticles3D.new()
+	motas.amount = 14
+	motas.lifetime = 1.8
+	motas.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	motas.emission_box_extents = Vector3(hueco / 2.0, 0.01, hueco / 2.0)
+	motas.direction = Vector3.UP
+	motas.spread = 6.0
+	motas.gravity = Vector3.ZERO
+	motas.initial_velocity_min = 0.25
+	motas.initial_velocity_max = 0.5
+	motas.scale_amount_min = 0.5
+	motas.scale_amount_max = 1.0
+	var punto := SphereMesh.new()
+	punto.radius = 0.012
+	punto.height = 0.024
+	punto.radial_segments = 6
+	punto.rings = 3
+	punto.material = _filo
+	motas.mesh = punto
+	motas.position.y = 0.1
+	add_child(motas)
+	_latido = create_tween().set_loops()
+	_latido.tween_property(_filo, "emission_energy_multiplier", 3.2, 0.8).set_trans(Tween.TRANS_SINE)
+	_latido.tween_property(_filo, "emission_energy_multiplier", 1.4, 0.8).set_trans(Tween.TRANS_SINE)
+
+# AL GANAR EL FILO SE PRENDE BLANCO
 func celebrar() -> void:
-	var verde := StandardMaterial3D.new()
-	verde.albedo_color = Color(0.3, 0.85, 0.4)
-	verde.emission_enabled = true
-	verde.emission = Color(0.2, 0.9, 0.35)
-	verde.emission_energy_multiplier = 0.5
 	if _latido:
 		_latido.kill()
-	malla.material_override = verde
-	_fijar(verde)
+	if _filo:
+		_filo.emission = Color(0.85, 1.0, 0.95)
+		_filo.emission_energy_multiplier = 5.0
 
 # ---------- EXTENSIÓN ----------
 
