@@ -1,11 +1,11 @@
 # Thin Ice
 
-Juego de puzzle en Godot 4, en inglés y español: lleva el bloque de hielo **parado** hasta el hoyo naranja sin que el hielo se rompa bajo tus pies.
+Juego de puzzle en Godot 4, en inglés y español: lleva el bloque de acero **parado** hasta el agujero del hielo sin que el hielo delgado se rompa bajo su peso.
 
 ## Cómo se juega
 
 - El bloque mide 1 × 1 × 2 y avanza **volteándose**: parado ocupa una casilla, acostado ocupa dos.
-- Ganas cuando el bloque entra **parado** al hoyo naranja.
+- Ganas cuando el bloque entra **parado** al agujero del hielo (el del filo que brilla).
 - Si alguna parte del bloque queda sobre el agua, te caes.
 - **Nieve:** nunca se rompe. **Hielo:** aguanta dos aterrizajes. **Grieta:** aguanta uno. Las casillas se rompen cuando el bloque se va de ellas.
 - **Paredes:** no se pueden atravesar (solo en Extensión).
@@ -43,15 +43,18 @@ Juego de puzzle en Godot 4, en inglés y español: lleva el bloque de hielo **pa
 
 El proyecto usa el renderizador **Compatibility** (OpenGL), que es el que funciona al exportar a web. Todo lo nuevo se probó pensando en eso: shaders sin texturas, partículas de CPU y nada de SSAO, SSR ni niebla volumétrica. Si alguien mete un shader pesado, hay que probarlo con Compatibility antes de subirlo.
 
-## Visual y ambiente
+## Estética: acero sobre hielo delgado
 
-Estilo minimalista y tranquilo: azul noche, blanco hielo y un solo acento cálido (la meta).
+La idea del juego en una imagen: **un bloque de acero macizo avanzando de noche sobre placas de hielo que flotan en agua negra, bajo una aurora.** El bloque pesa; el hielo apenas aguanta. Todo el aspecto sale de ahí.
 
-- `materiales/hielo.gdshader`: hielo suave para las casillas de hielo y el bloque (reemplaza al viejo `hielo_cristal.gdshader`, que ya no se usaba y estaba muy recargado).
-- `materiales/agua.gdshader`: agua de lago oscura y calmada, con líneas de luz suaves y destellos; al fondo toma el color del cielo.
-- `materiales/cielo.gdshader`: degradado, nubes estiradas como pinceladas, resplandor del sol, luna y pocas estrellas.
-- `scripts/ciclo_dia.gd`: el ciclo de día (360 s). Pasa por noche, amanecer rosado, mañana azul, tarde, atardecer rosa y crepúsculo violeta. Los colores de cada momento están en la lista `CLAVES`. La hora sigue corriendo al cambiar de nivel y del menú al juego.
-- `scripts/ambiente.gd`: aplica el ciclo al cielo, la luz, el agua y la niebla, y pone nieve que cae despacio sobre el tablero (nodo `Ambiente` en `juego.tscn`). Truco para probar: mantener pulsada la tecla **T** acelera el día.
+- **El bloque** es una pieza de acero con las aristas biseladas, cepillado a lo largo, más claro donde roza y con una línea grabada que brilla en cada punta (`materiales/metal.gdshader`). No se deforma al caer: se asienta. Los metales se desbloquean con estrellas (acero, cobre, titanio, oro, cromo y hierro negro).
+- **Las placas** son losas biseladas (`scripts/bisel.gd`): nieve compacta arriba con destellos que cambian con el ángulo, cantos de hielo que se oscurecen hacia abajo y grietas de verdad cuando les queda un golpe (`materiales/losa.gdshader`).
+- **La meta** es un agujero en el hielo con agua negra adentro y un filo de luz del color de la aurora.
+- **La noche**: cielo con estrellas, vía láctea y dos cortinas de aurora (`materiales/cielo.gdshader`); agua oscura que refleja la aurora a lo lejos (`materiales/agua.gdshader`); una luz suave en el agua debajo del tablero, como si el hielo la dejara pasar. Cada modo tiene su aurora (`scripts/ambiente.gd`).
+- **La interfaz** casi no tiene cajas: texto blanco con sombra suave sobre el juego, Unbounded para títulos y números y Sora para el resto. El menú tiene de fondo la misma noche en 3D con una isla y el bloque (`scripts/vitrina.gd`).
+- Cada modo es una región de una expedición polar y sus niveles se llaman según el lugar: **la costa** (Fácil), **el lago** (Intermedio), **la fractura** (Difícil), **la tormenta** (Reto), **la estación** (Extensión), **el espejismo** (Troll) y **el laboratorio** (Pruebas Ian).
+
+Todo es shader y geometría hecha en código: no hay texturas descargadas. Funciona con el renderizador Compatibility.
 
 ## Música y volumen
 
@@ -105,6 +108,8 @@ Cada integrante trabaja en su rama y todo se fusiona en `main`.
 - [x] Caída con física, hielo que flota, zoom de la muerte y aviso de Atascado
 - [x] Modo creativo: editor de niveles y pack Mis niveles
 - [x] Mejor marca por nivel (movimientos y tiempo)
+- [x] Estética nueva: bloque de acero, placas biseladas, noche polar con aurora
+- [x] HUD sin cajas, menú con fondo 3D y letras nuevas
 
 ### Coba
 
