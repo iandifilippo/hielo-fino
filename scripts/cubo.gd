@@ -17,10 +17,12 @@ var _anim: Tween
 
 func _init(material: Material) -> void:
 	_malla = MeshInstance3D.new()
-	var caja := BoxMesh.new()
-	caja.size = Vector3.ONE
-	_malla.mesh = caja
-	_malla.material_override = material   # EL MISMO HIELO DEL BLOQUE
+	_malla.mesh = Bisel.caja(Vector3.ONE, 0.07, 4)
+	# EL MISMO ACERO DEL BLOQUE, PERO AVISANDO QUE ESTA PIEZA ES UN CUBO (PARA LAS ARISTAS)
+	var propio := material.duplicate()
+	if propio is ShaderMaterial:
+		(propio as ShaderMaterial).set_shader_parameter("medio", Vector3(0.5, 0.5, 0.5))
+	_malla.material_override = propio
 	add_child(_malla)
 	# FLECHA: UN CONO DE PUNTA HACIA ABAJO
 	_flecha = MeshInstance3D.new()
